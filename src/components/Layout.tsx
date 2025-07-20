@@ -93,9 +93,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="col-span-1 md:col-span-2">
               <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 debian-gradient rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">D</span>
-                </div>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+                <img src={debianPB} alt="Debian Logo" className="w-full h-full object-contain" />
+              </div>
                 <span className="font-bold text-xl">Debian Day João Pessoa 2025</span>
               </div>
               <p className="text-muted-foreground mb-4">
