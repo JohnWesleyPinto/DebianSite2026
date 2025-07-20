@@ -8,48 +8,14 @@ import { Ticket, Users, Heart } from "lucide-react";
 const Tickets = () => {
   const ticketTypes = [
     {
-      id: "inteira",
-      name: "Inteira",
-      price: "R$ 25,00",
-      description: "Ingresso padrão para profissionais",
-      icon: <Ticket className="w-8 h-8" />,
-      features: [
-        "Acesso aos 2 dias de evento",
-        "3 palestras + 1 workshop",
-        "Coffee breaks inclusos",
-        "Participação no Installfest",
-        "Certificado de participação",
-        "Kit do participante"
-      ],
-      popular: false
-    },
-    {
-      id: "meia",
-      name: "Meia-entrada",
-      price: "R$ 12,50",
-      description: "Para estudantes com comprovação",
-      icon: <Users className="w-8 h-8" />,
-      features: [
-        "Acesso aos 2 dias de evento",
-        "3 palestras + 1 workshop",
-        "Coffee breaks inclusos",
-        "Participação no Installfest",
-        "Certificado de participação",
-        "Kit do participante"
-      ],
-      popular: true,
-      note: "Necessário apresentar documento estudantil"
-    },
-    {
       id: "social",
       name: "Ingresso Social",
-      price: "R$ 5,00",
-      description: "Para pessoas em situação de vulnerabilidade",
+      price: "Entrada Gratuita",
+      description: "Solicitamos 1kg de alimento + Roupas + Brinquedos",
       icon: <Heart className="w-8 h-8" />,
       features: [
         "Acesso aos 2 dias de evento",
-        "3 palestras + 1 workshop",
-        "Coffee breaks inclusos",
+        "8 palestras + 1 workshop",
         "Participação no Installfest",
         "Certificado de participação"
       ],
@@ -78,7 +44,7 @@ const Tickets = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-1 gap-8 justify-items-center">
             {ticketTypes.map((ticket) => (
               <Card 
                 key={ticket.id} 
@@ -131,9 +97,8 @@ const Tickets = () => {
                 <div>
                   <h4 className="font-semibold mb-2">📋 Documentação</h4>
                   <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• Meia-entrada: documento estudantil obrigatório</li>
-                    <li>• Ingresso social: análise socioeconômica</li>
-                    <li>• Documento com foto no credenciamento</li>
+                    <li>• Documento com foto no credenciamento ou app</li>
+                    <li>• Ingresso social: voluntariado e papel social</li>
                   </ul>
                 </div>
                 <div>
@@ -141,7 +106,7 @@ const Tickets = () => {
                   <ul className="text-sm text-muted-foreground space-y-1">
                     <li>• Acesso completo aos 2 dias</li>
                     <li>• Todas as palestras e workshop</li>
-                    <li>• Coffee breaks e networking</li>
+                    <li>• Comunidade e Networking </li>
                     <li>• Certificado digital de participação</li>
                   </ul>
                 </div>

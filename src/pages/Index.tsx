@@ -67,7 +67,7 @@ const Index = () => {
             <Card className="p-6 text-center hover:shadow-lg transition-shadow animate-slide-in">
               <Ticket className="w-12 h-12 text-primary mx-auto mb-4" />
               <h3 className="font-semibold mb-2">Ingressos Solidários</h3>
-              <p className="text-sm text-muted-foreground">Inteira, meia e social disponíveis</p>
+              <p className="text-sm text-muted-foreground">Entrada Gratuita</p>
             </Card>
           </div>
         </div>
@@ -100,7 +100,7 @@ const Index = () => {
             Vagas limitadas. Garante já o seu lugar no maior evento Debian do Nordeste.
           </p>
           <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90">
-            <Link to="/ingressos">Comprar Ingresso Agora</Link>
+            <Link to="/ingressos">Adquirir Ingresso Agora</Link>
           </Button>
         </div>
       </section>

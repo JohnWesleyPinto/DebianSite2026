@@ -7,9 +7,24 @@ import { Users, Heart } from "lucide-react";
 const Volunteers = () => {
   const volunteers = [
     {
+      name: "Rafael Rocha",
+      linkedin: "https://www.linkedin.com/in/rafael-rocha-3b662a4/",
+      initials: "RR"
+    },
+    {
       name: "Humberto Alencar",
       linkedin: "https://www.linkedin.com/in/halencarjunior",
       initials: "HA"
+    },
+    {
+      name: "Hrasam Hussem",
+      linkedin: "https://www.linkedin.com/in/hrasamm/",
+      initials: "HH"
+    },
+    {
+      name: "Liriel Rosseli",
+      linkedin: "https://www.linkedin.com/in/lirielrosseli/",
+      initials: "LR"
     },
     {
       name: "Isaac Roberto",
@@ -17,9 +32,9 @@ const Volunteers = () => {
       initials: "IR"
     },
     {
-      name: "Marcelino Camilo",
-      linkedin: "https://www.linkedin.com/in/marcelino-camilo/",
-      initials: "MC"
+      name: "Jorge Eduardo",
+      linkedin: "https://linkedin.com/in/c1b3rd3f3nd3r",
+      initials: "JE"
     },
     {
       name: "Rodolfo França",
@@ -32,54 +47,64 @@ const Volunteers = () => {
       initials: "MT"
     },
     {
-      name: "Maykon Maia",
-      linkedin: "https://www.linkedin.com/in/maykon-maia/",
-      initials: "MM"
-    },
-    {
-      name: "Liriel Rosseli",
-      linkedin: "https://www.linkedin.com/in/lirielrosseli/",
-      initials: "LR"
-    },
-    {
-      name: "Hrasam Hussem",
-      linkedin: null,
-      initials: "HH"
-    },
-    {
-      name: "Jorge Eduardo",
-      linkedin: null,
-      initials: "JE"
-    },
-    {
       name: "José Ennylson",
       linkedin: null,
       initials: "JE"
     },
     {
+      name: "Marcelino Camilo",
+      linkedin: "https://www.linkedin.com/in/marcelino-camilo/",
+      initials: "MC"
+    },
+    {
+      name: "Maykon Maia",
+      linkedin: "https://www.linkedin.com/in/maykon-maia/",
+      initials: "MM"
+    },
+    {
+      name: "Kevin Kilmer",
+      linkedin: "https://www.linkedin.com/in/kevin-kilmer-50424a28b",
+      initials: "LF"
+    },
+    {
       name: "Laura Faria",
-      linkedin: null,
+      linkedin: "https://www.linkedin.com/in/lauradefaria/",
       initials: "LF"
     },
     {
       name: "Caio Enrique",
-      linkedin: null,
+      linkedin: "https://www.linkedin.com/in/caioenriquena/",
       initials: "CE"
     },
     {
       name: "Eugenia Rodrigues",
-      linkedin: null,
+      linkedin: "https://www.linkedin.com/in/eugenia-guedes-547376340",
       initials: "ER"
     },
     {
-      name: "Mateus Cavalcante",
-      linkedin: null,
+      name: "Marco Porto",
+      linkedin: "https://www.linkedin.com/in/marco-tulio-porto-5671a323/",
       initials: "MC"
     },
     {
-      name: "Rafael Rocha",
+      name: "Mateus Cavalcante",
+      linkedin: "https://www.linkedin.com/in/mateus-cavalcante-de-lima/",
+      initials: "MC"
+    },
+    {
+      name: "Ariele Laiane ",
       linkedin: null,
-      initials: "RR"
+      initials: "AL"
+    },
+    {
+      name: "Maria Isabel",
+      linkedin: "https://www.linkedin.com/in/isabel-saturnino-96a2a22ba",
+      initials: "MI"
+    },
+    {
+      name: "Isadora Garcez",
+      linkedin: "https://www.linkedin.com/in/isadora-garcez-alves-047515296",
+      initials: "IG"
     }
   ];
 
@@ -147,22 +172,7 @@ const Volunteers = () => {
               Se você tem paixão pelo software livre e quer contribuir com a comunidade, 
               entre em contato conosco.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a 
-                href="mailto:voluntarios@debiandayjp.com.br" 
-                className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-              >
-                voluntarios@debiandayjp.com.br
-              </a>
-              <a 
-                href="https://t.me/debiandayjp" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors"
-              >
-                Grupo no Telegram
-              </a>
-            </div>
+            
           </Card>
         </div>
       </div>

@@ -20,11 +20,11 @@ const FAQ = () => {
     },
     {
       question: "O que está incluso no ingresso?",
-      answer: "Seu ingresso garante acesso aos dois dias de evento, todas as palestras e workshop, coffee breaks, participação no Installfest, certificado de participação e kit do participante (quando aplicável)."
+      answer: "Seu ingresso garante acesso aos dois dias de evento, todas as palestras e workshop, participação no Installfest, certificado de participação e kit do participante (quando aplicável, estamos avaliando)."
     },
     {
       question: "Como funciona o ingresso social?",
-      answer: "O ingresso social é destinado a pessoas em situação de vulnerabilidade socioeconômica. É necessário preencher um formulário de análise socioeconômica que será avaliado pela organização."
+      answer: "O ingresso social é uma entrada gratuita. Pedimos em troca uma ajuda para apoio à pessoas em vulnerabilidade socioeconômica. É um evento totalmente voluntário feito por voluntários, entre organizadores e palestrantes, sem fins lucrativos. Estamos precisando de ajuda com 1kg de alimento não perecível, roupas e brinquedos."
     },
     {
       question: "Posso levar meu notebook?",
@@ -32,7 +32,7 @@ const FAQ = () => {
     },
     {
       question: "Haverá alimentação no evento?",
-      answer: "Os ingressos incluem coffee breaks. Para o almoço, há cantina na própria UNIESP e também restaurantes próximos ao campus."
+      answer: "Os ingressos NÃO incluem coffee breaks. Mas estamos trabalhando a possibilidade d contribuir e ajudar com isto. Para o almoço, há cantina na própria UNIESP e também restaurantes próximos ao campus."
     },
     {
       question: "O evento oferece certificado?",
@@ -40,7 +40,7 @@ const FAQ = () => {
     },
     {
       question: "Como posso propor uma palestra?",
-      answer: "Ainda estamos recebendo propostas! Acesse o formulário de submissão através do link disponível na página da agenda ou entre em contato conosco."
+      answer: "Acesse o formulário de submissão através do link disponível na página da agenda ou entre em contato conosco."
     },
     {
       question: "Há estacionamento disponível?",

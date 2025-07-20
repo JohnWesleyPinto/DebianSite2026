@@ -8,86 +8,16 @@ const Schedule = () => {
   const schedule = [
     {
       day: "15 de agosto - Sexta-feira",
-      note: "Depende das propostas recebidas",
+      note: "Estamos finalizando a avaliação das propostas recebidas",
       events: [
-        {
-          time: "14:00 - 14:30",
-          title: "Credenciamento",
-          type: "Organização",
-          description: "Recepção dos participantes e entrega de materiais"
-        },
-        {
-          time: "14:30 - 15:30",
-          title: "Palestra 1",
-          type: "Palestra",
-          description: "A ser definida conforme chamada para palestras"
-        },
-        {
-          time: "15:30 - 16:00",
-          title: "Coffee Break",
-          type: "Networking",
-          description: "Pausa para networking e refreshments"
-        },
-        {
-          time: "16:00 - 17:00",
-          title: "Workshop",
-          type: "Workshop",
-          description: "Atividade prática nos laboratórios equipados"
-        }
+        
       ]
     },
     {
       day: "16 de agosto - Sábado",
-      note: "Auditório garantido",
+      note: "Estamos finalizando a avaliação das propostas recebidas",
       events: [
-        {
-          time: "08:30 - 09:00",
-          title: "Credenciamento",
-          type: "Organização",
-          description: "Recep dos participantes"
-        },
-        {
-          time: "09:00 - 10:00",
-          title: "Abertura Oficial",
-          type: "Cerimônia",
-          description: "Abertura do evento e boas-vindas"
-        },
-        {
-          time: "10:00 - 11:00",
-          title: "Palestra 2",
-          type: "Palestra",
-          description: "A ser definida conforme chamada para palestras"
-        },
-        {
-          time: "11:00 - 11:30",
-          title: "Coffee Break",
-          type: "Networking",
-          description: "Pausa para networking"
-        },
-        {
-          time: "11:30 - 12:30",
-          title: "Palestra 3",
-          type: "Palestra",
-          description: "A ser definida conforme chamada para palestras"
-        },
-        {
-          time: "12:30 - 14:00",
-          title: "Almoço",
-          type: "Intervalo",
-          description: "Intervalo para almoço"
-        },
-        {
-          time: "14:00 - 17:00",
-          title: "Installfest",
-          type: "Atividade",
-          description: "Instalação do Debian com VMs nos laboratórios"
-        },
-        {
-          time: "17:00 - 17:30",
-          title: "Encerramento",
-          type: "Cerimônia",
-          description: "Agradecimentos e próximos passos"
-        }
+        
       ]
     }
   ];
@@ -121,7 +51,7 @@ const Schedule = () => {
             </div>
             <p className="text-blue-800">
               Ainda estamos recebendo propostas de palestras e workshops! 
-              <a href="#" className="underline ml-1 hover:text-blue-600">
+              <a href="https://forms.gle/hq2Ux2PErRQRdWfP7" className="underline ml-1 hover:text-blue-600">
                 Submeta sua proposta aqui
               </a>
             </p>
@@ -162,7 +92,7 @@ const Schedule = () => {
               <Users className="w-12 h-12 text-primary mx-auto mb-4" />
               <h3 className="text-xl font-bold mb-2">Installfest</h3>
               <p className="text-muted-foreground">
-                No sábado, teremos um installfest completo utilizando VMs nas máquinas 
+                Na sexta-feira, teremos um installfest completo utilizando VMs nas máquinas 
                 dos laboratórios bem equipados da UNIESP. Uma oportunidade prática 
                 de conhecer e instalar o Debian.
               </p>

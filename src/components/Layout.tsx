@@ -117,7 +117,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             <div>
               <h3 className="font-semibold mb-4">Contato</h3>
               <ul className="space-y-2">
-                <li className="text-sm text-muted-foreground">debianday@example.com</li>
+                <li className="text-sm text-muted-foreground">debiandayjp</li>
                 <li className="text-sm text-muted-foreground">@debiandayjp</li>
               </ul>
             </div>

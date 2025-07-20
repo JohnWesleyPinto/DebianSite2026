@@ -249,25 +249,9 @@ const Accommodation = () => {
             <Card className="p-8">
               <h3 className="text-xl font-bold mb-4">Precisa de Ajuda?</h3>
               <p className="text-muted-foreground mb-6">
-                Nossa equipe pode ajudar você a encontrar a hospedagem ideal 
+                Podemos tentar ajudar você a encontrar a hospedagem ideal 
                 ou conectar com outros participantes para hospedagem compartilhada.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a 
-                  href="mailto:hospedagem@debiandayjp.com.br"
-                  className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-                >
-                  hospedagem@debiandayjp.com.br
-                </a>
-                <a 
-                  href="https://t.me/debiandayjp"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-6 py-3 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors"
-                >
-                  Grupo no Telegram
-                </a>
-              </div>
             </Card>
           </div>
         </div>

@@ -45,7 +45,7 @@ const About = () => {
             <Card className="p-6">
               <h3 className="text-2xl font-bold mb-4 text-primary">Atividades Previstas</h3>
               <ul className="space-y-3">
-                <li>🎤 <strong>3 Palestras</strong> sobre Debian e tecnologia</li>
+                <li>🎤 <strong>8 Palestras</strong> sobre Debian e tecnologia</li>
                 <li>🛠️ <strong>1 Workshop</strong> prático</li>
                 <li>💻 <strong>Installfest</strong> com VMs nos laboratórios</li>
                 <li>🤝 <strong>Networking</strong> e troca de experiências</li>

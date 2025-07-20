@@ -9,13 +9,11 @@ const Sponsors = () => {
     {
       name: "Patrocinador Ouro",
       icon: <Award className="w-8 h-8" />,
-      price: "R$ 5.000",
+      price: "R$ 1.500",
       benefits: [
         "Logo grande no site e materiais",
         "Banner no auditório",
         "Menção nas palestras",
-        "4 ingressos cortesia",
-        "Stand na área de networking",
         "Post dedicado nas redes sociais"
       ],
       color: "border-yellow-500 bg-yellow-50"
@@ -23,11 +21,9 @@ const Sponsors = () => {
     {
       name: "Patrocinador Prata", 
       icon: <Star className="w-8 h-8" />,
-      price: "R$ 3.000",
+      price: "R$ 1.000",
       benefits: [
         "Logo médio no site e materiais",
-        "Banner na área de coffee break",
-        "2 ingressos cortesia",
         "Menção nas redes sociais",
         "Material informativo no kit"
       ],
@@ -36,10 +32,9 @@ const Sponsors = () => {
     {
       name: "Patrocinador Bronze",
       icon: <Heart className="w-8 h-8" />,
-      price: "R$ 1.500",
+      price: "R$ 500",
       benefits: [
         "Logo pequeno no site",
-        "1 ingresso cortesia",
         "Menção de agradecimento",
         "Material no kit do participante"
       ],
@@ -63,7 +58,7 @@ const Sponsors = () => {
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
               O Debian Day João Pessoa 2025 é uma oportunidade exclusiva para sua empresa se conectar 
               com profissionais de tecnologia, estudantes e entusiastas do software livre. 
-              Esperamos mais de 100 participantes nos dois dias de evento.
+              Esperamos mais de 300 participantes nos dois dias de evento.
             </p>
           </Card>
 
@@ -95,7 +90,7 @@ const Sponsors = () => {
               <h3 className="text-xl font-bold mb-4">Por que patrocinar?</h3>
               <ul className="space-y-3 text-sm text-muted-foreground">
                 <li>🎯 <strong>Público-alvo qualificado:</strong> Profissionais de TI, desenvolvedores e estudantes</li>
-                <li>📊 <strong>Visibilidade:</strong> Exposição da marca para mais de 100 participantes</li>
+                <li>📊 <strong>Visibilidade:</strong> Exposição da marca para mais de 300 participantes</li>
                 <li>🤝 <strong>Networking:</strong> Oportunidade de conectar com talentos da região</li>
                 <li>💡 <strong>Inovação:</strong> Associação com tecnologia e software livre</li>
                 <li>🌟 <strong>Responsabilidade:</strong> Apoio à educação e comunidade tech</li>
@@ -127,16 +122,11 @@ const Sponsors = () => {
                   Enviar Proposta
                 </a>
               </Button>
-              <Button variant="outline" size="lg" asChild>
-                <a href="tel:+5583999999999">
-                  (83) 9 9999-9999
-                </a>
-              </Button>
             </div>
           </Card>
 
           <div className="mt-12 text-center">
-            <h3 className="text-xl font-bold mb-6">Nossos Futuros Patrocinadores</h3>
+            <h3 className="text-xl font-bold mb-6">Nossos Patrocinadores</h3>
             <div className="bg-muted/20 border-2 border-dashed border-muted-foreground/20 rounded-lg p-12">
               <p className="text-muted-foreground text-lg">
                 Seja a primeira empresa a apoiar o Debian Day João Pessoa 2025!
@@ -144,6 +134,13 @@ const Sponsors = () => {
               <p className="text-sm text-muted-foreground mt-2">
                 Seu logo estará aqui em breve 🚀
               </p>
+            </div>
+          </div>
+
+          <div className="mt-12 text-center">
+            <h3 className="text-xl font-bold mb-6">Nossos Apoiadores</h3>
+            <div className="bg-muted/20 border-2 border-dashed border-muted-foreground/20 rounded-lg p-12">
+              UNIESP
             </div>
           </div>
         </div>
