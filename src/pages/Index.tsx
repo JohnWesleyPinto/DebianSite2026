@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { Calendar, MapPin, Users, Ticket } from "lucide-react";
+import debianPbLogo from '../images/debianday-logo.jpeg'; 
 
 const Index = () => {
   return (
@@ -13,10 +14,12 @@ const Index = () => {
         <div className="absolute inset-0 bg-black/20"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center animate-fade-in">
-            <h1 className="text-5xl md:text-7xl font-bold mb-6">
-              Debian Day
-              <span className="block text-3xl md:text-5xl font-normal">João Pessoa 2025</span>
-            </h1>
+          <img 
+              src={debianPbLogo} 
+              alt="Debian Day João Pessoa 2025" 
+              className="mx-auto mb-6 max-w-full h-auto" 
+              style={{ maxHeight: '400px' }} 
+            />
             <p className="text-xl md:text-2xl mb-8 text-white/90">
               Celebrando 32 anos do Projeto Debian
             </p>

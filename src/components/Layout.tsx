@@ -3,6 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import debianPB from '../images/debian-pb.jpeg'; 
+
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
@@ -28,10 +30,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         <div className="container mx-auto px-4">
           <div className="flex h-16 items-center justify-between">
             <Link to="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 debian-gradient rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">D</span>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+                <img src={debianPB} alt="Debian Logo" className="w-full h-full object-contain" />
               </div>
-              <span className="font-bold text-xl">Debian Day JP</span>
+              <span className="font-bold text-gl">Debian Day João Pessoa </span>
             </Link>
 
             {/* Desktop Navigation */}
