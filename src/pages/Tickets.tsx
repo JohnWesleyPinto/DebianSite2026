@@ -20,7 +20,7 @@ const Tickets = () => {
         "Certificado de participação"
       ],
       popular: false,
-      note: "Sujeito à análise socioeconômica"
+      note: ""
     }
   ];
 
@@ -116,9 +116,9 @@ const Tickets = () => {
 
           <div className="mt-8 text-center">
             <p className="text-muted-foreground">
-              Dúvidas sobre ingressos? Entre em contato conosco: 
-              <a href="mailto:ingressos@debiandayjp.com.br" className="text-primary hover:underline ml-1">
-                ingressos@debiandayjp.com.br
+              Dúvidas sobre ingressos? 
+              <a href="https://forms.gle/9fiGNmVB9YwsmqSVA" className="text-primary hover:underline ml-1">
+              Entre em contato conosco. 
               </a>
             </p>
           </div>

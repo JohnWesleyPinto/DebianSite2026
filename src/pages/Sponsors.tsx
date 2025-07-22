@@ -118,7 +118,7 @@ const Sponsors = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg">
-                <a href="mailto:patrocinio@debiandayjp.com.br">
+                <a href="https://forms.gle/j5aaFq1vr4CnPSqt5">
                   Enviar Proposta
                 </a>
               </Button>

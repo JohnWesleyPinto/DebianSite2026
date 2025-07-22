@@ -170,7 +170,9 @@ const Volunteers = () => {
             <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
               Estamos sempre abertos a receber novas pessoas na nossa equipe! 
               Se você tem paixão pelo software livre e quer contribuir com a comunidade, 
-              entre em contato conosco.
+              <a href="https://forms.gle/9fiGNmVB9YwsmqSVA" className="text-primary hover:underline ml-1">
+              entre em contato conosco. 
+              </a>
             </p>
             
           </Card>

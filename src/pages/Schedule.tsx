@@ -8,14 +8,25 @@ const Schedule = () => {
   const schedule = [
     {
       day: "15 de agosto - Sexta-feira",
-      note: "Estamos finalizando a avaliação das propostas recebidas",
+      note: "Workshops em Laboratório",
       events: [
-        
+        {
+          time: "14:00 - 17:00",
+          title: "Installfest",
+          type: "Workshop",
+          description: "Demonstração de Instalação e Uso do sistema operacional GNU/Linux Debian"
+        },
+        {
+          time: "18:00 - 21:00",
+          title: "OWASP",
+          type: "Workshop",
+          description: "Laboratório OWASP com Debian: Do Zero ao Pentest"
+        }
       ]
     },
     {
       day: "16 de agosto - Sábado",
-      note: "Estamos finalizando a avaliação das propostas recebidas",
+      note: "Estamos finalizando a agenda. Teremos várias Palestras e Lighthing Talks, desde uma breve introdução ao projeto Debian, Raspberry Pi, Zabbix, Debian para Cientistas, Docker, Virtualização, Revisão Sistemática e Hardening.",
       events: [
         
       ]
@@ -51,7 +62,7 @@ const Schedule = () => {
             </div>
             <p className="text-blue-800">
               Ainda estamos recebendo propostas de palestras e workshops! 
-              <a href="https://forms.gle/hq2Ux2PErRQRdWfP7" className="underline ml-1 hover:text-blue-600">
+              <a href="#" className="underline ml-1 hover:text-blue-600">
                 Submeta sua proposta aqui
               </a>
             </p>
@@ -92,7 +103,7 @@ const Schedule = () => {
               <Users className="w-12 h-12 text-primary mx-auto mb-4" />
               <h3 className="text-xl font-bold mb-2">Installfest</h3>
               <p className="text-muted-foreground">
-                Na sexta-feira, teremos um installfest completo utilizando VMs nas máquinas 
+                No sábado, teremos um installfest completo utilizando VMs nas máquinas 
                 dos laboratórios bem equipados da UNIESP. Uma oportunidade prática 
                 de conhecer e instalar o Debian.
               </p>

@@ -81,24 +81,11 @@ const FAQ = () => {
           <Card className="p-8 mt-8 bg-muted/30">
             <h3 className="text-2xl font-bold mb-4 text-center">Ainda tem dúvidas?</h3>
             <p className="text-center text-muted-foreground mb-6">
-              Não encontrou a resposta que procurava? Entre em contato conosco!
+              Não encontrou a resposta que procurava? 
+              <a href="https://forms.gle/9fiGNmVB9YwsmqSVA" className="text-primary hover:underline ml-1">
+              Entre em contato conosco. 
+              </a>
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a 
-                href="mailto:contato@debiandayjp.com.br"
-                className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-center"
-              >
-                contato@debiandayjp.com.br
-              </a>
-              <a 
-                href="https://t.me/debiandayjp"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 border border-primary text-primary rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors text-center"
-              >
-                Telegram: @debiandayjp
-              </a>
-            </div>
           </Card>
         </div>
       </div>
