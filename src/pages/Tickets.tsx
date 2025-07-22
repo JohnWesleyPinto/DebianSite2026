@@ -25,8 +25,7 @@ const Tickets = () => {
   ];
 
   const handleTicketPurchase = (ticketId: string) => {
-    // Aqui seria o redirecionamento para o Sympla
-    window.open(`https://sympla.com.br/debian-day-joao-pessoa-2025-${ticketId}`, '_blank');
+    window.open(`https://www.sympla.com.br/evento/debian-day-joao-pessoa-2025/3043291`, '_blank');
   };
 
   return (
