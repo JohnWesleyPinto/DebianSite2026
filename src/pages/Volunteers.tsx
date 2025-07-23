@@ -1,7 +1,6 @@
-
 import Layout from "@/components/Layout";
 import { Card } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Users, Heart } from "lucide-react";
 
 const Volunteers = () => {
@@ -9,102 +8,122 @@ const Volunteers = () => {
     {
       name: "Rafael Rocha",
       linkedin: "https://www.linkedin.com/in/rafael-rocha-3b662a4/",
-      initials: "RR"
+      initials: "RR",
+      image: "images/avatars/rafarocha.jpeg" 
     },
     {
       name: "Humberto Alencar",
       linkedin: "https://www.linkedin.com/in/halencarjunior",
-      initials: "HA"
+      initials: "HA",
+      image: "images/avatars/humbertoalencar.jpeg" 
     },
     {
       name: "Hrasam Hussem",
       linkedin: "https://www.linkedin.com/in/hrasamm/",
-      initials: "HH"
+      initials: "HH",
+      image: "images/avatars/hrasamhussem.jpeg" 
     },
     {
       name: "Liriel Rosseli",
       linkedin: "https://www.linkedin.com/in/lirielrosseli/",
-      initials: "LR"
+      initials: "LR",
+      image: "images/avatars/lirielrosseli.jpeg" 
     },
     {
       name: "Isaac Roberto",
       linkedin: "https://www.linkedin.com/in/isaac-roberto-aa69932b9",
-      initials: "IR"
+      initials: "IR",
+      image: "images/avatars/isaacroberto.jpeg" 
     },
     {
       name: "Jorge Eduardo",
       linkedin: "https://linkedin.com/in/c1b3rd3f3nd3r",
-      initials: "JE"
+      initials: "JE",
+      image: "images/avatars/jorgeeduardo.jpeg" 
     },
     {
       name: "Rodolfo França",
       linkedin: "https://www.linkedin.com/in/rodolfo-fran%C3%A7a-de-souza-28b55a286/",
-      initials: "RF"
+      initials: "RF",
+      image: "images/avatars/rodolfofranca.jpeg" 
     },
     {
       name: "Marco Tulio",
-      linkedin: "https://www.linkedin.com/in/marco-tulio-porto-5671a323/",
-      initials: "MT"
+      linkedin: "https://www.linkedin.com/in/marcos-tulio-gomes-830aa269/",
+      initials: "MT",
+      image: "images/avatars/marcotulio.jpeg" 
     },
     {
       name: "José Ennylson",
       linkedin: null,
-      initials: "JE"
+      initials: "JE",
+      image: null 
     },
     {
       name: "Marcelino Camilo",
       linkedin: "https://www.linkedin.com/in/marcelino-camilo/",
-      initials: "MC"
+      initials: "MC",
+      image: "images/avatars/marcelinocamilo.jpeg" 
     },
     {
       name: "Maykon Maia",
       linkedin: "https://www.linkedin.com/in/maykon-maia/",
-      initials: "MM"
+      initials: "MM",
+      image: "images/avatars/maykonmaia.jpeg" 
     },
     {
       name: "Kevin Kilmer",
       linkedin: "https://www.linkedin.com/in/kevin-kilmer-50424a28b",
-      initials: "LF"
+      initials: "LF",
+      image: "images/avatars/kevinkilmer.jpeg" 
     },
     {
       name: "Laura Faria",
       linkedin: "https://www.linkedin.com/in/lauradefaria/",
-      initials: "LF"
+      initials: "LF",
+      image: "images/avatars/laurafaria.jpeg" 
     },
     {
       name: "Caio Enrique",
       linkedin: "https://www.linkedin.com/in/caioenriquena/",
-      initials: "CE"
+      initials: "CE",
+      image: "images/avatars/caioenrique.jpeg" 
     },
     {
       name: "Eugenia Rodrigues",
       linkedin: "https://www.linkedin.com/in/eugenia-guedes-547376340",
-      initials: "ER"
+      initials: "ER",
+      image: "images/avatars/eugeniaguedes.jpeg" 
     },
     {
       name: "Marco Porto",
       linkedin: "https://www.linkedin.com/in/marco-tulio-porto-5671a323/",
-      initials: "MC"
+      initials: "MC",
+      image: "images/avatars/marcoporto.jpeg" 
     },
     {
       name: "Mateus Cavalcante",
       linkedin: "https://www.linkedin.com/in/mateus-cavalcante-de-lima/",
-      initials: "MC"
+      initials: "MC",
+      image: "images/avatars/mateuscavalcante.jpeg" 
     },
     {
       name: "Ariele Laiane ",
       linkedin: null,
-      initials: "AL"
+      initials: "AL",
+      image: "images/avatars/arielelaiane.jpeg" 
     },
     {
       name: "Maria Isabel",
       linkedin: "https://www.linkedin.com/in/isabel-saturnino-96a2a22ba",
-      initials: "MI"
+      initials: "MI",
+      image: "images/avatars/isabelsaturnino.jpeg" 
     },
     {
       name: "Isadora Garcez",
       linkedin: "https://www.linkedin.com/in/isadora-garcez-alves-047515296",
-      initials: "IG"
+      initials: "IG",
+      image: "images/avatars/izadoragarcez.jpeg" 
     }
   ];
 
@@ -139,8 +158,9 @@ const Volunteers = () => {
               <Card key={index} className="p-6 text-center hover:shadow-lg transition-shadow">
                 <div className="mb-4">
                   <Avatar className="w-20 h-20 mx-auto mb-4">
+                    <AvatarImage src={volunteer.image} alt={`Avatar de ${volunteer.name}`} />
                     <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
-                      {volunteer.initials}
+                        {volunteer.initials}
                     </AvatarFallback>
                   </Avatar>
                   <h3 className="font-semibold text-lg">{volunteer.name}</h3>
