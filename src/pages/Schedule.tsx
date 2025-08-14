@@ -25,7 +25,7 @@ const Schedule = () => {
             {
               name: "Joás Gomes",
               image: "images/avatars/speakers/joasgomes.jpeg",
-              linkedin: "https://www.linkedin.com/in/augusto-miguel"
+              linkedin: "https://www.linkedin.com/in/jo%C3%A1s-gomes-b3810937a"
             }
           ]
         },
@@ -128,7 +128,6 @@ const Schedule = () => {
           time: "11:50 - 13:15",
           title: "Almoço",
           type: "Lunchtime",
-          description: "Lunchtime",
           speakers: []
         },
         {
@@ -215,7 +214,7 @@ const Schedule = () => {
           ]
         },
         {
-          time: "16:05",
+          time: "16:10",
           title: "Mesa Redonda",
           type: "Mesa Redonda",
           description: "O tema e a proposta serão revelados em breve!",
@@ -228,12 +227,8 @@ const Schedule = () => {
         {
           time: "17:00",
           title: "Encerramento",
-          type: "Encerramento",
-          speakers: [
-            {
-              image: "../images/logos/debian-pb.jpeg"
-            }
-          ]
+          type: "Finish",
+          speakers: []
         }
       ]
     }
@@ -248,7 +243,8 @@ const Schedule = () => {
       case "Lunchtime": return "bg-primary/80";
       case "Lighting Talk": return "bg-gray-600";
       case "Mesa Redonda": return "bg-indigo-500"; 
-      case "Encerramento": return "bg-gray-600";
+      case "Finish": return "bg-gray-900"; 
+
       default: return "bg-muted";
     }
   };
