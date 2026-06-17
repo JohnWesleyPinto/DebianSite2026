@@ -1,0 +1,13 @@
+@startuml
+title Ciclo de Vida e Estados do Ingresso
+
+[*] --> ISSUED : Compra Confirmada
+ISSUED --> USED : Check-In Realizado
+USED --> ISSUED : Check-Out Realizado 
+ISSUED --> CANCELLED : Ingresso Cancelado
+ISSUED --> REFUNDED : Compra Reembolsada
+
+CANCELLED --> [*]
+REFUNDED --> [*]
+USED --> [*]
+@enduml

@@ -1,0 +1,120 @@
+package sistema_checkin_debianday.sistema_checkin_debianday.activity;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRegistrationRequestDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRegistrationResponseDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRequestDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityResponseDTO;
+
+import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/activities")
+@RequiredArgsConstructor
+public class ActivityController {
+
+    private final ActivityService activityService;
+
+    @GetMapping
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<ActivityResponseDTO>> getAllActivities(@RequestParam(required = false) String search) {
+        return ResponseEntity.ok(activityService.findAllActivities(search));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ActivityResponseDTO> getActivityById(@PathVariable Long id) {
+        return activityService.findActivityById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/qrcode")
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody> getActivityQrCode(@PathVariable Long id) {
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"activity-" + id + "-qrcode.png\"")
+                .header(org.springframework.http.HttpHeaders.CONTENT_TYPE, org.springframework.http.MediaType.IMAGE_PNG_VALUE)
+                .body(outputStream -> activityService.generateQrCodeActivityStream(id, outputStream));
+    }
+
+    @PostMapping
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<ActivityResponseDTO> createActivity(@RequestBody ActivityRequestDTO dto) {
+        ActivityResponseDTO savedDto = activityService.saveActivity(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedDto);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<ActivityResponseDTO> updateActivity(@PathVariable Long id, @RequestBody ActivityRequestDTO dto) {
+        ActivityResponseDTO updatedDto = activityService.updateActivity(id, dto);
+        return updatedDto != null ? ResponseEntity.ok(updatedDto) : ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("@sec.isAdmin()")
+    public ResponseEntity<Void> deleteActivity(@PathVariable Long id) {
+        if (activityService.findActivityById(id).isPresent()) {
+            activityService.deleteActivityById(id);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/registrations")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<ActivityRegistrationResponseDTO>> getAllRegistrations() {
+        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof User) {
+            User user = (User) auth.getPrincipal();
+            UserRole role = user.getRole();
+            boolean isStaff = role == UserRole.ADMIN || role == UserRole.ORGANIZER || role == UserRole.SUPPORT || role == UserRole.CREDENCIADOR;
+            if (isStaff) {
+                return ResponseEntity.ok(activityService.findAllRegistrations());
+            } else {
+                return ResponseEntity.ok(activityService.findRegistrationsByParticipantId(user.getId()));
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    @GetMapping("/registrations/{id}")
+    @PreAuthorize("@sec.canAccessActivityRegistration(#id)")
+    public ResponseEntity<ActivityRegistrationResponseDTO> getRegistrationById(@PathVariable Long id) {
+        return activityService.findRegistrationById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/registrations")
+    @PreAuthorize("@sec.canCreateActivityRegistration(#dto)")
+    public ResponseEntity<ActivityRegistrationResponseDTO> createRegistration(@RequestBody ActivityRegistrationRequestDTO dto) {
+        ActivityRegistrationResponseDTO savedDto = activityService.saveRegistration(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedDto);
+    }
+
+    @PutMapping("/registrations/{id}")
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<ActivityRegistrationResponseDTO> updateRegistration(@PathVariable Long id, @RequestBody ActivityRegistrationRequestDTO dto) {
+        ActivityRegistrationResponseDTO updatedDto = activityService.updateRegistration(id, dto);
+        return updatedDto != null ? ResponseEntity.ok(updatedDto) : ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/registrations/{id}")
+    @PreAuthorize("@sec.isAdmin()")
+    public ResponseEntity<Void> deleteRegistration(@PathVariable Long id) {
+        if (activityService.findRegistrationById(id).isPresent()) {
+            activityService.deleteRegistrationById(id);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+}

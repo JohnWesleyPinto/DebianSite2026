@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: checkin_postgres_prod
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: checkindb
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d checkindb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: checkin_redis_prod
+    ports:
+      - "127.0.0.1:6381:6379"
+    volumes:
+      - redis_data_prod:/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: checkin_api_prod
+    restart: always
+    ports:
+      - "8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/checkindb
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - JWT_SECRET=ZW5jb2RlZFNlY3JldEtleUZvckRldmVsb3BtZW50T25seURlYmlhbkRheTIwMjY=
+      - JWT_REFRESH_SECRET=ZW5jb2RlZFJlZnJlc2hTZWNyZXRLZXlGb3JEZXZlbG9wbWVudE9ubHlEZWJpYW5EYXkyMDI2
+      - JWT_RESET_SECRET=ZW5jb2RlZFJlc2V0U2VjcmV0S2V5Rm9yRGV2ZWxvcG1lbnRPbmx5RGViaWFuRGF5MjAyNg==
+      - JWT_INVITE_SECRET=ZW5jb2RlZEludml0ZVNlY3JldEtleUZvckRldmVsb3BtZW50T25seURlYmlhbkRheTIwMjY=
+
+volumes:
+  postgres_data_prod:
+  redis_data_prod:

@@ -1,0 +1,38 @@
+package sistema_checkin_debianday.sistema_checkin_debianday.user.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
+
+public record RegisterRequestDTO(
+        @NotBlank(message = "O nome é obrigatório")
+        @Size(max = 100, message = "O nome deve ter no máximo 100 caracteres")
+        String name,
+
+        @NotBlank(message = "O e-mail é obrigatório")
+        @Email(message = "E-mail inválido")
+        @Size(max = 100, message = "O e-mail deve ter no máximo 100 caracteres")
+        String email,
+
+        @NotBlank(message = "A senha é obrigatória")
+        @Size(min = 6, message = "A senha deve ter pelo menos 6 caracteres")
+        String password,
+
+        UserRole role,
+
+        @NotBlank(message = "O contato é obrigatório")
+        @Size(max = 100, message = "O contato deve ter no máximo 100 caracteres")
+        String contato,
+
+        @NotBlank(message = "O telefone é obrigatório")
+        @Size(max = 20, message = "O telefone deve ter no máximo 20 caracteres")
+        String telefone,
+
+        @Size(max = 14, message = "O CPF deve ter no máximo 14 caracteres")
+        String cpf,
+
+        @NotBlank(message = "A cidade é obrigatória")
+        @Size(max = 100, message = "A cidade deve ter no máximo 100 caracteres")
+        String cidade
+) {}

@@ -1,0 +1,57 @@
+@startuml
+skinparam theme plain
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C3E50
+skinparam ParticipantBackgroundColor #F8F9F9
+skinparam ParticipantBorderColor #BDC3C7
+skinparam ParticipantFontName "Segoe UI"
+skinparam ActorBackgroundColor #F8F9F9
+skinparam ActorBorderColor #BDC3C7
+
+actor Participante as User
+participant "RegistrationController" as Ctrl
+participant "TicketService" as TService
+participant "SecurityService" as SecService
+participant "QRCodeGenerator" as QRGen
+participant "PDFGenerator" as PDFGen
+participant "EmailService" as Email
+database "Banco de Dados" as DB
+
+title Compra de Ingresso e Geração de PDF/QR Code
+
+User -> Ctrl : Solicita inscrição (eventId, categoryId)
+activate Ctrl
+
+Ctrl -> TService : createTicket()
+activate TService
+TService -> DB : Salva ingresso (Status: ISSUED)
+activate DB
+DB --> TService : Confirmado
+deactivate DB
+TService --> Ctrl : Retorna Ingresso
+deactivate TService
+
+Ctrl -> SecService : generateSignedPayload(ticketCode)
+activate SecService
+SecService --> Ctrl : Assinatura segura (Payload)
+deactivate SecService
+
+Ctrl -> QRGen : generateQRCodeImage(payload)
+activate QRGen
+QRGen --> Ctrl : Imagem QR Code (PNG)
+deactivate QRGen
+
+Ctrl -> PDFGen : generateTicketPDF(ticket, qrCode)
+activate PDFGen
+PDFGen --> Ctrl : PDF do Ingresso
+deactivate PDFGen
+
+Ctrl -> Email : sendTicketEmail(PDF)
+activate Email
+Email --> Ctrl : Sucesso (Async)
+deactivate Email
+
+Ctrl --> User : Retorna confirmação e PDF
+deactivate Ctrl
+
+@enduml

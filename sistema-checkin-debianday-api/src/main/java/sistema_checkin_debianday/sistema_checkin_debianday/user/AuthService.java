@@ -1,0 +1,69 @@
+package sistema_checkin_debianday.sistema_checkin_debianday.user;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.JwtUtil;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.LoginResponseDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.RegisterRequestDTO;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+
+    public LoginResponseDTO login(String email, String password) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Credenciais inválidas"));
+
+        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw new RuntimeException("Credenciais inválidas");
+        }
+
+        String token = jwtUtil.generateToken(user.getEmail(), user.getId(), user.getName(), user.getRole().name());
+        String refreshToken = jwtUtil.generateRefreshToken(user.getEmail());
+
+        return new LoginResponseDTO(
+                token,
+                refreshToken,
+                user.getId(),
+                user.getEmail(),
+                user.getName());
+    }
+
+    @Transactional
+    public String register(RegisterRequestDTO dto) {
+        if (userRepository.findByEmail(dto.email()).isPresent()) {
+            throw new RuntimeException("E-mail já cadastrado");
+        }
+
+        String cleanedCpf = null;
+        if (dto.cpf() != null && !dto.cpf().isBlank()) {
+            cleanedCpf = dto.cpf().replaceAll("\\D", "");
+            if (userRepository.findByCpf(cleanedCpf).isPresent()) {
+                throw new RuntimeException("CPF já cadastrado");
+            }
+        }
+
+        UserRole role = UserRole.PARTICIPANT;
+
+        User user = User.builder()
+                .name(dto.name())
+                .email(dto.email())
+                .passwordHash(passwordEncoder.encode(dto.password()))
+                .role(role)
+                .contato(dto.contato())
+                .telefone(dto.telefone())
+                .cpf(cleanedCpf)
+                .cidade(dto.cidade())
+                .selfRegistered(true)
+                .build();
+
+        userRepository.save(user);
+        return user.getEmail();
+    }
+}

@@ -1,0 +1,243 @@
+package sistema_checkin_debianday.sistema_checkin_debianday.ticket;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketCategoryRequestDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketCategoryResponseDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketRequestDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketResponseDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.mapper.TicketCategoryMapper;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.mapper.TicketMapper;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.time.LocalDateTime;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
+
+@Service
+@RequiredArgsConstructor
+public class TicketService {
+
+    private final TicketRepository ticketRepository;
+    private final TicketCategoryRepository ticketCategoryRepository;
+    private final EventRepository eventRepository;
+    private final TicketMapper ticketMapper;
+    private final TicketCategoryMapper ticketCategoryMapper;
+    private final PdfGenerator pdfGenerator;
+    private final QRCodeService qrCodeService;
+
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
+    public List<TicketResponseDTO> findAllTickets() {
+        return findAllTickets(null);
+    }
+
+    public List<TicketResponseDTO> findAllTickets(String search) {
+        List<Ticket> tickets = ticketRepository.findAll();
+        if (search != null && !search.isBlank()) {
+            String cleanSearch = search.toLowerCase().trim();
+            tickets = tickets.stream()
+                    .filter(t -> t.getTicketCode().toLowerCase().contains(cleanSearch)
+                            || t.getParticipant().getName().toLowerCase().contains(cleanSearch)
+                            || t.getParticipant().getEmail().toLowerCase().contains(cleanSearch)
+                            || (t.getParticipant().getCpf() != null && t.getParticipant().getCpf().contains(cleanSearch)))
+                    .collect(Collectors.toList());
+        }
+        return tickets.stream()
+                .map(ticketMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<TicketResponseDTO> findTicketsByParticipantId(Long participantId) {
+        return ticketRepository.findByParticipantId(participantId).stream()
+                .map(ticketMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public Optional<TicketResponseDTO> findTicketById(Long id) {
+        return ticketRepository.findById(id).map(ticketMapper::toDto);
+    }
+
+    @Transactional
+    public TicketResponseDTO saveTicket(TicketRequestDTO dto) {
+        Ticket ticket = ticketMapper.toEntity(dto);
+
+        Ticket savedTicket = ticketRepository.save(ticket);
+        String qrCodeText = frontendUrl + "/confirmar/presenca/entrada/" + savedTicket.getId();
+        savedTicket.setQrCodePayload(qrCodeText);
+        ticketRepository.save(savedTicket);
+
+        return ticketMapper.toDto(savedTicket);
+    }
+
+    @Transactional
+    public void deleteTicketById(Long id) {
+        ticketRepository.deleteById(id);
+    }
+
+    @Transactional
+    public TicketResponseDTO updateTicket(Long id, TicketRequestDTO dto) {
+        return ticketRepository.findById(id)
+                .map(existingTicket -> {
+                    ticketMapper.updateEntityFromDto(dto, existingTicket);
+                    Ticket savedTicket = ticketRepository.save(existingTicket);
+                    return ticketMapper.toDto(savedTicket);
+                })
+                .orElse(null);
+    }
+
+    public List<TicketCategoryResponseDTO> findAllCategories() {
+        return findAllCategories(null);
+    }
+
+    public List<TicketCategoryResponseDTO> findAllCategories(String search) {
+        List<TicketCategory> categories = ticketCategoryRepository.findAll();
+        if (search != null && !search.isBlank()) {
+            String cleanSearch = search.toLowerCase().trim();
+            categories = categories.stream()
+                    .filter(c -> c.getName().toLowerCase().contains(cleanSearch)
+                            || c.getEvent().getTitle().toLowerCase().contains(cleanSearch))
+                    .collect(Collectors.toList());
+        }
+        return categories.stream()
+                .map(ticketCategoryMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public Optional<TicketCategoryResponseDTO> findCategoryById(Long id) {
+        return ticketCategoryRepository.findById(id).map(ticketCategoryMapper::toDto);
+    }
+
+    @Transactional
+    public TicketCategoryResponseDTO saveCategory(TicketCategoryRequestDTO dto) {
+        TicketCategory category = ticketCategoryMapper.toEntity(dto);
+        TicketCategory savedCategory = ticketCategoryRepository.save(category);
+        return ticketCategoryMapper.toDto(savedCategory);
+    }
+
+    @Transactional
+    public void deleteCategoryById(Long id) {
+        ticketCategoryRepository.deleteById(id);
+    }
+
+    @Transactional
+    public TicketCategoryResponseDTO updateCategory(Long id, TicketCategoryRequestDTO dto) {
+        return ticketCategoryRepository.findById(id)
+                .map(existingCategory -> {
+                    ticketCategoryMapper.updateEntityFromDto(dto, existingCategory);
+                    TicketCategory savedCategory = ticketCategoryRepository.save(existingCategory);
+                    return ticketCategoryMapper.toDto(savedCategory);
+                })
+                .orElse(null);
+    }
+
+    @Transactional
+    public byte[] downloadTicketPdf(Long id) {
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+
+        ticket.setStatus(TicketStatus.ISSUED);
+        ticketRepository.save(ticket);
+
+        return pdfGenerator.generateTicketPdf(ticket);
+    }
+
+    @Transactional
+    public void downloadTicketPdfStream(Long id, java.io.OutputStream outputStream) {
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+
+        ticket.setStatus(TicketStatus.ISSUED);
+        ticketRepository.save(ticket);
+
+        pdfGenerator.generateTicketPdfStream(ticket, outputStream);
+    }
+
+    public byte[] generateQrCodeTicket(Long id) {
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+
+        String qrContent = ticket.getQrCodePayload() != null ? ticket.getQrCodePayload() : ticket.getTicketCode();
+
+        try {
+            return qrCodeService.generateQRCode(qrContent != null ? qrContent : "N/A", 300, 300);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao gerar o QR Code do Ticket", e);
+        }
+    }
+
+    public void generateQrCodeTicketStream(Long id, java.io.OutputStream outputStream) {
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+
+        String qrContent = ticket.getQrCodePayload() != null ? ticket.getQrCodePayload() : ticket.getTicketCode();
+
+        try {
+            qrCodeService.generateQRCodeStream(qrContent != null ? qrContent : "N/A", 300, 300, outputStream);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao gerar o QR Code do Ticket", e);
+        }
+    }
+
+    @Transactional
+    public TicketResponseDTO registerUserToEvent(Long eventId, User user) {
+        // 1. Verify if event exists
+        eventRepository.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
+
+        // 2. Check if user is already registered for this event
+        boolean alreadyRegistered = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(user.getId(), eventId);
+        if (alreadyRegistered) {
+            throw new RuntimeException("Usuário já está inscrito neste evento");
+        }
+
+        // 3. Find ticket categories for the event
+        List<TicketCategory> categories = ticketCategoryRepository.findByEventId(eventId);
+        if (categories.isEmpty()) {
+            throw new RuntimeException("Nenhuma categoria de ingresso disponível para este evento");
+        }
+
+        // 4. Select the best category with remaining capacity
+        // Prioritize a category named standard/padrão/gratuito/free/geral with capacity
+        TicketCategory selectedCategory = categories.stream()
+                .filter(c -> c.getSoldQuantity() < c.getMaxCapacity())
+                .filter(c -> {
+                    String name = c.getName().toLowerCase();
+                    return name.contains("padrão") || name.contains("padrao") ||
+                           name.contains("standard") || name.contains("gratuito") ||
+                           name.contains("free") || name.contains("geral");
+                })
+                .findFirst()
+                .orElseGet(() -> categories.stream()
+                        .filter(c -> c.getSoldQuantity() < c.getMaxCapacity())
+                        .findFirst()
+                        .orElseThrow(() -> new RuntimeException("Inscrições esgotadas para este evento")));
+
+        // 5. Increment sold quantity
+        selectedCategory.setSoldQuantity(selectedCategory.getSoldQuantity() + 1);
+        ticketCategoryRepository.save(selectedCategory);
+
+        // 6. Create the ticket
+        Ticket ticket = Ticket.builder()
+                .ticketCategory(selectedCategory)
+                .participant(user)
+                .status(TicketStatus.ISSUED)
+                .purchasedAt(LocalDateTime.now())
+                .build();
+
+        Ticket savedTicket = ticketRepository.save(ticket);
+        
+        // Generate QR code payload
+        String qrCodeText = frontendUrl + "/confirmar/presenca/entrada/" + savedTicket.getId();
+        savedTicket.setQrCodePayload(qrCodeText);
+        ticketRepository.save(savedTicket);
+
+        return ticketMapper.toDto(savedTicket);
+    }
+}

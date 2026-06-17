@@ -1,0 +1,89 @@
+@startuml
+skinparam theme plain
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C3E50
+skinparam ParticipantBackgroundColor #F8F9F9
+skinparam ParticipantBorderColor #BDC3C7
+skinparam ParticipantFontName "Segoe UI"
+skinparam ActorBackgroundColor #F8F9F9
+skinparam ActorBorderColor #BDC3C7
+
+actor Organizador as Organizer
+participant "CheckInController" as Ctrl
+participant "CheckInService" as CheckService
+participant "SecurityService" as SecService
+participant "TicketService" as TService
+database "Banco de Dados" as DB
+
+title Validação do Check-In por QR Code
+
+Organizer -> Ctrl : Envia QR Code lido (Payload)
+activate Ctrl
+
+Ctrl -> CheckService : processCheckIn(payload)
+activate CheckService
+
+CheckService -> SecService : verifyPayload(payload)
+activate SecService
+
+alt Assinatura Inválida
+    SecService --> CheckService : Assinatura inválida!
+    CheckService -> DB : Registra falha de validação
+    activate DB
+    DB --> CheckService : Salvo
+    deactivate DB
+    CheckService --> Ctrl : Erro (Rejeitado)
+    Ctrl --> Organizer : Tela Vermelha: Acesso Negado
+else Assinatura Válida
+    SecService --> CheckService : Código do Ingresso (UUID)
+    deactivate SecService
+    
+    CheckService -> TService : getTicket(UUID)
+    activate TService
+    TService -> DB : Consulta Ingresso por UUID
+    activate DB
+    DB --> TService : Dados do Ingresso
+    deactivate DB
+    TService --> CheckService : Dados do Ingresso
+    deactivate TService
+    
+    alt Ingresso Já Utilizado
+        CheckService -> DB : Registra falha (Já Utilizado)
+        activate DB
+        DB --> CheckService : Salvo
+        deactivate DB
+        CheckService --> Ctrl : Erro (Já Utilizado)
+        Ctrl --> Organizer : Tela Laranja: Já Fez Check-In
+        
+    alt Ingresso Cancelado
+        CheckService -> DB : Registra falha (Cancelado)
+        activate DB
+        DB --> CheckService : Salvo
+        deactivate DB
+        CheckService --> Ctrl : Erro (Cancelado)
+        Ctrl --> Organizer : Tela Vermelha: Ingresso Inválido
+        
+    else Ingresso Válido
+        CheckService -> TService : updateStatus(USED)
+        activate TService
+        TService -> DB : Atualiza Ingresso para USED
+        activate DB
+        DB --> TService : Confirmado
+        deactivate DB
+        TService --> CheckService : Confirmado
+        deactivate TService
+        
+        CheckService -> DB : Salva CheckInRecord (Sucesso)
+        activate DB
+        DB --> CheckService : Salvo
+        deactivate DB
+        
+        CheckService --> Ctrl : Check-In Aprovado
+        deactivate CheckService
+        
+        Ctrl --> Organizer : Tela Verde: Entrada Permitida!
+    end
+end
+deactivate Ctrl
+
+@enduml
