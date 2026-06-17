@@ -1,0 +1,378 @@
+package sistema_checkin_debianday.sistema_checkin_debianday.checkin;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.JwtUtil;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.EventStatus;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.*;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@Transactional
+public class CheckInIntegrationTest {
+
+        private MockMvc mockMvc;
+
+        @Autowired
+        private WebApplicationContext webApplicationContext;
+
+        @Autowired
+        private UserRepository userRepository;
+
+        @Autowired
+        private EventRepository eventRepository;
+
+        @Autowired
+        private TicketCategoryRepository ticketCategoryRepository;
+
+        @Autowired
+        private TicketRepository ticketRepository;
+
+        @Autowired
+        private JwtUtil jwtUtil;
+
+        private User testUser;
+        private User operatorUser;
+        private Event testEvent;
+        private TicketCategory standardCategory;
+        private Ticket testTicket;
+        private long testTimestamp;
+
+        @BeforeEach
+        void setUp() {
+                mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
+                                .apply(springSecurity())
+                                .build();
+
+                testTimestamp = System.currentTimeMillis() % 10000000;
+                long base = testTimestamp * 10;
+                String testUserCpf = String.format("%011d", base + 1);
+                String operatorUserCpf = String.format("%011d", base + 2);
+
+                testUser = User.builder()
+                                .name("Participant User")
+                                .email("participant_" + testTimestamp + "@example.com")
+                                .passwordHash("hashedpassword")
+                                .role(UserRole.PARTICIPANT)
+                                .contato("Emergency Contato")
+                                .telefone("83988887777")
+                                .cpf(testUserCpf)
+                                .cidade("João Pessoa")
+                                .build();
+                testUser = userRepository.save(testUser);
+
+                operatorUser = User.builder()
+                                .name("Operator User")
+                                .email("operator_" + testTimestamp + "@example.com")
+                                .passwordHash("hashedpassword")
+                                .role(UserRole.ORGANIZER)
+                                .contato("Operator Contato")
+                                .telefone("83911112222")
+                                .cpf(operatorUserCpf)
+                                .cidade("João Pessoa")
+                                .build();
+                operatorUser = userRepository.save(operatorUser);
+
+                testEvent = Event.builder()
+                                .organizer(operatorUser)
+                                .title("Check-In Test Event")
+                                .description("Test Description")
+                                .location("Online")
+                                .startDateTime(LocalDateTime.now().plusDays(1))
+                                .endDateTime(LocalDateTime.now().plusDays(2))
+                                .status(EventStatus.PUBLISHED)
+                                .build();
+                testEvent = eventRepository.save(testEvent);
+
+                standardCategory = TicketCategory.builder()
+                                .event(testEvent)
+                                .name("Padrão")
+                                .price(BigDecimal.ZERO)
+                                .maxCapacity(100)
+                                .soldQuantity(1)
+                                .build();
+                standardCategory = ticketCategoryRepository.save(standardCategory);
+
+                testTicket = Ticket.builder()
+                                .ticketCategory(standardCategory)
+                                .participant(testUser)
+                                .status(TicketStatus.ISSUED)
+                                .qrCodePayload("QR_CODE_DATA_9876")
+                                .purchasedAt(LocalDateTime.now())
+                                .build();
+                testTicket = ticketRepository.save(testTicket);
+        }
+
+        @Test
+        void checkInViaCpf_Success_Clean() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+
+                String requestBody = String.format("""
+                                {
+                                    "cpf": "%s",
+                                    "type": "CHECK_IN"
+                                }
+                                """, testUser.getCpf());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.success").value(true))
+                                .andExpect(jsonPath("$.type").value("CHECK_IN"))
+                                .andExpect(jsonPath("$.ticket.id").value(testTicket.getId()));
+
+                Ticket updatedTicket = ticketRepository.findById(testTicket.getId()).orElseThrow();
+                assertEquals(TicketStatus.USED, updatedTicket.getStatus());
+                assertNotNull(updatedTicket.getCheckedInAt());
+        }
+
+        @Test
+        void checkInViaCpf_Success_Formatted() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+                String formattedCpf = testUser.getCpf().replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+
+                String requestBody = String.format("""
+                                {
+                                    "cpf": "%s",
+                                    "type": "CHECK_IN"
+                                }
+                                """, formattedCpf);
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.success").value(true))
+                                .andExpect(jsonPath("$.type").value("CHECK_IN"));
+
+                Ticket updatedTicket = ticketRepository.findById(testTicket.getId()).orElseThrow();
+                assertEquals(TicketStatus.USED, updatedTicket.getStatus());
+        }
+
+        @Test
+        void checkInViaCpf_UserNotFound_ThrowsError() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+
+                String requestBody = """
+                                {
+                                    "cpf": "99999999999",
+                                    "type": "CHECK_IN"
+                                }
+                                """;
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.error").value("Usuário com este CPF não cadastrado"));
+        }
+
+        @Test
+        void checkInViaCpf_TicketNotFound_ThrowsError() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+                long base = testTimestamp * 10;
+                String noTicketUserCpf = String.format("%011d", base + 3);
+
+                User noTicketUser = User.builder()
+                                .name("No Ticket User")
+                                .email("noticket_" + testTimestamp + "@example.com")
+                                .passwordHash("hashedpassword")
+                                .role(UserRole.PARTICIPANT)
+                                .contato("Emergency Contato")
+                                .telefone("83988887777")
+                                .cpf(noTicketUserCpf)
+                                .cidade("João Pessoa")
+                                .build();
+                noTicketUser = userRepository.save(noTicketUser);
+
+                String requestBody = String.format("""
+                                {
+                                    "cpf": "%s",
+                                    "type": "CHECK_IN"
+                                }
+                                """, noTicketUser.getCpf());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.error").value("Ticket não encontrado para o usuário"));
+        }
+
+        @Test
+        void userRegistration_MissingFields_ReturnsBadRequest() throws Exception {
+                String registerBody = """
+                                {
+                                    "name": "Invalid Register",
+                                    "email": "invalid@example.com",
+                                    "password": "password123"
+                                }
+                                """;
+
+                mockMvc.perform(post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(registerBody))
+                                .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        void userRegistration_Success_WithOptionalCpf() throws Exception {
+                long base = testTimestamp * 10;
+                String freshUserCpf = String.format("%011d", base + 4);
+                String email = "validuser_" + testTimestamp + "@example.com";
+                String registerBody = String.format("""
+                                {
+                                    "name": "Valid User",
+                                    "email": "%s",
+                                    "password": "password123",
+                                    "contato": "Emergency Contact",
+                                    "telefone": "83988887777",
+                                    "cpf": "%s",
+                                    "cidade": "João Pessoa"
+                                }
+                                """, email, freshUserCpf);
+
+                mockMvc.perform(post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(registerBody))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.email").value(email));
+
+                User savedUser = userRepository.findByEmail(email).orElseThrow();
+                assertEquals("Emergency Contact", savedUser.getContato());
+                assertEquals("83988887777", savedUser.getTelefone());
+                assertEquals(freshUserCpf, savedUser.getCpf());
+                assertEquals("João Pessoa", savedUser.getCidade());
+        }
+
+        @Test
+        void userRegistration_DuplicateCpf_ThrowsError() throws Exception {
+                String formattedCpf = testUser.getCpf().replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+                String registerBody = String.format("""
+                                {
+                                    "name": "Duplicate User",
+                                    "email": "duplicate_%d@example.com",
+                                    "password": "password123",
+                                    "contato": "Emergency Contact",
+                                    "telefone": "83988887777",
+                                    "cpf": "%s",
+                                    "cidade": "João Pessoa"
+                                }
+                                """, testTimestamp, formattedCpf);
+
+                mockMvc.perform(post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(registerBody))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.error").value("CPF já cadastrado"));
+        }
+
+        @Test
+        void multipleCheckInCheckOut_WithExplicitType() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\", \"type\": \"CHECK_IN\"}", testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_IN"));
+                assertEquals(TicketStatus.USED,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\", \"type\": \"CHECK_OUT\"}",
+                                                testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_OUT"));
+                assertEquals(TicketStatus.USED_OUT,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\", \"type\": \"CHECK_IN\"}", testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_IN"));
+                assertEquals(TicketStatus.USED,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\", \"type\": \"CHECK_OUT\"}",
+                                                testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_OUT"));
+                assertEquals(TicketStatus.USED_OUT,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+        }
+
+        @Test
+        void multipleCheckInCheckOut_WithAutoToggle() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\"}", testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_IN"));
+                assertEquals(TicketStatus.USED,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\"}", testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_OUT"));
+                assertEquals(TicketStatus.USED_OUT,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\"}", testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_IN"));
+                assertEquals(TicketStatus.USED,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("{\"cpf\": \"%s\"}", testUser.getCpf())))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.type").value("CHECK_OUT"));
+                assertEquals(TicketStatus.USED_OUT,
+                                ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+        }
+}

@@ -1,0 +1,9 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: checkin_frontend_prod
+    restart: always
+    ports:
+      - "8083:80"

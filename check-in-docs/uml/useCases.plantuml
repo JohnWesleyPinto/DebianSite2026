@@ -1,0 +1,83 @@
+@startuml
+skinparam theme plain
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C3E50
+skinparam UsecaseBackgroundColor #F8F9F9
+skinparam UsecaseBorderColor #BDC3C7
+skinparam UsecaseFontName "Segoe UI"
+skinparam ActorBackgroundColor #F8F9F9
+skinparam ActorBorderColor #BDC3C7
+
+left to right direction
+
+actor "Participante" as Part
+actor "Credenciador" as Cred
+actor "Suporte" as Sup
+actor "Organizador" as Org
+actor "Administrador" as Admin
+
+rectangle "Sistema de Check-In/Out" {
+    usecase "Comprar Ingresso" as UC01
+    usecase "Baixar Ingresso em PDF" as UC02
+    usecase "Solicitar Reembolso" as UC03
+    
+    usecase "Criar/Editar Evento" as UC04
+    usecase "Gerenciar Categorias de Ingressos" as UC05
+    usecase "Realizar Check-In (Scanner/Manual)" as UC06
+    usecase "Realizar Check-Out" as UC07
+    usecase "Consultar Lista de Participantes" as UC08
+    usecase "Visualizar Dashboard em Tempo Real" as UC09
+    usecase "Exportar Relatorios (CSV/Excel)" as UC10
+    
+    usecase "Corrigir Cadastro de Participante" as UC11
+    usecase "Reenviar E-mail de Confirmacao" as UC12
+    
+    usecase "Cadastrar e Gerenciar Usuarios" as UC13
+    usecase "Visualizar Logs de Auditoria" as UC14
+    
+    usecase "Gerenciar Agenda/Atividades do Evento" as UC15
+    usecase "Inscrever-se em Atividade do Evento" as UC16
+    usecase "Realizar Check-In/Out em Atividade" as UC17
+}
+
+Part --> UC01
+Part --> UC02
+Part --> UC03
+Part --> UC16
+
+Cred --> UC06
+Cred --> UC07
+Cred --> UC17
+
+Sup --> UC06
+Sup --> UC08
+Sup --> UC11
+Sup --> UC12
+Sup --> UC16
+Sup --> UC17
+
+Org --> UC04
+Org --> UC05
+Org --> UC06
+Org --> UC08
+Org --> UC09
+Org --> UC10
+Org --> UC15
+Org --> UC17
+
+Admin --> UC04
+Admin --> UC05
+Admin --> UC06
+Admin --> UC07
+Admin --> UC08
+Admin --> UC09
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
+Admin --> UC16
+Admin --> UC17
+
+@enduml

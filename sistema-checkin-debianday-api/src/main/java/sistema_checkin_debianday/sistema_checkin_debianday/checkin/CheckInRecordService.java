@@ -1,0 +1,187 @@
+package sistema_checkin_debianday.sistema_checkin_debianday.checkin;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordRequestDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordResponseDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.mapper.CheckInRecordMapper;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.time.LocalDateTime;
+
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.Ticket;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketStatus;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.Activity;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRegistration;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRegistrationRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInScanRequestDTO;
+
+@Service
+@RequiredArgsConstructor
+public class CheckInRecordService {
+
+    private final CheckInRecordRepository checkInRecordRepository;
+    private final CheckInRecordMapper checkInRecordMapper;
+    private final TicketRepository ticketRepository;
+    private final UserRepository userRepository;
+    private final ActivityRepository activityRepository;
+    private final ActivityRegistrationRepository activityRegistrationRepository;
+
+    public List<CheckInRecordResponseDTO> findAll() {
+        return checkInRecordRepository.findAll().stream()
+                .map(checkInRecordMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public Optional<CheckInRecordResponseDTO> findById(Long id) {
+        return checkInRecordRepository.findById(id).map(checkInRecordMapper::toDto);
+    }
+
+    @Transactional
+    public CheckInRecordResponseDTO save(CheckInRecordRequestDTO dto) {
+        return save(dto, null);
+    }
+
+    @Transactional
+    public CheckInRecordResponseDTO save(CheckInRecordRequestDTO dto, User authenticatedUser) {
+        CheckInRecord record = checkInRecordMapper.toEntity(dto, authenticatedUser);
+        CheckInRecord savedRecord = checkInRecordRepository.save(record);
+        return checkInRecordMapper.toDto(savedRecord);
+    }
+
+    @Transactional
+    public void deleteById(Long id) {
+        checkInRecordRepository.deleteById(id);
+    }
+
+    @Transactional
+    public CheckInRecordResponseDTO processScan(CheckInScanRequestDTO request) {
+        return processScan(request, null);
+    }
+
+    @Transactional
+    public CheckInRecordResponseDTO processScan(CheckInScanRequestDTO request, User authenticatedUser) {
+        Ticket ticket = null;
+        User operator = authenticatedUser;
+
+        if (request.ticketId() != null) {
+            ticket = ticketRepository.findById(request.ticketId())
+                    .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+        } else if (request.cpf() != null && !request.cpf().isBlank()) {
+            String cleanedCpf = request.cpf().replaceAll("\\D", "");
+            User participant = userRepository.findByCpf(cleanedCpf)
+                    .orElseThrow(() -> new RuntimeException("Usuário com este CPF não cadastrado"));
+            ticket = ticketRepository.findByParticipantId(participant.getId())
+                    .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
+        } else if (request.scannedByUserId() != null) {
+            ticket = ticketRepository.findByParticipantId(request.scannedByUserId())
+                    .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
+        }
+
+        if (operator == null && request.scannedByUserId() != null) {
+            operator = userRepository.findById(request.scannedByUserId())
+                    .orElse(null);
+        }
+
+        if (ticket != null
+                && (ticket.getStatus() == TicketStatus.CANCELLED || ticket.getStatus() == TicketStatus.REFUNDED)) {
+            createAndSaveFailedRecord(ticket, operator, null, CheckInType.CHECK_IN, "TICKET_INVALID");
+            throw new RuntimeException("Ticket inválido ou cancelado. Check-in negado.");
+        }
+
+        Activity activity = null;
+        CheckInType determinedType = CheckInType.CHECK_IN;
+
+        if (request.activityId() != null) {
+            activity = getActivity(request.activityId());
+            if (ticket != null) {
+                determinedType = request.type() != null ? request.type() : determineActivityCheckInType(ticket, activity);
+                processActivityCheckIn(ticket, activity, determinedType);
+            }
+        } else {
+            if (ticket == null) {
+                throw new RuntimeException("Check-in de evento exige um Ticket válido.");
+            }
+            determinedType = request.type() != null ? request.type() : ((ticket.getStatus() == TicketStatus.USED) ? CheckInType.CHECK_OUT : CheckInType.CHECK_IN);
+            processEventCheckIn(ticket, determinedType);
+        }
+
+        return createAndSaveSuccessRecord(ticket, operator, activity, determinedType);
+    }
+
+    private CheckInType determineActivityCheckInType(Ticket ticket, Activity activity) {
+        return checkInRecordRepository
+                .findFirstByTicketIdAndActivityIdAndSuccessTrueOrderByTimestampDesc(ticket.getId(), activity.getId())
+                .map(record -> record.getType() == CheckInType.CHECK_IN ? CheckInType.CHECK_OUT : CheckInType.CHECK_IN)
+                .orElse(CheckInType.CHECK_IN);
+    }
+
+    private Activity getActivity(Long activityId) {
+        return activityRepository.findById(activityId)
+                .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
+    }
+
+    private void processActivityCheckIn(Ticket ticket, Activity activity, CheckInType type) {
+        ActivityRegistration registration = activityRegistrationRepository
+                .findByTicketIdAndActivityId(ticket.getId(), activity.getId())
+                .orElseGet(() -> ActivityRegistration.builder()
+                        .ticket(ticket)
+                        .activity(activity)
+                        .registeredAt(LocalDateTime.now())
+                        .build());
+
+        if (type == CheckInType.CHECK_IN) {
+            registration.setCheckedInAt(LocalDateTime.now());
+        } else {
+            registration.setCheckedOutAt(LocalDateTime.now());
+        }
+        activityRegistrationRepository.save(registration);
+    }
+
+    private void processEventCheckIn(Ticket ticket, CheckInType type) {
+        if (type == CheckInType.CHECK_IN) {
+            ticket.setCheckedInAt(LocalDateTime.now());
+            ticket.setStatus(TicketStatus.USED);
+        } else {
+            ticket.setCheckedOutAt(LocalDateTime.now());
+            ticket.setStatus(TicketStatus.USED_OUT);
+        }
+        ticketRepository.save(ticket);
+    }
+
+    private CheckInRecordResponseDTO createAndSaveSuccessRecord(Ticket ticket, User operator, Activity activity,
+            CheckInType type) {
+        CheckInRecord record = CheckInRecord.builder()
+                .ticket(ticket)
+                .scannedByUser(operator)
+                .activity(activity)
+                .timestamp(LocalDateTime.now())
+                .type(type)
+                .success(true)
+                .build();
+
+        CheckInRecord savedRecord = checkInRecordRepository.save(record);
+        return checkInRecordMapper.toDto(savedRecord);
+    }
+
+    private CheckInRecord createAndSaveFailedRecord(Ticket ticket, User operator, Activity activity, CheckInType type,
+            String reason) {
+        CheckInRecord record = CheckInRecord.builder()
+                .ticket(ticket)
+                .scannedByUser(operator)
+                .activity(activity)
+                .timestamp(LocalDateTime.now())
+                .type(type)
+                .success(false)
+                .failureReason(reason)
+                .build();
+        return checkInRecordRepository.save(record);
+    }
+}

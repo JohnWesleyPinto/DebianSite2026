@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react';
+
+interface Sponsor {
+  id: number;
+  name: string;
+  logo: string;
+}
+
+const sponsors: Sponsor[] = [
+  {
+    id: 1,
+    name: 'UNIESP',
+    logo: '/images/sponsors/uniesp.jpg',
+  },
+  {
+    id: 2,
+    name: 'SEBRAE',
+    logo: '/images/sponsors/sebrae.png',
+  },
+  {
+    id: 3,
+    name: 'UFPB',
+    logo: '/images/sponsors/ufpb.png',
+  },
+];
+
+export default function SponsorCarousel() {
+  const [offset, setOffset] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setOffset((prev) => (prev + 1) % (sponsors.length * 100));
+    }, 50);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Create duplicated sponsors for infinite loop effect
+  const duplicatedSponsors = [...sponsors, ...sponsors, ...sponsors];
+
+  return (
+    <div className="relative w-full bg-gradient-to-r from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-950 py-8 md:py-12 overflow-hidden transition-colors duration-300">
+      <div className="container">
+        <h3 className="text-center text-gray-600 dark:text-slate-400 text-sm font-semibold mb-8 uppercase tracking-wide">
+          Apoio
+        </h3>
+
+        <div className="relative overflow-hidden">
+          <div className="flex gap-8 md:gap-12">
+            {duplicatedSponsors.map((sponsor, index) => (
+              <div
+                key={`${sponsor.id}-${index}`}
+                className="flex-shrink-0 w-32 h-20 md:w-40 md:h-24 bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:shadow-md dark:shadow-black/20 transition-shadow duration-300 flex items-center justify-center p-4 border border-transparent dark:border-slate-750"
+                style={{
+                  transform: `translateX(calc(-${offset}px))`,
+                  transition: 'transform 0.05s linear',
+                }}
+              >
+                <img
+                  src={sponsor.logo}
+                  alt={sponsor.name}
+                  className="max-w-full max-h-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = `https://placehold.co/150x80?text=${encodeURIComponent(sponsor.name)}`;
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Gradient overlays for smooth edges */}
+        <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-gray-50 dark:from-slate-900 to-transparent pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-gray-100 dark:from-slate-950 to-transparent pointer-events-none" />
+      </div>
+    </div>
+  );
+}

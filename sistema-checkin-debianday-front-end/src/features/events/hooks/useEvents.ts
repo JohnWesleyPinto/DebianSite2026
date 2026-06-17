@@ -1,0 +1,66 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { EventResponse } from '../services/event.service'
+import { eventService } from '../services/event.service'
+import type { EventInput } from '../schemas/event.schema'
+
+export const useEventsQuery = (search?: string) => {
+  return useQuery<EventResponse[]>({
+    queryKey: ['events', search],
+    queryFn: () => eventService.findAll(search),
+  })
+}
+
+export const useEventQuery = (id: number) => {
+  return useQuery<EventResponse>({
+    queryKey: ['events', id],
+    queryFn: () => eventService.findById(id),
+    enabled: !!id,
+  })
+}
+
+export const useCreateEventMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (data: EventInput) => eventService.save(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
+
+export const useUpdateEventMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: EventInput }) =>
+      eventService.update(id, data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+      queryClient.invalidateQueries({ queryKey: ['events', data.id] })
+    },
+  })
+}
+
+export const useDeleteEventMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: number) => eventService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
+
+export const useRegisterToEventMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: number) => eventService.registerUserToEvent(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}

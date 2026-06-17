@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /agenda
+Allow: /patrocinadores
+Allow: /organizacao
+Allow: /registration
+Allow: /privacidade
+
+# Disallow admin panels and sensitive routes
+Disallow: /admin
+Disallow: /sysadmin
+Disallow: /login
+Disallow: /inscritos
+Disallow: /credenciamento
+Disallow: /api/
+
+Sitemap: https://debiandayjp.com.br/sitemap.xml

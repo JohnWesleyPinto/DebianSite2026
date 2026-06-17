@@ -1,0 +1,293 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+@theme inline {
+  --font-heading: 'Poppins', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --primary: #D70A53;
+  --primary-foreground: #FFFFFF;
+  --sidebar-primary: #D70A53;
+  --sidebar-primary-foreground: #FFFFFF;
+  --chart-1: #D70A53;
+  --chart-2: #E63F7A;
+  --chart-3: #C20844;
+  --chart-4: #A1063A;
+  --chart-5: #8B0530;
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.15 0.015 65);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.15 0.015 65);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.15 0.015 65);
+  --secondary: #F5F5F5;
+  --secondary-foreground: #333333;
+  --muted: #E8E8E8;
+  --muted-foreground: #666666;
+  --accent: #D70A53;
+  --accent-foreground: #FFFFFF;
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: #E0E0E0;
+  --input: #F9F9F9;
+  --ring: #D70A53;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.15 0.015 65);
+  --sidebar-accent: #D70A53;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #E0E0E0;
+  --sidebar-ring: #D70A53;
+}
+
+.dark {
+  --primary: #D70A53;
+  --primary-foreground: #FFFFFF;
+  --sidebar-primary: #D70A53;
+  --sidebar-primary-foreground: #FFFFFF;
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.85 0.005 65);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.85 0.005 65);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.85 0.005 65);
+  --secondary: oklch(0.24 0.006 286.033);
+  --secondary-foreground: oklch(0.7 0.005 65);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground:  oklch(0.92 0.005 65);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.488 0.243 264.376);
+  --chart-1: #E63F7A;
+  --chart-2: #C20844;
+  --chart-3: #A1063A;
+  --chart-4: #8B0530;
+  --chart-5: #6B0423;
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.85 0.005 65);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground:  oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.488 0.243 264.376);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans transition-colors duration-300;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    @apply font-bold;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%, 45%, 75% { transform: translateX(-4px); }
+  30%, 60%, 90% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LIGHT MODE REMAPS
+   The UI was originally built for dark mode (slate-900/950, text-white).
+   These overrides translate every dark-mode class to a proper light value,
+   ensuring legibility without touching individual component files.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Backgrounds ────────────────────────────────────────────── */
+.bg-slate-950,
+.bg-slate-950\/80,
+.bg-slate-950\/60,
+.bg-slate-950\/50,
+.bg-slate-950\/40 {
+  background-color: var(--background) !important;
+}
+.bg-slate-900,
+.bg-slate-900\/95,
+.bg-slate-900\/90 {
+  background-color: #F8F8F8 !important;
+}
+.bg-slate-900\/40,
+.bg-slate-900\/30,
+.bg-slate-900\/20,
+.bg-slate-900\/10 {
+  background-color: var(--secondary) !important;
+}
+.bg-slate-800,
+.bg-slate-800\/40 {
+  background-color: #EBEBEB !important;
+}
+.bg-slate-800\/30 {
+  background-color: #F0F0F0 !important;
+}
+
+/* ── Borders ────────────────────────────────────────────────── */
+.border-slate-850,
+.border-slate-800,
+.border-slate-800\/60,
+.border-slate-700 {
+  border-color: var(--border) !important;
+}
+.divide-slate-850\/60,
+.divide-slate-800 {
+  --tw-divide-opacity: 1 !important;
+  border-color: var(--border) !important;
+}
+
+/* ── Text ───────────────────────────────────────────────────── */
+
+/* text-white → main foreground (near-black) */
+.text-white {
+  color: var(--foreground) !important;
+}
+
+/* Keep white text only when it's inside a colored/primary button or badge */
+.bg-red-600 .text-white,
+.bg-red-700 .text-white,
+.bg-primary .text-white,
+[class*="bg-primary"] .text-white,
+button.bg-red-600,
+button.bg-red-700 {
+  color: #FFFFFF !important;
+}
+
+/* slate text scale → lighter neutrals */
+.text-slate-100 {
+  color: oklch(0.18 0.012 65) !important;
+}
+.text-slate-200 {
+  color: oklch(0.22 0.012 65) !important;
+}
+.text-slate-300 {
+  color: oklch(0.30 0.010 65) !important;
+}
+.text-slate-350 {
+  color: oklch(0.40 0.010 65) !important;
+}
+.text-slate-400 {
+  color: var(--muted-foreground) !important;
+}
+.text-slate-500 {
+  color: #888888 !important;
+}
+.text-slate-600 {
+  color: #6B7280 !important;
+}
+
+/* Placeholder colors */
+.placeholder-slate-500::placeholder {
+  color: #AAAAAA !important;
+}
+
+/* ── Inputs inside dark-styled containers ───────────────────── */
+input.bg-slate-950,
+textarea.bg-slate-950,
+select.bg-slate-950 {
+  background-color: var(--input) !important;
+  color: var(--foreground) !important;
+}
+input.border-slate-800,
+textarea.border-slate-800,
+select.border-slate-800 {
+  border-color: #D1D5DB !important;
+}
+
+/* ── Tables ─────────────────────────────────────────────────── */
+.bg-slate-900\/40 th,
+thead tr th {
+  color: var(--muted-foreground) !important;
+}
+tbody tr td {
+  color: var(--foreground) !important;
+}
+tbody tr:hover {
+  background-color: var(--secondary) !important;
+}
+
+/* ── Modals / overlays ──────────────────────────────────────── */
+.bg-slate-950\/80 {
+  background-color: rgba(0,0,0,0.4) !important;
+}
+
+/* ── Inline badges / chips that use slate ───────────────────── */
+.bg-slate-500\/20 {
+  background-color: #F0F0F0 !important;
+}
+.bg-slate-800\/40 {
+  background-color: #F4F4F4 !important;
+}
+.text-slate-300.font-mono {
+  color: var(--foreground) !important;
+}

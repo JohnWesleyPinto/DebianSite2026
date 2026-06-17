@@ -1,0 +1,93 @@
+@startuml 
+skinparam theme plain
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C3E50
+skinparam ParticipantBackgroundColor #F8F9F9
+skinparam ParticipantBorderColor #BDC3C7
+skinparam ParticipantFontName "Segoe UI"
+skinparam ActorBackgroundColor #F8F9F9
+skinparam ActorBorderColor #BDC3C7
+
+actor Organizador as Organizer
+participant "WebApp" as webApp
+participant "CheckInController" as Ctrl
+participant "CheckInService" as CheckService
+participant "SecurityService" as SecService
+participant "TicketService" as TService
+database "Banco de Dados" as DB
+
+title Validação do Check-In (sem Qrcode)
+
+Organizer -> webApp : Pesquisa pelo nome/e-mail do participante ou código do ingresso
+activate webApp
+webApp -> TService : searchTickets(query)
+activate TService
+TService -> DB : Consulta Participantes/Ingressos
+activate DB
+DB --> TService : Lista de Ingressos + Participantes
+deactivate DB
+TService --> webApp : Lista de Ingressos + Participantes
+deactivate TService
+webApp --> Organizer : Exibe lista de participantes e ingressos
+deactivate webApp
+
+Organizer -> webApp : Seleciona participante da lista e confirma Check-In
+activate webApp
+webApp -> Ctrl : processCheckIn(ticketCode)
+activate Ctrl
+
+Ctrl -> CheckService : processCheckIn(ticketCode)
+activate CheckService
+
+CheckService -> TService : getTicket(ticketCode)
+activate TService
+TService -> DB : Consulta Ingresso por Código
+activate DB
+DB --> TService : Dados do Ingresso
+deactivate DB
+TService --> CheckService : Dados do Ingresso
+deactivate TService
+
+alt Ingresso Inválido/Inexistente
+    CheckService -> DB : Registra falha
+    activate DB
+    DB --> CheckService : Salvo
+    deactivate DB
+    CheckService --> Ctrl : Erro
+    Ctrl --> webApp : Erro (Ingresso Inválido)
+    webApp --> Organizer : Tela Vermelha: Ingresso Inválido
+    
+else Ingresso Já Utilizado
+    CheckService -> DB : Registra falha (Já Utilizado)
+    activate DB
+    DB --> CheckService : Salvo
+    deactivate DB
+    CheckService --> Ctrl : Erro
+    Ctrl --> webApp : Erro (Já Utilizado)
+    webApp --> Organizer : Tela Laranja: Já Fez Check-In
+    
+else Ingresso Válido
+    CheckService -> TService : updateStatus(USED)
+    activate TService
+    TService -> DB : Atualiza Status para USED
+    activate DB
+    DB --> TService : Confirmado
+    deactivate DB
+    TService --> CheckService : Confirmado
+    deactivate TService
+    
+    CheckService -> DB : Salva CheckInRecord
+    activate DB
+    DB --> CheckService : Salvo
+    deactivate DB
+    
+    CheckService --> Ctrl : Sucesso
+    deactivate CheckService
+    
+    Ctrl --> webApp : Sucesso
+    deactivate Ctrl
+    webApp --> Organizer : Tela Verde: Entrada Permitida!
+    deactivate webApp
+end
+
+@enduml 

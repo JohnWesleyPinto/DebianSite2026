@@ -1,0 +1,116 @@
+@startuml
+
+skinparam theme plain
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #2C3E50
+skinparam EntityBorderColor #BDC3C7
+skinparam EntityBackgroundColor #F8F9F9
+skinparam EntityHeaderBackgroundColor #2C3E50
+skinparam EntityHeaderFontColor #FFFFFF
+skinparam EntityFontName "Segoe UI"
+skinparam EntityFontSize 12
+skinparam EntityAttributeFontColor #2C3E50
+skinparam EntityAttributeFontName "Consolas"
+skinparam EntityAttributeFontSize 10
+
+title Entity-Relationship Diagram
+
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(100)
+    * email : VARCHAR(100) <<UNIQUE>>
+    * password_hash : VARCHAR(255)
+    * role : VARCHAR(20) <<PARTICIPANT, ORGANIZER, SUPPORT, CREDENCIADOR, ADMIN>>
+    * created_at : TIMESTAMP
+}
+
+entity "events" as events {
+    * id : BIGINT <<PK>>
+    --
+    * organizer_id : BIGINT <<FK>>
+    * title : VARCHAR(150)
+    description : TEXT
+    * location : VARCHAR(255)
+    * start_date_time : TIMESTAMP
+    * end_date_time : TIMESTAMP
+    * status : VARCHAR(20) <<DRAFT, PUBLISHED, COMPLETED, CANCELLED>>
+    * created_at : TIMESTAMP
+}
+
+entity "ticket_categories" as ticket_categories {
+    * id : BIGINT <<PK>>
+    --
+    * event_id : BIGINT <<FK>>
+    * name : VARCHAR(50)
+    * price : DECIMAL(10,2)
+    * max_capacity : INTEGER
+    * sold_quantity : INTEGER
+    * created_at : TIMESTAMP
+}
+
+entity "tickets" as tickets {
+    * id : BIGINT <<PK>>
+    --
+    * ticket_code : VARCHAR(36) <<UNIQUE>> (UUID)
+    * ticket_category_id : BIGINT <<FK>>
+    * participant_id : BIGINT <<FK>>
+    * status : VARCHAR(20) <<ISSUED, USED, USED_OUT, CANCELLED, REFUNDED>>
+    * qr_code_payload : TEXT (Signed payload)
+    * purchased_at : TIMESTAMP
+    checked_in_at : TIMESTAMP
+    checked_out_at : TIMESTAMP
+}
+
+entity "activities" as activities {
+    * id : BIGINT <<PK>>
+    --
+    * event_id : BIGINT <<FK>>
+    * title : VARCHAR(150)
+    description : TEXT
+    speaker : VARCHAR(100)
+    * start_date_time : TIMESTAMP
+    * end_date_time : TIMESTAMP
+    * location : VARCHAR(255)
+    max_capacity : INTEGER
+    * created_at : TIMESTAMP
+}
+
+entity "activity_registrations" as activity_registrations {
+    * id : BIGINT <<PK>>
+    --
+    * activity_id : BIGINT <<FK>>
+    * ticket_id : BIGINT <<FK>>
+    * registered_at : TIMESTAMP
+    checked_in_at : TIMESTAMP
+    checked_out_at : TIMESTAMP
+}
+
+entity "check_in_records" as check_in_records {
+    * id : BIGINT <<PK>>
+    --
+    * ticket_id : BIGINT <<FK>>
+    * scanned_by_user_id : BIGINT <<FK>>
+    activity_id : BIGINT <<FK>> <<NULL>>
+    * timestamp : TIMESTAMP
+    * type : VARCHAR(10) <<CHECK_IN, CHECK_OUT>>
+    * success : BOOLEAN
+    failure_reason : VARCHAR(100)
+}
+
+users ||--o{ events : "organizes"
+events ||--|{ ticket_categories : "has"
+ticket_categories ||--o{ tickets : "defines"
+users ||--o{ tickets : "purchases"
+tickets ||--o{ check_in_records : "tracks scans for"
+users ||--o{ check_in_records : "performs scans"
+
+events ||--o{ activities : "contains"
+activities ||--o{ activity_registrations : "has registrations"
+tickets ||--o{ activity_registrations : "registers for"
+check_in_records }o--|| activities : "relates to (optional)"
+
+@enduml

@@ -1,0 +1,48 @@
+import { api } from '../../../lib/api'
+import type { EventInput } from '../schemas/event.schema'
+import type { User } from '../../auth/store/authStore'
+
+export interface EventResponse {
+  id: number
+  organizer: User
+  title: string
+  description: string
+  location: string
+  startDateTime: string
+  endDateTime: string
+  status: 'DRAFT' | 'PUBLISHED' | 'COMPLETED' | 'CANCELLED'
+  createdAt: string
+}
+
+export const eventService = {
+  findAll: async (search?: string): Promise<EventResponse[]> => {
+    const response = await api.get<EventResponse[]>('/events', {
+      params: search ? { search } : undefined,
+    })
+    return response.data
+  },
+
+  findById: async (id: number): Promise<EventResponse> => {
+    const response = await api.get<EventResponse>(`/events/${id}`)
+    return response.data
+  },
+
+  save: async (data: EventInput): Promise<EventResponse> => {
+    const response = await api.post<EventResponse>('/events', data)
+    return response.data
+  },
+
+  update: async (id: number, data: EventInput): Promise<EventResponse> => {
+    const response = await api.put<EventResponse>(`/events/${id}`, data)
+    return response.data
+  },
+
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/events/${id}`)
+  },
+
+  registerUserToEvent: async (id: number): Promise<any> => {
+    const response = await api.post<any>(`/events/${id}/register`)
+    return response.data
+  },
+}
