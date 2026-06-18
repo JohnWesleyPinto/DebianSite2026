@@ -3,7 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL:-https://api.debianday.com.br/api}
     container_name: checkin_frontend_prod
     restart: always
     ports:
-      - "8083:80"
+      - "8083:3000"
