@@ -57,7 +57,7 @@ export default function Privacidade() {
               <div className="p-4 bg-gray-50 border border-gray-150 rounded-xl">
                 <span className="font-bold text-gray-900 text-sm block mb-1">E-mail institucional/pessoal</span>
                 <p className="text-gray-500 text-xs leading-normal">
-                  Envio do código do Ticket Hash (ingresso), avisos importantes de agenda, alterações de horários e envio de certificado pós-evento.
+                  Envio do código do Ticket Hash (ingresso), avisos importantes de agenda, alterações de horários, envio de certificado pós-evento e envio de comunicações sobre novas edições e atividades do Debian Day.
                 </p>
               </div>
 
