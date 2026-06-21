@@ -246,7 +246,7 @@ export default function Sponsors() {
               </div>
               <h3 className="text-lg font-bold mb-2 text-gray-900 dark:text-white">Impacto Social</h3>
               <p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">
-                O evento reverteu <strong className="text-gray-900 dark:text-white">50% de todo o patrocínio captado</strong> em doação direta para uma ONG de caridade local.
+                A última edição do evento destinou uma parte da verba de patrocínio para o apoio a uma ONG local.
               </p>
             </div>
           </div>

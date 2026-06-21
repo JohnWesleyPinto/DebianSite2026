@@ -222,7 +222,9 @@ export default function Agenda() {
     { key: 'page_agenda_active' },
     { retry: false }
   );
-  const isPageActive = pageActiveSetting !== 'false';
+  //Para ativar a programação
+  // const isPageActive = pageActiveSetting !== 'false';
+  const isPageActive = true;
 
   const [selectedDay, setSelectedDay] = useState<'day1' | 'day2' | 'all'>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
@@ -359,11 +361,10 @@ export default function Agenda() {
                     <button
                       key={day}
                       onClick={() => setSelectedDay(day as 'day1' | 'day2' | 'all')}
-                      className={`px-4 py-2 rounded font-medium transition-colors ${
-                        selectedDay === day
-                          ? 'bg-red-600 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                      className={`px-4 py-2 rounded font-medium transition-colors ${selectedDay === day
+                        ? 'bg-red-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
                     >
                       {day === 'all' ? 'Todos' : day === 'day1' ? '14 de Agosto' : '15 de Agosto'}
                     </button>
@@ -381,11 +382,10 @@ export default function Agenda() {
                     <button
                       key={type}
                       onClick={() => setSelectedType(type)}
-                      className={`px-4 py-2 rounded font-medium transition-colors ${
-                        selectedType === type
-                          ? 'bg-red-600 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                      className={`px-4 py-2 rounded font-medium transition-colors ${selectedType === type
+                        ? 'bg-red-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
                     >
                       {type === 'all'
                         ? 'Todos'
@@ -405,13 +405,12 @@ export default function Agenda() {
               filteredSchedule.map((item) => (
                 <div
                   key={item.id}
-                  className={`border-l-4 p-5 rounded-xl hover:shadow-md transition-all duration-300 bg-gray-50 ${
-                    item.type === 'talk'
-                      ? 'border-red-600 shadow-sm'
-                      : item.type === 'workshop'
+                  className={`border-l-4 p-5 rounded-xl hover:shadow-md transition-all duration-300 bg-gray-50 ${item.type === 'talk'
+                    ? 'border-red-600 shadow-sm'
+                    : item.type === 'workshop'
                       ? 'border-purple-600 shadow-sm bg-purple-50/5'
                       : 'border-gray-300'
-                  }`}
+                    }`}
                 >
                   <div className="flex flex-col md:flex-row justify-between gap-4 items-start md:items-center">
                     {/* Main content info */}
@@ -420,7 +419,7 @@ export default function Agenda() {
                         <Clock className="w-4 h-4 text-red-600 flex-shrink-0" />
                         <span className="font-bold text-sm text-gray-900">{item.time}</span>
                       </div>
-                      
+
                       <div className="flex items-center gap-2">
                         <h4 className="font-bold text-lg text-gray-900 tracking-tight leading-snug">
                           {item.title}
@@ -436,13 +435,13 @@ export default function Agenda() {
                           </span>
                         )}
                       </div>
-                      
+
                       {item.slogan && (
                         <p className="text-xs text-gray-500 font-medium italic mt-1 tracking-wide">
                           {item.slogan}
                         </p>
                       )}
-                      
+
                       <p className="text-sm text-gray-600 mt-2.5 leading-relaxed">
                         {item.description}
                       </p>
@@ -450,16 +449,14 @@ export default function Agenda() {
 
                     {/* Dotted CTA submit area */}
                     {(item.type === 'talk' || item.type === 'workshop') && (
-                      <div className={`flex flex-col gap-2.5 md:border-l md:border-gray-200 md:pl-5 w-full md:w-80 mt-3 md:mt-0 flex-shrink-0 bg-white border border-dashed rounded-xl p-4 shadow-sm hover:shadow transition-all ${
-                        item.type === 'talk' ? 'border-red-200 hover:border-red-400' : 'border-purple-200 hover:border-purple-400'
-                      }`}>
+                      <div className={`flex flex-col gap-2.5 md:border-l md:border-gray-200 md:pl-5 w-full md:w-80 mt-3 md:mt-0 flex-shrink-0 bg-white border border-dashed rounded-xl p-4 shadow-sm hover:shadow transition-all ${item.type === 'talk' ? 'border-red-200 hover:border-red-400' : 'border-purple-200 hover:border-purple-400'
+                        }`}>
                         <div className="flex items-center gap-2">
                           <span className="text-base">{item.type === 'talk' ? <Mic className="w-4 h-4 text-red-600" /> : <Laptop className="w-4 h-4 text-purple-600" />}</span>
-                          <p className={`font-bold text-[10px] uppercase tracking-wider ${
-                            item.type === 'talk' ? 'text-red-600' : 'text-purple-600'
-                          }`}>Espaço do Palestrante</p>
+                          <p className={`font-bold text-[10px] uppercase tracking-wider ${item.type === 'talk' ? 'text-red-600' : 'text-purple-600'
+                            }`}>Espaço do Palestrante</p>
                         </div>
-                        
+
                         <p className="text-[11px] text-gray-500 leading-normal">
                           {item.appealText}
                         </p>
@@ -468,11 +465,10 @@ export default function Agenda() {
                           href={item.ctaLink || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`mt-1.5 w-full py-2 px-3 border font-bold text-xs rounded-lg transition-all duration-200 text-center flex items-center justify-center shadow-sm cursor-pointer ${
-                            item.type === 'talk'
-                              ? 'bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border-red-200 hover:border-transparent'
-                              : 'bg-purple-50 hover:bg-purple-600 text-purple-600 hover:text-white border-purple-200 hover:border-transparent'
-                          }`}
+                          className={`mt-1.5 w-full py-2 px-3 border font-bold text-xs rounded-lg transition-all duration-200 text-center flex items-center justify-center shadow-sm cursor-pointer ${item.type === 'talk'
+                            ? 'bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border-red-200 hover:border-transparent'
+                            : 'bg-purple-50 hover:bg-purple-600 text-purple-600 hover:text-white border-purple-200 hover:border-transparent'
+                            }`}
                         >
                           <span>{item.ctaText}</span>
                         </a>
