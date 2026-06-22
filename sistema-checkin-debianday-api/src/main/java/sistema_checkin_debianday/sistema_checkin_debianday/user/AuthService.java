@@ -60,6 +60,11 @@ public class AuthService {
                 .telefone(dto.telefone())
                 .cpf(cleanedCpf)
                 .cidade(dto.cidade())
+                .idade(dto.idade())
+                .escolaridade(dto.escolaridade())
+                .campus(dto.campus())
+                .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
+                .lgpdAccepted(dto.lgpdAccepted() != null ? dto.lgpdAccepted() : false)
                 .selfRegistered(true)
                 .build();
 

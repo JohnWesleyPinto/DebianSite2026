@@ -195,7 +195,7 @@ async function startServer() {
     switch (pathname) {
       case "/agenda":
         return {
-          title: "Programação Oficial — Debian Day JP 2026",
+          title: "Programação em breve — Debian Day JP 2026",
           description: "Confira a grade completa de palestras, workshops de instalação e oficinas técnicas gratuitas programadas para o Debian Day João Pessoa.",
           url: `${domain}/agenda`,
           image: defaultImage,

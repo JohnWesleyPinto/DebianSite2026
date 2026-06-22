@@ -10,5 +10,10 @@ public record UserRequestDTO(
         String contato,
         String telefone,
         String cpf,
-        String cidade
+        String cidade,
+        Integer idade,
+        String escolaridade,
+        String campus,
+        Boolean sigaa,
+        Boolean lgpdAccepted
 ) {}

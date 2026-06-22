@@ -34,5 +34,19 @@ public record RegisterRequestDTO(
 
         @NotBlank(message = "A cidade é obrigatória")
         @Size(max = 100, message = "A cidade deve ter no máximo 100 caracteres")
-        String cidade
+        String cidade,
+
+        @jakarta.validation.constraints.NotNull(message = "O termo LGPD deve ser informado")
+        Boolean lgpdAccepted,
+
+        @jakarta.validation.constraints.NotNull(message = "A idade é obrigatória")
+        Integer idade,
+
+        @NotBlank(message = "A escolaridade é obrigatória")
+        String escolaridade,
+
+        @NotBlank(message = "O campus é obrigatório")
+        String campus,
+
+        Boolean sigaa
 ) {}

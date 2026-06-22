@@ -229,6 +229,26 @@ function AdminUsersPage() {
                   {u.cpf && <p><span className="font-bold text-slate-400">CPF:</span> {u.cpf}</p>}
                   {u.telefone && <p><span className="font-bold text-slate-400">Fone:</span> {u.telefone}</p>}
                   {u.cidade && <p><span className="font-bold text-slate-400">Cidade:</span> {u.cidade}</p>}
+                  {u.campus && <p><span className="font-bold text-slate-400">Campus:</span> {u.campus}</p>}
+                  {u.idade && <p><span className="font-bold text-slate-400">Idade:</span> {u.idade} anos</p>}
+                  {u.escolaridade && <p><span className="font-bold text-slate-400">Escolaridade:</span> {u.escolaridade}</p>}
+                  <p className="flex flex-wrap items-center gap-1.5 pt-1.5">
+                    <span className="font-bold text-slate-400">LGPD:</span>
+                    {u.lgpdAccepted ? (
+                      <span className="text-[9px] font-extrabold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                        AUTORIZADO
+                      </span>
+                    ) : (
+                      <span className="text-[9px] font-extrabold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20" title="Não compartilhar/exportar externamente">
+                        NÃO COMPARTILHAR
+                      </span>
+                    )}
+                    {u.sigaa && (
+                      <span className="text-[9px] font-extrabold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">
+                        SIGAA
+                      </span>
+                    )}
+                  </p>
                 </div>
               </div>
 

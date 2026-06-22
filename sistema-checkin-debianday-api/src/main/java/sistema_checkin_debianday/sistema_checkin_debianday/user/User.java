@@ -48,6 +48,23 @@ public class User implements UserDetails {
     @Column(length = 100)
     private String cidade;
 
+    @Column
+    private Integer idade;
+
+    @Column(length = 100)
+    private String escolaridade;
+
+    @Column(length = 100)
+    private String campus;
+
+    @Column(name = "sigaa", nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean sigaa = false;
+
+    @Column(name = "lgpd_accepted", nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean lgpdAccepted = false;
+
     @Column(name = "self_registered", nullable = false, columnDefinition = "boolean default false")
     @Builder.Default
     private boolean selfRegistered = false;

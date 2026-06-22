@@ -38,6 +38,7 @@ const scheduleItems: ScheduleItem[] = [
     description: 'Boas-vindas, apresentação da comissão Debian Paraíba e da programação oficial.',
     type: 'other',
   },
+  /*
   {
     id: 3,
     day: 'day1',
@@ -50,6 +51,15 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Compartilhe sua experiência e ideias inovadoras sobre Software Livre com centenas de entusiastas do Nordeste!',
   },
+  */
+  {
+    id: 3,
+    day: 'day1',
+    time: '15:00 - 16:00',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
   {
     id: 4,
     day: 'day1',
@@ -58,6 +68,7 @@ const scheduleItems: ScheduleItem[] = [
     description: 'Pausa para café, networking e integração da comunidade.',
     type: 'other',
   },
+  /*
   {
     id: 5,
     day: 'day1',
@@ -70,6 +81,16 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Ensine na prática! Compartilhe o seu conhecimento técnico guiando instalações ou conduzindo laboratórios interativos.',
   },
+  */
+  {
+    id: 5,
+    day: 'day1',
+    time: '16:30 - 17:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
+  /*
   {
     id: 6,
     day: 'day1',
@@ -82,6 +103,16 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Mostre seu trabalho! Traga estudos de caso, soluções de infraestrutura e projetos com Debian para o palco principal.',
   },
+  */
+  {
+    id: 6,
+    day: 'day1',
+    time: '17:30 - 18:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
+  /*
   {
     id: 7,
     day: 'day1',
@@ -94,6 +125,16 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Conduza uma oficina! Ensine comandos avançados, segurança, redes ou desenvolvimento com Debian em tempo real.',
   },
+  */
+  {
+    id: 7,
+    day: 'day1',
+    time: '18:30 - 19:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
+  /*
   {
     id: 8,
     day: 'day1',
@@ -105,6 +146,15 @@ const scheduleItems: ScheduleItem[] = [
     ctaText: 'Venha dar uma palestra',
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Fortaleça a rede local! Discuta sobre políticas de inclusão no open source, segurança ou automação com a comunidade.',
+  },
+  */
+  {
+    id: 8,
+    day: 'day1',
+    time: '19:30 - 20:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
   },
   {
     id: 9,
@@ -123,6 +173,7 @@ const scheduleItems: ScheduleItem[] = [
     description: 'Recepção dos participantes e café da manhã colaborativo para networking.',
     type: 'other',
   },
+  /*
   {
     id: 11,
     day: 'day2',
@@ -135,6 +186,16 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Inspire a comunidade! Apresente as novidades do Debian, empacotamento, ou debates sobre a filosofia do Software Livre.',
   },
+  */
+  {
+    id: 11,
+    day: 'day2',
+    time: '08:30 - 09:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
+  /*
   {
     id: 12,
     day: 'day2',
@@ -147,6 +208,15 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Lidere o aprendizado! Ajude desenvolvedores e administradores de sistemas a dominarem novas soluções baseadas em Linux.',
   },
+  */
+  {
+    id: 12,
+    day: 'day2',
+    time: '09:30 - 10:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
   {
     id: 13,
     day: 'day2',
@@ -155,6 +225,7 @@ const scheduleItems: ScheduleItem[] = [
     description: 'Pausa para café, networking e integração da comunidade.',
     type: 'other',
   },
+  /*
   {
     id: 14,
     day: 'day2',
@@ -167,6 +238,15 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Fortaleça a rede local! Discuta sobre políticas de inclusão no open source, segurança ou automação com a comunidade.',
   },
+  */
+  {
+    id: 14,
+    day: 'day2',
+    time: '11:00 - 12:00',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
   {
     id: 15,
     day: 'day2',
@@ -175,6 +255,7 @@ const scheduleItems: ScheduleItem[] = [
     description: 'Almoço livre para networking informal.',
     type: 'other',
   },
+  /*
   {
     id: 16,
     day: 'day2',
@@ -187,6 +268,16 @@ const scheduleItems: ScheduleItem[] = [
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Conduza uma oficina! Ensine comandos avançados, segurança, redes ou desenvolvimento com Debian em tempo real.',
   },
+  */
+  {
+    id: 16,
+    day: 'day2',
+    time: '13:30 - 14:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
+  },
+  /*
   {
     id: 17,
     day: 'day2',
@@ -198,6 +289,15 @@ const scheduleItems: ScheduleItem[] = [
     ctaText: 'Venha dar uma palestra',
     ctaLink: GOOGLE_FORM_URL,
     appealText: 'Fortaleça a rede local! Discuta sobre políticas de inclusão no open source, segurança ou automação com a comunidade.',
+  },
+  */
+  {
+    id: 17,
+    day: 'day2',
+    time: '14:30 - 15:30',
+    title: 'Programação em breve',
+    description: 'Atividade a ser definida.',
+    type: 'other',
   },
   {
     id: 18,
@@ -218,23 +318,24 @@ const scheduleItems: ScheduleItem[] = [
 ];
 
 export default function Agenda() {
-  const { data: pageActiveSetting } = trpc.publicSettings.get.useQuery(
-    { key: 'page_agenda_active' },
-    { retry: false }
-  );
-  //Para ativar a programação
-  // const isPageActive = pageActiveSetting !== 'false';
-  const isPageActive = true;
+  // const { data: pageActiveSetting } = trpc.publicSettings.get.useQuery(
+  //   { key: 'page_agenda_active' },
+  //   { retry: false }
+  // );
+  // //Para ativar a programação
+  // // const isPageActive = pageActiveSetting !== 'false';
+  // const isPageActive = false;
 
   const [selectedDay, setSelectedDay] = useState<'day1' | 'day2' | 'all'>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
 
-  // Block agenda page if page is disabled by admin (Shows "Programação em breve" with CFPs links)
-  if (!isPageActive) {
+  // Block agenda page if page is disabled by admin (Shows "Programação em breve")
+  if (true /* !isPageActive */) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col justify-between">
         <Navigation />
         <main className="pt-20 md:pt-24 pb-16 flex-1 flex items-center justify-center p-6 text-center">
+          {/*
           <div className="max-w-xl w-full bg-white border border-gray-200 p-8 rounded-3xl shadow-xl relative overflow-hidden">
             <div className="absolute -top-10 -left-10 w-28 h-28 bg-red-500/5 rounded-full blur-xl" />
             <div className="absolute -bottom-10 -right-10 w-28 h-28 bg-purple-500/5 rounded-full blur-xl" />
@@ -245,31 +346,36 @@ export default function Agenda() {
 
             <h1 className="text-3xl font-black text-gray-900 mb-2">Programação em breve!</h1>
             <p className="text-gray-600 text-sm max-w-sm mx-auto mb-8 leading-relaxed">
-              O comitê está finalizando a grade oficial do evento. Enquanto isso, a chamada para submissões está ativa! Participe compartilhando o seu conhecimento:
+              O comitê está finalizando a grade oficial de palestras e workshops do Debian Day João Pessoa 2026. Acompanhe nossas novidades!
             </p>
-
-            <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
-              <a
-                href={GOOGLE_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-3 bg-red-55 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-transparent font-bold text-sm rounded-xl transition-all duration-200 text-center flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                <span>Venha dar uma palestra</span>
-              </a>
-              <a
-                href={GOOGLE_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-3 bg-purple-55 hover:bg-purple-600 text-purple-600 hover:text-white border border-purple-200 hover:border-transparent font-bold text-sm rounded-xl transition-all duration-200 text-center flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                <span>Venha ministrar um Workshop</span>
-              </a>
-            </div>
 
             <a
               href="/"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold rounded-xl transition-all cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Voltar ao Início
+            </a>
+          </div>
+          */}
+
+          <div className="max-w-2xl w-full px-4 flex flex-col items-center">
+            {/* Ambient back glows */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-1/3 left-1/4 w-[300px] h-[300px] bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="p-4 bg-red-50 text-red-600 border border-red-100 rounded-full w-fit mb-6">
+              <Clock className="w-8 h-8 mx-auto" />
+            </div>
+
+            <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">Programação em breve!</h1>
+            <p className="text-base md:text-lg text-gray-600 max-w-xl mx-auto mb-8 leading-relaxed">
+              O comitê está finalizando a grade oficial de palestras e workshops do Debian Day João Pessoa 2026. Acompanhe nossas novidades!
+            </p>
+
+            <a
+              href="/"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               Voltar ao Início
@@ -301,7 +407,7 @@ export default function Agenda() {
           {/* Header */}
           <div className="mb-12">
             <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
-              Programação Completa
+              Programação em breve
             </h1>
             <p className="text-lg text-gray-600 max-w-2xl">
               Confira toda a programação do Debian Day João Pessoa 2026. Palestras, workshops, networking e muito mais!

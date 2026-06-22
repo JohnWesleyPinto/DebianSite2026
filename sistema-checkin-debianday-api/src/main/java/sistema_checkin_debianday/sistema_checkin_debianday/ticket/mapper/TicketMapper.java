@@ -43,6 +43,9 @@ public class TicketMapper {
                 .status(dto.status())
                 .qrCodePayload(dto.qrCodePayload())
                 .purchasedAt(dto.purchasedAt())
+                .wantsShirt(dto.wantsShirt() != null ? dto.wantsShirt() : false)
+                .shirtSize(dto.shirtSize())
+                .shirtReceiptUrl(dto.shirtReceiptUrl())
                 .build();
     }
 
@@ -60,7 +63,10 @@ public class TicketMapper {
                 entity.getQrCodePayload(),
                 entity.getPurchasedAt(),
                 entity.getCheckedInAt(),
-                entity.getCheckedOutAt()
+                entity.getCheckedOutAt(),
+                entity.isWantsShirt(),
+                entity.getShirtSize(),
+                entity.getShirtReceiptUrl()
         );
     }
 
@@ -86,6 +92,15 @@ public class TicketMapper {
         }
         if (dto.purchasedAt() != null) {
             entity.setPurchasedAt(dto.purchasedAt());
+        }
+        if (dto.wantsShirt() != null) {
+            entity.setWantsShirt(dto.wantsShirt());
+        }
+        if (dto.shirtSize() != null) {
+            entity.setShirtSize(dto.shirtSize());
+        }
+        if (dto.shirtReceiptUrl() != null) {
+            entity.setShirtReceiptUrl(dto.shirtReceiptUrl());
         }
         return entity;
     }
