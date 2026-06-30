@@ -37,9 +37,9 @@ public class V2__SeedInitialUsers extends BaseJavaMigration {
         if (!adminExists) {
             Timestamp now = Timestamp.valueOf(LocalDateTime.now());
 
-            String insertUserSql = "INSERT INTO users (name, email, password_hash, role, contato, telefone, cpf, cidade, self_registered, created_at) "
+            String insertUserSql = "INSERT INTO users (name, email, password_hash, role, contato, telefone, cpf, cidade, self_registered, created_at, sigaa, lgpd_accepted) "
                     +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             // Insert admin
             try (PreparedStatement insert = context.getConnection().prepareStatement(insertUserSql)) {
@@ -53,6 +53,8 @@ public class V2__SeedInitialUsers extends BaseJavaMigration {
                 insert.setString(8, "João Pessoa");
                 insert.setBoolean(9, false);
                 insert.setTimestamp(10, now);
+                insert.setBoolean(11, false);
+                insert.setBoolean(12, false);
                 insert.executeUpdate();
             }
 
@@ -68,6 +70,8 @@ public class V2__SeedInitialUsers extends BaseJavaMigration {
                 insert.setString(8, "Campina Grande");
                 insert.setBoolean(9, false);
                 insert.setTimestamp(10, now);
+                insert.setBoolean(11, false);
+                insert.setBoolean(12, false);
                 insert.executeUpdate();
             }
 
@@ -83,6 +87,8 @@ public class V2__SeedInitialUsers extends BaseJavaMigration {
                 insert.setString(8, "Patos");
                 insert.setBoolean(9, false);
                 insert.setTimestamp(10, now);
+                insert.setBoolean(11, false);
+                insert.setBoolean(12, false);
                 insert.executeUpdate();
             }
         }
