@@ -26,7 +26,7 @@ export const registerSchema = z.object({
   telefone: z
     .string()
     .min(1, 'O telefone é obrigatório')
-    .max(20, 'O telefone deve ter no máximo 20 caracteres'),
+    .max(15, 'O telefone deve ter no máximo 15 caracteres'),
   cpf: z
     .string()
     .max(14, 'O CPF deve ter no máximo 14 caracteres')
@@ -36,6 +36,20 @@ export const registerSchema = z.object({
     .string()
     .min(1, 'A cidade é obrigatória')
     .max(100, 'A cidade deve ter no máximo 100 caracteres'),
+  idade: z.preprocess(
+    (val) => (val === '' || val === null || val === undefined ? undefined : Number(val)),
+    z.number({ required_error: 'A idade é obrigatória', invalid_type_error: 'A idade deve ser um número' }).min(1, 'A idade é obrigatória')
+  ),
+  escolaridade: z
+    .string()
+    .min(1, 'A escolaridade é obrigatória')
+    .max(100, 'A escolaridade deve ter no máximo 100 caracteres'),
+  campus: z
+    .string()
+    .min(1, 'O campus é obrigatório')
+    .max(100, 'O campus deve ter no máximo 100 caracteres'),
+  sigaa: z.boolean().default(false),
+  lgpdAccepted: z.boolean().default(false),
 })
 
 export type RegisterInput = z.infer<typeof registerSchema>

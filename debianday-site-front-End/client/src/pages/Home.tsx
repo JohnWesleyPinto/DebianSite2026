@@ -10,6 +10,7 @@ import { AlertCircle } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 
 export default function Home() {
+  const checkinUrl = import.meta.env.VITE_CHECKIN_URL || 'http://localhost:3000';
   const { data: pageActiveSetting } = trpc.publicSettings.get.useQuery(
     { key: 'page_home_active' },
     { retry: false }
@@ -71,21 +72,12 @@ export default function Home() {
             <p className="text-lg md:text-xl mb-8 max-w-2xl mx-auto opacity-90">
               Não perca a oportunidade de participar do maior evento Debian do Nordeste. Fique atento para o início das inscrições!
             </p>
-            {/* botão de inscrição */}
-            {/* 
             <a
-              href="http://localhost:3000/register"
+              href={`${checkinUrl}/register`}
               className="inline-block px-10 py-4 bg-white text-red-600 dark:text-red-700 font-bold text-lg rounded-lg hover:bg-gray-100 transition-colors duration-200 shadow-lg"
             >
               Ir para Inscrição
             </a>
-            */}
-            <button
-              disabled
-              className="inline-block px-10 py-4 bg-white/20 text-white/80 border border-white/20 font-bold text-lg rounded-lg cursor-not-allowed backdrop-blur-sm shadow-lg"
-            >
-              inscrições em breve
-            </button>
           </div>
         </section>
       </main>

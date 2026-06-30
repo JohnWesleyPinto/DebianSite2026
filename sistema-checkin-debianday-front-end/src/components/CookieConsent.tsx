@@ -51,7 +51,7 @@ export default function CookieConsent() {
           <p className="text-muted-foreground text-xs leading-relaxed">
             Utilizamos cookies técnicos essenciais para manter você logado nas áreas administrativas e cookies estatísticos anônimos para entender o fluxo de acessos. Seus dados cadastrais estão assegurados pela nossa{' '}
             <a
-              href="http://localhost:5000/privacidade"
+              href={`${import.meta.env.VITE_LANDING_URL || 'http://localhost:5000'}/privacidade`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary font-semibold hover:underline"

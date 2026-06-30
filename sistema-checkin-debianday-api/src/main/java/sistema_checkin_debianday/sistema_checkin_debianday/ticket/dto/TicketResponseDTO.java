@@ -14,5 +14,8 @@ public record TicketResponseDTO(
         String qrCodePayload,
         LocalDateTime purchasedAt,
         LocalDateTime checkedInAt,
-        LocalDateTime checkedOutAt
+        LocalDateTime checkedOutAt,
+        Boolean wantsShirt,
+        String shirtSize,
+        String shirtReceiptUrl
 ) {}

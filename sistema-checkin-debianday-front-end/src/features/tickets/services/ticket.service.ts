@@ -23,6 +23,9 @@ export interface TicketResponse {
   purchasedAt: string
   checkedInAt?: string
   checkedOutAt?: string
+  wantsShirt?: boolean
+  shirtSize?: string
+  shirtReceiptUrl?: string
 }
 
 export const ticketService = {
@@ -96,5 +99,21 @@ export const ticketService = {
 
   downloadTicketQrCode: async (id: number): Promise<Blob> => {
     return fetchBlob(`/tickets/${id}/qrcode`)
+  },
+
+  orderShirt: async (
+    id: number,
+    shirtSize: string,
+    receiptFile: File,
+  ): Promise<TicketResponse> => {
+    const formData = new FormData()
+    formData.append('shirtSize', shirtSize)
+    formData.append('receipt', receiptFile)
+    const response = await api.post<TicketResponse>(`/tickets/${id}/shirt`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return response.data
   },
 }

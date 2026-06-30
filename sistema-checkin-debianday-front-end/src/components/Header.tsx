@@ -23,7 +23,7 @@ export const Header: React.FC = () => {
 
   const handleLogout = () => {
     logout()
-    window.location.href = 'http://localhost:5000'
+    window.location.href = import.meta.env.VITE_LANDING_URL || 'http://localhost:5000'
   }
 
   const isStaff = user?.role && user.role !== 'PARTICIPANT'
@@ -82,7 +82,7 @@ export const Header: React.FC = () => {
         <div className="flex items-center gap-8">
           {/* Logo */}
           <a
-            href="http://localhost:5000"
+            href={import.meta.env.VITE_LANDING_URL || 'http://localhost:5000'}
             className="flex items-center gap-2"
           >
             <img src="/images/logo.webp" alt="Debian Day João Pessoa 2026" className="h-10 md:h-12 w-auto object-contain" />

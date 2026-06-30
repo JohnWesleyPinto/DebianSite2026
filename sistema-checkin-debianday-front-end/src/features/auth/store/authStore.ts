@@ -12,6 +12,11 @@ export interface User {
   telefone: string
   cpf: string
   cidade: string
+  idade?: number
+  escolaridade?: string
+  campus?: string
+  sigaa?: boolean
+  lgpdAccepted?: boolean
 }
 
 interface AuthState {

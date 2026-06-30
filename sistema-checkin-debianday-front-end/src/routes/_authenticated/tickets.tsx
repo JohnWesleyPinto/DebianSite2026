@@ -3,13 +3,14 @@ import {
   useTicketsQuery,
   useDownloadTicketPdf,
   useDownloadTicketQrCode,
+  useOrderShirtMutation,
 } from '../../features/tickets/hooks/useTickets'
 import {
   useEventsQuery,
   useRegisterToEventMutation,
 } from '../../features/events/hooks/useEvents'
 import { useAuth } from '../../features/auth/context/AuthContext'
-import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2 } from 'lucide-react'
+import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2, X } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { fetchBlob } from '../../lib/api'
 
@@ -89,9 +90,19 @@ function TicketsPage() {
   const { mutate: downloadQr } = useDownloadTicketQrCode()
   const { mutate: registerToEvent, isPending: registering } = useRegisterToEventMutation()
 
+  const { mutate: orderShirt, isPending: orderingShirt } = useOrderShirtMutation()
+
   const [pdfPendingId, setPdfPendingId] = useState<number | null>(null)
   const [qrPendingId, setQrPendingId] = useState<number | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  // Shirt Modal States
+  const [shirtModalOpen, setShirtModalOpen] = useState(false)
+  const [shirtModalTicketId, setShirtModalTicketId] = useState<number | null>(null)
+  const [shirtStep, setShirtStep] = useState<'details' | 'payment'>('details')
+  const [selectedSize, setSelectedSize] = useState<string>('')
+  const [receiptFile, setReceiptFile] = useState<File | null>(null)
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null)
 
   const handleDownloadPdf = (ticketId: number) => {
     setPdfPendingId(ticketId)
@@ -203,12 +214,24 @@ function TicketsPage() {
               <div className="h-1.5 w-full bg-primary" />
 
               <div className="p-8 space-y-6">
-                <div className="flex justify-between items-start">
+                <div className="flex justify-between items-start flex-wrap gap-2">
                   <div>
                     <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase">CATEGORIA</span>
                     <h3 className="text-xl font-bold text-foreground mt-0.5">{ticket.ticketCategory.name}</h3>
                   </div>
-                  {getStatusBadge(ticket.status)}
+                  <div className="flex flex-wrap gap-1.5 items-center justify-end">
+                    {getStatusBadge(ticket.status)}
+                    {ticket.participant.sigaa && (
+                      <span className="bg-indigo-100 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
+                        SIGAA
+                      </span>
+                    )}
+                    {ticket.wantsShirt && (
+                      <span className="bg-blue-100 text-blue-800 border border-blue-200 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
+                        CAMISA: {ticket.shirtSize}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
@@ -236,19 +259,39 @@ function TicketsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/80 font-medium">
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
                       <span className="text-muted-foreground">Nome:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.name}</span>
+                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.name}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
                       <span className="text-muted-foreground">Email:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.email}</span>
+                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.email || 'Não informado'}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
                       <span className="text-muted-foreground">CPF:</span>
                       <span className="font-bold text-foreground text-right">{ticket.participant.cpf || 'Não informado'}</span>
                     </div>
-                    <div className="flex justify-between py-1">
+                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
                       <span className="text-muted-foreground">Telefone:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.telefone || ticket.participant.contato || 'Não informado'}</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.telefone || 'Não informado'}</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                      <span className="text-muted-foreground">Contato Emergência:</span>
+                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.contato || 'Não informado'}</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                      <span className="text-muted-foreground">Cidade:</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.cidade || 'Não informado'}</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                      <span className="text-muted-foreground">Idade:</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.idade ? `${ticket.participant.idade} anos` : 'Não informado'}</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                      <span className="text-muted-foreground">Escolaridade:</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.escolaridade || 'Não informado'}</span>
+                    </div>
+                    <div className="flex justify-between py-1 sm:col-span-2">
+                      <span className="text-muted-foreground">Campus:</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.campus || 'Não informado'}</span>
                     </div>
                   </div>
                 </div>
@@ -262,6 +305,59 @@ function TicketsPage() {
                     Lembrete: Para liberar seu acesso no credenciamento, <strong>é necessário doar 1kg de alimento não perecível</strong>.
                   </p>
                 </div>
+
+                {/* Seção Adquirir Camisa Oficial */}
+                {ticket.wantsShirt ? (
+                  <div className="p-4 bg-emerald-50 border border-emerald-200/50 rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-sm text-left">
+                    <img
+                      src="/shirt-mockup.webp"
+                      alt="Camisa Oficial"
+                      className="w-16 h-16 rounded-xl object-cover border border-border shrink-0 bg-white"
+                    />
+                    <div className="flex-1 space-y-1">
+                      <span className="font-bold text-xs text-emerald-800 block">Camisa Adquirida!</span>
+                      <p className="text-emerald-700 text-[11px] leading-normal">
+                        Tamanho selecionado: <strong>{ticket.shirtSize}</strong>. Retire sua camisa no dia do credenciamento apresentando o comprovante enviado.
+                      </p>
+                      <button
+                        onClick={async () => {
+                          try {
+                            const blob = await fetchBlob(`/tickets/${ticket.id}/receipt`)
+                            const url = URL.createObjectURL(blob)
+                            window.open(url, '_blank')
+                          } catch (err) {
+                            alert('Erro ao carregar o comprovante.')
+                          }
+                        }}
+                        className="text-[11px] font-bold text-emerald-600 hover:text-emerald-850 hover:underline mt-1.5 block cursor-pointer"
+                      >
+                        Ver Comprovante Enviado
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-4 bg-secondary/35 border border-border rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-sm text-left">
+                    <img
+                      src="/shirt-mockup.webp"
+                      alt="Camisa Oficial Debian Day PB 2026"
+                      className="w-16 h-16 rounded-xl object-cover cursor-pointer hover:scale-105 transition-all border border-border shrink-0 bg-white"
+                      onClick={() => {
+                        setShirtModalTicketId(ticket.id)
+                        setShirtModalOpen(true)
+                        setShirtStep('details')
+                        setSelectedSize('')
+                        setReceiptFile(null)
+                        setReceiptPreview(null)
+                      }}
+                    />
+                    <div className="flex-1 text-center sm:text-left space-y-1">
+                      <span className="font-bold text-xs text-foreground block">Adquirir Camisa Oficial</span>
+                      <p className="text-muted-foreground text-[11px] leading-normal">
+                        Garanta a camisa oficial do Debian Day PB 2026! Clique na miniatura para escolher seu tamanho e efetuar a encomenda.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="pt-6 border-t border-border flex flex-col sm:flex-row gap-4 items-center justify-between">
                   <div>
@@ -361,6 +457,205 @@ function TicketsPage() {
           ) : (
             <p className="text-muted-foreground text-sm italic">Não há eventos com inscrições abertas no momento.</p>
           )}
+        </div>
+      )}
+
+      {shirtModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onClick={() => setShirtModalOpen(false)}>
+          <div className="relative max-w-2xl w-full bg-card border border-border rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-6 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setShirtModalOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {shirtStep === 'details' ? (
+              <div className="space-y-6">
+                <div className="text-center">
+                  <h3 className="font-bold text-lg text-foreground">Camisa Oficial Debian Day PB 2026</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Selecione seu tamanho ideal consultando a tabela de medidas abaixo</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                  <div className="flex flex-col items-center gap-2">
+                    <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Visual da Camisa</span>
+                    <img
+                      src="/shirt-mockup.webp"
+                      alt="Mockup Camisa"
+                      className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white p-2"
+                    />
+                  </div>
+                  <div className="flex flex-col items-center gap-2">
+                    <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Tabela de Medidas</span>
+                    <img
+                      src="/medidas-camisas.png"
+                      alt="Tabela de Medidas"
+                      className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <label className="text-sm font-semibold text-foreground block text-center">Escolha seu tamanho:</label>
+                  <div className="flex justify-center gap-2.5 flex-wrap">
+                    {['P', 'M', 'G', 'GG', 'XGG', 'XXGG'].map((size) => (
+                      <button
+                        key={size}
+                        onClick={() => setSelectedSize(size)}
+                        className={`px-4 py-2 text-sm font-bold rounded-xl border transition-all cursor-pointer ${
+                          selectedSize === size
+                            ? 'bg-primary border-primary text-primary-foreground shadow-md'
+                            : 'bg-background border-border text-foreground hover:border-primary/50'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setShirtStep('payment')}
+                  disabled={!selectedSize}
+                  className="w-full py-3 bg-primary hover:bg-primary/95 text-primary-foreground font-bold rounded-xl transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center mt-2 shadow-md"
+                >
+                  Avançar para o Pagamento (Tamanho: {selectedSize || 'Nenhum'})
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div className="text-center">
+                  <h3 className="font-bold text-lg text-foreground">Pagamento via PIX</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Efetue o pagamento de R$ 40,00 e envie o comprovante</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center border border-border p-6 rounded-2xl bg-secondary/15">
+                  <div className="flex flex-col items-center gap-3">
+                    <span className="text-xs font-semibold text-muted-foreground">QR Code PIX</span>
+                    {/* Simulated Pix QR Code Box */}
+                    <div className="w-40 h-40 bg-white border border-border rounded-2xl p-2 flex items-center justify-center relative group">
+                      <QrCode className="w-32 h-32 text-slate-800" />
+                      <div className="absolute inset-0 bg-slate-900/5 backdrop-blur-[0.5px] rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase block">Chave PIX (E-mail)</span>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          readOnly
+                          value="debiandaypb@ufpb.br"
+                          className="flex-1 bg-background border border-border rounded-xl px-3 py-2 text-xs font-mono text-foreground focus:outline-none"
+                        />
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText('debiandaypb@ufpb.br')
+                            alert('Chave PIX copiada!')
+                          }}
+                          className="px-3 py-2 bg-secondary border border-border text-foreground hover:bg-muted text-xs font-bold rounded-xl transition cursor-pointer"
+                        >
+                          Copiar
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase block">Valor</span>
+                      <p className="text-xl font-mono font-bold text-foreground">R$ 40,00</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest block">Anexar Comprovante de Pagamento</label>
+                  <div className="border-2 border-dashed border-border rounded-2xl p-6 text-center hover:border-primary/50 transition relative">
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        if (file) {
+                          setReceiptFile(file)
+                          if (file.type.startsWith('image/')) {
+                            setReceiptPreview(URL.createObjectURL(file))
+                          } else {
+                            setReceiptPreview(null)
+                          }
+                        }
+                      }}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    />
+                    {receiptFile ? (
+                      <div className="space-y-3 relative z-20">
+                        {receiptPreview && (
+                          <img
+                            src={receiptPreview}
+                            alt="Preview do comprovante"
+                            className="max-h-24 mx-auto rounded-lg object-contain border border-border"
+                          />
+                        )}
+                        <p className="text-xs font-semibold text-foreground truncate max-w-xs mx-auto">
+                          {receiptFile.name}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setReceiptFile(null)
+                            setReceiptPreview(null)
+                          }}
+                          className="text-xs font-bold text-primary hover:underline"
+                        >
+                          Remover arquivo
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 text-muted-foreground">
+                        <FileText className="w-8 h-8 mx-auto opacity-50" />
+                        <p className="text-xs font-semibold">Clique ou arraste o comprovante aqui</p>
+                        <p className="text-[10px] opacity-75">Formatos suportados: PNG, JPG, PDF (Max. 5MB)</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => setShirtStep('details')}
+                    className="flex-1 py-3 bg-secondary border border-border text-foreground hover:bg-muted font-bold rounded-xl transition cursor-pointer text-center"
+                  >
+                    Voltar
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (shirtModalTicketId && selectedSize && receiptFile) {
+                        orderShirt(
+                          { id: shirtModalTicketId, shirtSize: selectedSize, receiptFile },
+                          {
+                            onSuccess: () => {
+                              setShirtModalOpen(false)
+                              alert('Comprovante enviado com sucesso! Sua tag de camisa aparecerá no ingresso após a confirmação.')
+                            },
+                            onError: (err: any) => {
+                              alert('Erro ao enviar comprovante: ' + (err.response?.data?.error || err.message))
+                            },
+                          }
+                        )
+                      }
+                    }}
+                    disabled={!receiptFile || orderingShirt}
+                    className="flex-1 py-3 bg-primary hover:bg-primary/95 disabled:bg-primary/50 text-primary-foreground font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                  >
+                    {orderingShirt && <Loader2 className="w-4 h-4 animate-spin" />}
+                    <span>Confirmar Pagamento</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

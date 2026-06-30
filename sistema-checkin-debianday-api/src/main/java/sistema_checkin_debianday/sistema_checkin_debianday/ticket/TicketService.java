@@ -240,4 +240,53 @@ public class TicketService {
 
         return ticketMapper.toDto(savedTicket);
     }
+
+    @Transactional
+    public TicketResponseDTO orderShirt(Long id, String shirtSize, org.springframework.web.multipart.MultipartFile receipt) {
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+
+        String filename = "ticket-" + id + "-receipt";
+        String originalFilename = receipt.getOriginalFilename();
+        if (originalFilename != null && originalFilename.contains(".")) {
+            filename += originalFilename.substring(originalFilename.lastIndexOf("."));
+        } else {
+            filename += ".png";
+        }
+
+        try {
+            java.nio.file.Path uploadDir = java.nio.file.Paths.get("uploads");
+            if (!java.nio.file.Files.exists(uploadDir)) {
+                java.nio.file.Files.createDirectories(uploadDir);
+            }
+            java.nio.file.Path filePath = uploadDir.resolve(filename);
+            java.nio.file.Files.copy(receipt.getInputStream(), filePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            
+            ticket.setWantsShirt(true);
+            ticket.setShirtSize(shirtSize);
+            ticket.setShirtReceiptUrl("/uploads/" + filename);
+            Ticket saved = ticketRepository.save(ticket);
+            return ticketMapper.toDto(saved);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao salvar comprovante de pagamento: " + e.getMessage(), e);
+        }
+    }
+
+    public java.util.Optional<byte[]> getShirtReceipt(Long id) {
+        Ticket ticket = ticketRepository.findById(id).orElse(null);
+        if (ticket == null || ticket.getShirtReceiptUrl() == null) {
+            return java.util.Optional.empty();
+        }
+        try {
+            String url = ticket.getShirtReceiptUrl();
+            String filename = url.substring(url.lastIndexOf("/") + 1);
+            java.nio.file.Path filePath = java.nio.file.Paths.get("uploads").resolve(filename);
+            if (java.nio.file.Files.exists(filePath)) {
+                return java.util.Optional.of(java.nio.file.Files.readAllBytes(filePath));
+            }
+        } catch (Exception e) {
+            // Log or ignore
+        }
+        return java.util.Optional.empty();
+    }
 }

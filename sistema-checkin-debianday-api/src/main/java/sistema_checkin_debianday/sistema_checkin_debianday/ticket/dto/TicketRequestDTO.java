@@ -8,5 +8,8 @@ public record TicketRequestDTO(
         Long participantId,
         TicketStatus status,
         String qrCodePayload,
-        LocalDateTime purchasedAt
+        LocalDateTime purchasedAt,
+        Boolean wantsShirt,
+        String shirtSize,
+        String shirtReceiptUrl
 ) {}
