@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react'
 
 export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear()
+  const landingUrl = import.meta.env.VITE_LANDING_URL || 'http://localhost:5000'
 
   return (
     <footer className="w-full bg-card/90 backdrop-blur-xl border-t border-border mt-auto py-8">
@@ -20,19 +21,19 @@ export const Footer: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <a 
-              href="http://localhost:5000" 
+              href={landingUrl} 
               className="hover:text-primary transition-colors"
             >
               Website Oficial
             </a>
             <a 
-              href="http://localhost:5000/agenda" 
+              href={`${landingUrl}/agenda`} 
               className="hover:text-primary transition-colors"
             >
               Programação
             </a>
             <a 
-              href="http://localhost:5000/privacidade" 
+              href={`${landingUrl}/privacidade`} 
               className="hover:text-primary transition-colors"
             >
               Privacidade (LGPD)
