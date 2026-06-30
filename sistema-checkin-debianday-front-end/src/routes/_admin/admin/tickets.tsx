@@ -26,6 +26,7 @@ import { eventService } from '@/features/events/services/event.service'
 import { userService } from '@/features/auth/services/user.service'
 import { ticketService } from '@/features/tickets/services/ticket.service'
 import { Combobox } from '@/components/ui/combobox'
+import { fetchBlob } from '@/lib/api'
 import {
   Search,
   Plus,
@@ -457,7 +458,19 @@ function AdminTicketsPage() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="font-bold text-white text-sm">{ticket.participant.name}</div>
-                          <div className="text-slate-400 text-xs mt-0.5">{ticket.participant.email}</div>
+                          <div className="text-slate-400 text-xs mt-0.5 flex flex-wrap items-center gap-1.5">
+                            <span>{ticket.participant.email}</span>
+                            {ticket.participant.sigaa && (
+                              <span className="text-[9px] font-extrabold text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">
+                                SIGAA
+                              </span>
+                            )}
+                            {ticket.wantsShirt && (
+                              <span className="text-[9px] font-extrabold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">
+                                CAMISA: {ticket.shirtSize}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-6 py-4 text-slate-300 text-sm">
                           <div className="font-bold">{ticket.ticketCategory.name}</div>
@@ -482,6 +495,23 @@ function AdminTicketsPage() {
                             >
                               <QrCode className="w-4 h-4" />
                             </button>
+                            {ticket.wantsShirt && (
+                              <button
+                                onClick={async () => {
+                                  try {
+                                    const blob = await fetchBlob(`/tickets/${ticket.id}/receipt`)
+                                    const url = URL.createObjectURL(blob)
+                                    window.open(url, '_blank')
+                                  } catch (err) {
+                                    alert('Erro ao carregar o comprovante.')
+                                  }
+                                }}
+                                className="p-2 text-emerald-400 hover:text-white bg-emerald-950/20 hover:bg-emerald-900 border border-emerald-500/20 rounded-lg transition"
+                                title="Visualizar Comprovante do PIX"
+                              >
+                                <DollarSign className="w-4 h-4" />
+                              </button>
+                            )}
                             <button
                               onClick={() => openEditTicket(ticket)}
                               className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"

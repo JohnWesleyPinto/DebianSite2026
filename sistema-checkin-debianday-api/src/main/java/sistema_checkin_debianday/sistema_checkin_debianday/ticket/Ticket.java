@@ -46,6 +46,16 @@ public class Ticket {
     @Column(name = "checked_out_at")
     private LocalDateTime checkedOutAt;
 
+    @Column(name = "wants_shirt", nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean wantsShirt = false;
+
+    @Column(name = "shirt_size", length = 10)
+    private String shirtSize;
+
+    @Column(name = "shirt_receipt_url", length = 255)
+    private String shirtReceiptUrl;
+
     // TODO:: adicionar HMAC-SHA256 para gerar o hash do ticket permitindo verificar
     // o codigo de ticket sem necessidade de consultar o banco de dados
 

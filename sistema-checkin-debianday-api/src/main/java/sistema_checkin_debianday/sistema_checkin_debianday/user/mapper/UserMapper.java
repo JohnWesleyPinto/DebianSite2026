@@ -25,6 +25,11 @@ public class UserMapper {
                 .telefone(dto.telefone())
                 .cpf(cleanedCpf)
                 .cidade(dto.cidade())
+                .idade(dto.idade())
+                .escolaridade(dto.escolaridade())
+                .campus(dto.campus())
+                .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
+                .lgpdAccepted(dto.lgpdAccepted() != null ? dto.lgpdAccepted() : false)
                 .build();
     }
 
@@ -40,7 +45,12 @@ public class UserMapper {
                 entity.getContato(),
                 entity.getTelefone(),
                 entity.getCpf(),
-                entity.getCidade()
+                entity.getCidade(),
+                entity.getIdade(),
+                entity.getEscolaridade(),
+                entity.getCampus(),
+                entity.isSigaa(),
+                entity.isLgpdAccepted()
         );
     }
 
@@ -72,6 +82,21 @@ public class UserMapper {
         }
         if (dto.cidade() != null) {
             entity.setCidade(dto.cidade());
+        }
+        if (dto.idade() != null) {
+            entity.setIdade(dto.idade());
+        }
+        if (dto.escolaridade() != null) {
+            entity.setEscolaridade(dto.escolaridade());
+        }
+        if (dto.campus() != null) {
+            entity.setCampus(dto.campus());
+        }
+        if (dto.sigaa() != null) {
+            entity.setSigaa(dto.sigaa());
+        }
+        if (dto.lgpdAccepted() != null) {
+            entity.setLgpdAccepted(dto.lgpdAccepted());
         }
         return entity;
     }

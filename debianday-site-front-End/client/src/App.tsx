@@ -15,7 +15,8 @@ import { trpc } from "@/lib/trpc";
 
 function RedirectToPort3000({ path }: { path: string }) {
   useEffect(() => {
-    window.location.href = `http://localhost:3000${path}`;
+    const checkinUrl = import.meta.env.VITE_CHECKIN_URL || 'http://localhost:3000';
+    window.location.href = `${checkinUrl}${path}`;
   }, [path]);
 
   return (

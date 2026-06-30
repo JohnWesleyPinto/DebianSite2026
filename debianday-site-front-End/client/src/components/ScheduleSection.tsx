@@ -194,23 +194,36 @@ const scheduleItems: ScheduleItem[] = [
 ];
 
 export default function ScheduleSection() {
-  const { data: pageActiveSetting } = trpc.publicSettings.get.useQuery(
-    { key: 'page_agenda_active' },
-    { retry: false }
-  );
-  const isPageActive = pageActiveSetting !== 'false';
+  // const { data: pageActiveSetting } = trpc.publicSettings.get.useQuery(
+  //   { key: 'page_agenda_active' },
+  //   { retry: false }
+  // );
+  // const isPageActive = pageActiveSetting !== 'false';
 
   const day1 = scheduleItems.filter((item) => item.day === 'day1');
   const day2 = scheduleItems.filter((item) => item.day === 'day2');
 
   // Render CFP block if schedule page is disabled by Admin
-  if (!isPageActive) {
+  if (true /* !isPageActive */) {
     return (
       <section id="schedule" className="py-16 md:py-24 bg-gray-50 overflow-hidden relative">
         {/* Ambient back glows */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-1/3 left-1/4 w-[300px] h-[300px] bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
 
+        <div className="container relative z-10 max-w-4xl mx-auto px-4 text-center">
+          <div className="p-4 bg-red-50 text-red-600 border border-red-100 rounded-full w-fit mx-auto mb-6">
+            <Clock className="w-8 h-8" />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-black text-gray-900 mt-4 mb-4 tracking-tight">
+            Programação em breve!
+          </h2>
+          <p className="text-base md:text-lg text-gray-600 max-w-xl mx-auto">
+            O comitê está finalizando a grade oficial de palestras e workshops do Debian Day João Pessoa 2026. Acompanhe nossas novidades!
+          </p>
+        </div>
+
+        {/*
         <div className="container relative z-10 max-w-4xl mx-auto px-4">
           <div className="text-center mb-12">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-100/70 text-red-700 text-xs font-extrabold tracking-wider uppercase border border-red-200">
@@ -225,7 +238,7 @@ export default function ScheduleSection() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            {/* Palestras Card */}
+            {/* Palestras Card * /}
             <div className="bg-white border border-gray-200 p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden group hover:-translate-y-1">
               <div className="absolute top-0 right-0 w-24 h-24 bg-red-500/5 rounded-bl-full transition-all group-hover:scale-110" />
               <div className="p-4 bg-red-50 text-red-600 border border-red-100 rounded-2xl w-fit mb-6">
@@ -256,7 +269,7 @@ export default function ScheduleSection() {
               </a>
             </div>
 
-            {/* Workshops Card */}
+            {/* Workshops Card * /}
             <div className="bg-white border border-gray-200 p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden group hover:-translate-y-1">
               <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 rounded-bl-full transition-all group-hover:scale-110" />
               <div className="p-4 bg-purple-50 text-purple-600 border border-purple-100 rounded-2xl w-fit mb-6">
@@ -288,7 +301,7 @@ export default function ScheduleSection() {
             </div>
           </div>
 
-          {/* Event Hours Info Box */}
+          {/* Event Hours Info Box * /}
           <div className="bg-gradient-to-r from-red-50 to-purple-50 border border-red-100 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
             <div className="flex items-center gap-4 text-left">
               <div className="p-3 bg-white shadow-sm rounded-2xl text-2xl flex-shrink-0">
@@ -311,6 +324,7 @@ export default function ScheduleSection() {
             </div>
           </div>
         </div>
+        */}
       </section>
     );
   }

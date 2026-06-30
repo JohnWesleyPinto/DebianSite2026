@@ -119,4 +119,37 @@ public class TicketController {
                 .contentType(org.springframework.http.MediaType.IMAGE_PNG)
                 .body(qrBytes);
     }
+
+    @PostMapping(value = "/{id}/shirt", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("@sec.canAccessTicket(#id)")
+    public ResponseEntity<TicketResponseDTO> orderShirt(
+            @PathVariable Long id,
+            @RequestParam("shirtSize") String shirtSize,
+            @RequestParam("receipt") org.springframework.web.multipart.MultipartFile receipt) {
+        TicketResponseDTO updated = ticketService.orderShirt(id, shirtSize, receipt);
+        return ResponseEntity.ok(updated);
+    }
+
+    @GetMapping("/{id}/receipt")
+    @PreAuthorize("@sec.canAccessTicket(#id)")
+    public ResponseEntity<byte[]> getTicketReceipt(@PathVariable Long id) {
+        return ticketService.getShirtReceipt(id)
+                .map(bytes -> {
+                    String filename = ticketService.findTicketById(id)
+                            .map(TicketResponseDTO::shirtReceiptUrl)
+                            .orElse("");
+                    org.springframework.http.MediaType mediaType = org.springframework.http.MediaType.APPLICATION_OCTET_STREAM;
+                    if (filename.toLowerCase().endsWith(".pdf")) {
+                        mediaType = org.springframework.http.MediaType.APPLICATION_PDF;
+                    } else if (filename.toLowerCase().endsWith(".jpg") || filename.toLowerCase().endsWith(".jpeg")) {
+                        mediaType = org.springframework.http.MediaType.IMAGE_JPEG;
+                    } else if (filename.toLowerCase().endsWith(".png")) {
+                        mediaType = org.springframework.http.MediaType.IMAGE_PNG;
+                    }
+                    return ResponseEntity.ok()
+                            .contentType(mediaType)
+                            .body(bytes);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
 }
