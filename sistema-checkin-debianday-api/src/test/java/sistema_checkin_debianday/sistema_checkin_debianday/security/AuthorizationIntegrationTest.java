@@ -249,7 +249,11 @@ public class AuthorizationIntegrationTest {
                     "contato": "Emergency",
                     "telefone": "83988887777",
                     "cpf": "22233344455",
-                    "cidade": "João Pessoa"
+                    "cidade": "João Pessoa",
+                    "lgpdAccepted": true,
+                    "idade": 30,
+                    "escolaridade": "Superior",
+                    "campus": "IFPB"
                 }
                 """.formatted(email);
 
