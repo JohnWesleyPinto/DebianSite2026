@@ -253,7 +253,11 @@ public class CheckInIntegrationTest {
                                     "contato": "Emergency Contact",
                                     "telefone": "83988887777",
                                     "cpf": "%s",
-                                    "cidade": "João Pessoa"
+                                    "cidade": "João Pessoa",
+                                    "lgpdAccepted": true,
+                                    "idade": 30,
+                                    "escolaridade": "Superior",
+                                    "campus": "IFPB"
                                 }
                                 """, email, freshUserCpf);
 
@@ -281,7 +285,11 @@ public class CheckInIntegrationTest {
                                     "contato": "Emergency Contact",
                                     "telefone": "83988887777",
                                     "cpf": "%s",
-                                    "cidade": "João Pessoa"
+                                    "cidade": "João Pessoa",
+                                    "lgpdAccepted": true,
+                                    "idade": 30,
+                                    "escolaridade": "Superior",
+                                    "campus": "IFPB"
                                 }
                                 """, testTimestamp, formattedCpf);
 
