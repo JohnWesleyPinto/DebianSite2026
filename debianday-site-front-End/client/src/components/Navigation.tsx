@@ -7,6 +7,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const checkinUrl = import.meta.env.VITE_CHECKIN_URL || 'http://localhost:3000';
 
   const { data: user } = trpc.auth.me.useQuery(undefined, {
     staleTime: 60_000,
@@ -78,24 +79,18 @@ export default function Navigation() {
               </>
             ) : (
               <>
-                {/* DESATIVADO PROVISORIAMENTE: Botão de login */}
-                {/*
                 <a
-                  href="http://localhost:3000/login"
+                  href={`${checkinUrl}/login`}
                   className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white border border-gray-200 dark:border-slate-800 hover:border-gray-400 dark:hover:border-slate-650 rounded transition-all duration-200"
                 >
                   Login
                 </a>
-                */}
-                {/* botão de inscrição */}
-                {/* 
                 <a
-                  href="http://localhost:3000/register"
+                  href={`${checkinUrl}/register`}
                   className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded transition-colors duration-200 shadow-md shadow-red-600/10"
                 >
                   Inscrever-se
-                </a> 
-                */}
+                </a>
               </>
             )}
           </div>
@@ -142,26 +137,20 @@ export default function Navigation() {
                 </>
               ) : (
                 <>
-                  {/* DESATIVADO PROVISORIAMENTE: Botão de login */}
-                  {/*
                   <a
-                    href="http://localhost:3000/login"
+                    href={`${checkinUrl}/login`}
                     className="flex items-center gap-2 text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white font-medium py-2 transition-colors"
                     onClick={() => setIsOpen(false)}
                   >
                     Login
                   </a>
-                  */}
-                  {/* botão de inscrição */}
-                  {/* 
                   <a 
-                    href="http://localhost:3000/register"
+                    href={`${checkinUrl}/register`}
                     className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded transition-colors duration-200 text-center shadow-md"
                     onClick={() => setIsOpen(false)}
                   >
                     Inscrever-se
                   </a>
-                  */}
                 </>
               )}
             </div>

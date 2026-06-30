@@ -290,19 +290,16 @@ function RegisterComponent() {
                 {...formRegister('lgpdAccepted')}
               />
               <label htmlFor="lgpd-consent" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
-                Aceito e autorizo o compartilhamento de meus dados de contato (e-mail e telefone) para fins de networking e relatórios. Estou ciente de que as informações coletadas poderão ser utilizadas pelo comitê organizador para envio de comunicações de novas edições do evento, em conformidade com a LGPD (Lei nº 13.709/18).
-                <br />
-                <span className="text-[10px] text-muted-foreground/80 block mt-1">
-                  * Caso desmarque este termo, você ainda poderá se cadastrar e fazer login normalmente, mas seus dados de contato não serão compartilhados externamente nas listagens ou networking. Veja a nossa{' '}
-                  <a
-                    href="http://localhost:5000/privacidade"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline font-semibold"
-                  >
-                    Política de Privacidade
-                  </a>.
-                </span>
+                Aceito e concordo com os{' '}
+                <a
+                  href={`${import.meta.env.VITE_LANDING_URL || 'http://localhost:5000'}/privacidade`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-semibold"
+                >
+                  Termos de Uso e a Política de Privacidade
+                </a>{' '}
+                em conformidade com a LGPD (Lei Geral de Proteção de Dados - Lei nº 13.709/18). Os dados informados serão utilizados exclusivamente para fins de organização, comunicação e credenciamento do Debian Day Paraíba 2026.
               </label>
             </div>
           </div>

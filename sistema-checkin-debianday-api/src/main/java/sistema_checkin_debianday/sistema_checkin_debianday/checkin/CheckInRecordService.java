@@ -78,10 +78,12 @@ public class CheckInRecordService {
             String cleanedCpf = request.cpf().replaceAll("\\D", "");
             User participant = userRepository.findByCpf(cleanedCpf)
                     .orElseThrow(() -> new RuntimeException("Usuário com este CPF não cadastrado"));
-            ticket = ticketRepository.findByParticipantId(participant.getId())
+            ticket = ticketRepository.findByParticipantId(participant.getId()).stream()
+                    .findFirst()
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
         } else if (request.scannedByUserId() != null) {
-            ticket = ticketRepository.findByParticipantId(request.scannedByUserId())
+            ticket = ticketRepository.findByParticipantId(request.scannedByUserId()).stream()
+                    .findFirst()
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
         }
 

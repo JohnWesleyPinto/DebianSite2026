@@ -1,6 +1,7 @@
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
-// Point directly to our local login route
 export const getLoginUrl = () => {
-  return "http://localhost:3000/login?redirect=http://localhost:5000/adminpages";
+  const checkinUrl = import.meta.env.VITE_CHECKIN_URL || 'http://localhost:3000';
+  const landingUrl = import.meta.env.VITE_LANDING_URL || 'http://localhost:5000';
+  return `${checkinUrl}/login?redirect=${landingUrl}/adminpages`;
 };
