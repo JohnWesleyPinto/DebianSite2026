@@ -6,12 +6,36 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 public class V2__SeedInitialUsers extends BaseJavaMigration {
     @Override
     public void migrate(Context context) throws Exception {
+        try (Statement statement = context.getConnection().createStatement()) {
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS users (
+                        id BIGSERIAL PRIMARY KEY,
+                        name VARCHAR(100) NOT NULL,
+                        email VARCHAR(100) NOT NULL UNIQUE,
+                        password_hash VARCHAR(255) NOT NULL,
+                        role VARCHAR(20) NOT NULL,
+                        contato VARCHAR(100),
+                        telefone VARCHAR(20),
+                        cpf VARCHAR(11) UNIQUE,
+                        cidade VARCHAR(100),
+                        idade INTEGER,
+                        escolaridade VARCHAR(100),
+                        campus VARCHAR(100),
+                        sigaa BOOLEAN NOT NULL DEFAULT false,
+                        lgpd_accepted BOOLEAN NOT NULL DEFAULT false,
+                        self_registered BOOLEAN NOT NULL DEFAULT false,
+                        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """);
+        }
+
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
         String adminEmail = getEnv("INITIAL_ADMIN_EMAIL", "admin@debiandayjp.org");
