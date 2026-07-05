@@ -187,6 +187,11 @@ public class TicketService {
 
     @Transactional
     public TicketResponseDTO registerUserToEvent(Long eventId, User user) {
+        return registerUserToEvent(eventId, user, null);
+    }
+
+    @Transactional
+    public TicketResponseDTO registerUserToEvent(Long eventId, User user, String donationType) {
         // 1. Verify if event exists
         eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
@@ -229,6 +234,7 @@ public class TicketService {
                 .participant(user)
                 .status(TicketStatus.ISSUED)
                 .purchasedAt(LocalDateTime.now())
+                .donationType(donationType)
                 .build();
 
         Ticket savedTicket = ticketRepository.save(ticket);

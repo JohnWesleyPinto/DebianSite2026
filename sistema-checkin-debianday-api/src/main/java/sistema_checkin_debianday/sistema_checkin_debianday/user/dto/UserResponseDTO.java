@@ -15,5 +15,7 @@ public record UserResponseDTO(
         String escolaridade,
         String campus,
         Boolean sigaa,
-        Boolean lgpdAccepted
+        Boolean lgpdAccepted,
+        Boolean optInNetworking,
+        Boolean optInNewsletter
 ) {}

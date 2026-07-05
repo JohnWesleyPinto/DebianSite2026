@@ -2,7 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEventsQuery, useRegisterToEventMutation } from '@/features/events/hooks/useEvents'
 import { useTicketsQuery } from '@/features/tickets/hooks/useTickets'
 import { useAuth } from '@/features/auth/context/AuthContext'
-import { Calendar, MapPin, Sparkles, Loader2, CheckCircle, Search, AlertTriangle, ArrowRight } from 'lucide-react'
+import { useLanguage } from '@/contexts/LanguageContext'
+import { Calendar, MapPin, Sparkles, Loader2, CheckCircle, Search, AlertTriangle, ArrowRight, X, Wheat, CreditCard as CreditCardIcon } from 'lucide-react'
 import { useState } from 'react'
 
 export const Route = createFileRoute('/_authenticated/events')({
@@ -11,6 +12,7 @@ export const Route = createFileRoute('/_authenticated/events')({
 
 function EventsPage() {
   const { user } = useAuth()
+  const { language } = useLanguage()
   const [searchTerm, setSearchTerm] = useState('')
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
@@ -19,19 +21,39 @@ function EventsPage() {
   const { data: tickets, isLoading: ticketsLoading } = useTicketsQuery()
   const { mutate: registerToEvent, isPending: registering } = useRegisterToEventMutation()
 
-  const handleRegister = (eventId: number, eventTitle: string) => {
+  // Donation Modal States
+  const [donationModalOpen, setDonationModalOpen] = useState(false)
+  const [pendingEventId, setPendingEventId] = useState<number | null>(null)
+  const [pendingEventTitle, setPendingEventTitle] = useState<string>('')
+  const [selectedDonationType, setSelectedDonationType] = useState<'FOOD' | 'PIX' | null>(null)
+
+  const handleRegisterClick = (eventId: number, eventTitle: string) => {
+    setPendingEventId(eventId)
+    setPendingEventTitle(eventTitle)
+    setSelectedDonationType(null)
+    setDonationModalOpen(true)
+  }
+
+  const handleConfirmDonationAndRegister = () => {
+    if (!pendingEventId || !selectedDonationType) return
     setErrorMsg(null)
     setSuccessMsg(null)
-    registerToEvent(eventId, {
-      onSuccess: () => {
-        setSuccessMsg(`Inscrição realizada com sucesso no evento "${eventTitle}"!`)
-        setTimeout(() => setSuccessMsg(null), 5000)
-      },
-      onError: (err: any) => {
-        const message = err.response?.data?.error || err.message || 'Falha ao realizar inscrição'
-        setErrorMsg(message)
+    registerToEvent(
+      { eventId: pendingEventId, donationType: selectedDonationType },
+      {
+        onSuccess: () => {
+          setSuccessMsg(`Inscrição realizada com sucesso no evento "${pendingEventTitle}"!`)
+          setDonationModalOpen(false)
+          setPendingEventId(null)
+          setTimeout(() => setSuccessMsg(null), 5000)
+        },
+        onError: (err: any) => {
+          const message = err.response?.data?.error || err.message || 'Falha ao realizar inscrição'
+          setErrorMsg(message)
+          setDonationModalOpen(false)
+        }
       }
-    })
+    )
   }
 
   const formatEventDate = (startStr: string, endStr?: string) => {
@@ -197,7 +219,7 @@ function EventsPage() {
                       </Link>
                     ) : (
                       <button
-                        onClick={() => handleRegister(event.id, event.title)}
+                        onClick={() => handleRegisterClick(event.id, event.title)}
                         disabled={registering}
                         className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer disabled:opacity-50"
                       >
@@ -227,6 +249,134 @@ function EventsPage() {
             <p className="text-slate-400 text-sm max-w-md mx-auto">
               Não existem eventos publicados correspondentes aos critérios de busca no momento.
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Donation Modal */}
+      {donationModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+          onClick={() => setDonationModalOpen(false)}
+        >
+          <div
+            className="relative max-w-lg w-full bg-card border border-border rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setDonationModalOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* Header */}
+            <div className="text-center space-y-2">
+              <div className="inline-flex p-3 bg-amber-50 border border-amber-200 text-amber-600 rounded-2xl mb-2">
+                <Wheat className="w-7 h-7" />
+              </div>
+              <h3 className="font-bold text-xl text-foreground">
+                {language === 'en-US' ? 'Contribution Required' : 'Contribuição Obrigatória'}
+              </h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                {language === 'en-US'
+                  ? 'To validate your check-in on the event day, you must contribute with one of the options below:'
+                  : 'Para validar seu credenciamento no dia do evento, você deve contribuir com uma das opções abaixo:'}
+              </p>
+            </div>
+
+            {/* Options */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Alimento */}
+              <button
+                onClick={() => setSelectedDonationType('FOOD')}
+                className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
+                  selectedDonationType === 'FOOD'
+                    ? 'border-amber-500 bg-amber-50 shadow-md shadow-amber-100'
+                    : 'border-border bg-card hover:border-amber-300 hover:bg-amber-50/40'
+                }`}
+              >
+                <div className={`p-3 rounded-xl ${
+                  selectedDonationType === 'FOOD' ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-600'
+                }`}>
+                  <Wheat className="w-6 h-6" />
+                </div>
+                <div className="text-center">
+                  <p className="font-bold text-foreground text-sm">
+                    {language === 'en-US' ? '2kg Non-perishable Food' : '2kg de Alimento Não Perecível'}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {language === 'en-US'
+                      ? 'Bring on the day of the event'
+                      : 'Trazer no dia do credenciamento'}
+                  </p>
+                </div>
+                {selectedDonationType === 'FOOD' && (
+                  <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 border border-amber-300 bg-amber-50 px-2 py-0.5 rounded-full">
+                    {language === 'en-US' ? 'Selected' : 'Selecionado'}
+                  </div>
+                )}
+              </button>
+
+              {/* PIX */}
+              <button
+                onClick={() => setSelectedDonationType('PIX')}
+                className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
+                  selectedDonationType === 'PIX'
+                    ? 'border-primary bg-primary/5 shadow-md shadow-primary/10'
+                    : 'border-border bg-card hover:border-primary/40 hover:bg-primary/5'
+                }`}
+              >
+                <div className={`p-3 rounded-xl ${
+                  selectedDonationType === 'PIX' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
+                }`}>
+                  <CreditCardIcon className="w-6 h-6" />
+                </div>
+                <div className="text-center">
+                  <p className="font-bold text-foreground text-sm">
+                    {language === 'en-US' ? 'PIX Donation' : 'Doação via PIX'}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {language === 'en-US'
+                      ? 'R$ 10 to R$ 30 (depending on food)'
+                      : 'De R$ 10 a R$ 30 (a depender do alimento)'}
+                  </p>
+                </div>
+                {selectedDonationType === 'PIX' && (
+                  <div className="text-[10px] font-black uppercase tracking-wider text-primary border border-primary/30 bg-primary/5 px-2 py-0.5 rounded-full">
+                    {language === 'en-US' ? 'Selected' : 'Selecionado'}
+                  </div>
+                )}
+              </button>
+            </div>
+
+            {/* Notice */}
+            <div className="p-3 bg-amber-50 border border-amber-200/60 rounded-xl flex items-start gap-2 text-xs text-amber-800">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+              <span>
+                {language === 'en-US'
+                  ? 'This contribution is required at check-in to confirm your attendance. All donations will be delivered to the NGO @jpgeladeirasolidaria as part of our 2026 support campaign.'
+                  : 'Esta contribuição será verificada no credenciamento para confirmar sua presença. Todo valor ou alimento arrecadado será destinado para a ONG @jpgeladeirasolidaria na campanha de 2026.'}
+              </span>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDonationModalOpen(false)}
+                className="flex-1 py-3 bg-secondary border border-border text-foreground hover:bg-muted font-bold rounded-xl transition cursor-pointer text-sm"
+              >
+                {language === 'en-US' ? 'Cancel' : 'Cancelar'}
+              </button>
+              <button
+                onClick={handleConfirmDonationAndRegister}
+                disabled={!selectedDonationType || registering}
+                className="flex-1 py-3 bg-primary hover:bg-primary/95 disabled:opacity-50 text-primary-foreground font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-2 shadow-md text-sm"
+              >
+                {registering && <Loader2 className="w-4 h-4 animate-spin" />}
+                {language === 'en-US' ? 'Confirm & Register' : 'Confirmar e Inscrever'}
+              </button>
+            </div>
           </div>
         </div>
       )}

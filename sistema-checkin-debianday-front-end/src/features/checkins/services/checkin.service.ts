@@ -16,6 +16,7 @@ export interface CheckInRecordResponse {
   type: 'CHECK_IN' | 'CHECK_OUT'
   success: boolean
   failureReason?: string
+  donationAlreadyRegistered?: boolean
 }
 
 export const checkInService = {

@@ -17,5 +17,6 @@ public record TicketResponseDTO(
         LocalDateTime checkedOutAt,
         Boolean wantsShirt,
         String shirtSize,
-        String shirtReceiptUrl
+        String shirtReceiptUrl,
+        String donationType
 ) {}

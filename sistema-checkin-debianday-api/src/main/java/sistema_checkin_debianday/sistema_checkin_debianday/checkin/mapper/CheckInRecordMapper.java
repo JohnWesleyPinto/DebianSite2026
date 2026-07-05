@@ -78,7 +78,8 @@ public class CheckInRecordMapper {
                 entity.getTimestamp(),
                 entity.getType(),
                 entity.getSuccess(),
-                entity.getFailureReason()
+                entity.getFailureReason(),
+                null // donationAlreadyRegistered is computed by CheckInRecordService
         );
     }
 }

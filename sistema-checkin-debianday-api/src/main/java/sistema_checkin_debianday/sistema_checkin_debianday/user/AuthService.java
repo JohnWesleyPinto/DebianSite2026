@@ -41,12 +41,9 @@ public class AuthService {
             throw new RuntimeException("E-mail já cadastrado");
         }
 
-        String cleanedCpf = null;
-        if (dto.cpf() != null && !dto.cpf().isBlank()) {
-            cleanedCpf = dto.cpf().replaceAll("\\D", "");
-            if (userRepository.findByCpf(cleanedCpf).isPresent()) {
-                throw new RuntimeException("CPF já cadastrado");
-            }
+        String cleanedCpf = dto.cpf().replaceAll("\\D", "");
+        if (userRepository.findByCpf(cleanedCpf).isPresent()) {
+            throw new RuntimeException("CPF já cadastrado");
         }
 
         UserRole role = UserRole.PARTICIPANT;
@@ -65,6 +62,8 @@ public class AuthService {
                 .campus(dto.campus())
                 .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
                 .lgpdAccepted(dto.lgpdAccepted() != null ? dto.lgpdAccepted() : false)
+                .optInNetworking(dto.optInNetworking() != null ? dto.optInNetworking() : false)
+                .optInNewsletter(dto.optInNewsletter() != null ? dto.optInNewsletter() : false)
                 .selfRegistered(true)
                 .build();
 

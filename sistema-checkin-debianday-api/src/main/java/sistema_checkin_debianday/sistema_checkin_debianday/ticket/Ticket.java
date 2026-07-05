@@ -56,6 +56,13 @@ public class Ticket {
     @Column(name = "shirt_receipt_url", length = 255)
     private String shirtReceiptUrl;
 
+    /**
+     * Tipo de doação registrada no check-in: "FOOD" (2kg alimento) ou "PIX".
+     * Null indica que a doação ainda não foi registrada.
+     */
+    @Column(name = "donation_type", length = 10)
+    private String donationType;
+
     // TODO:: adicionar HMAC-SHA256 para gerar o hash do ticket permitindo verificar
     // o codigo de ticket sem necessidade de consultar o banco de dados
 

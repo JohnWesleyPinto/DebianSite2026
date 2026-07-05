@@ -15,5 +15,10 @@ public record CheckInRecordResponseDTO(
         LocalDateTime timestamp,
         CheckInType type,
         Boolean success,
-        String failureReason
+        String failureReason,
+        /**
+         * Indica se a doação (alimento ou PIX) já havia sido registrada
+         * em check-in anterior do mesmo dia — evitando cobrar novamente na tarde.
+         */
+        Boolean donationAlreadyRegistered
 ) {}

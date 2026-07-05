@@ -80,6 +80,8 @@ export const registrations = pgTable("registrations", {
   checkedInWorkshop: boolean("checkedInWorkshop").default(false).notNull(),
   checkedInWorkshopAt: timestamp("checkedInWorkshopAt"),
   emailSent: boolean("emailSent").default(false).notNull(),
+  optInNetworking: boolean("optInNetworking").default(false).notNull(),
+  optInNewsletter: boolean("optInNewsletter").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });

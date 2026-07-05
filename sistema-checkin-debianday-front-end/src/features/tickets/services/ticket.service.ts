@@ -26,6 +26,7 @@ export interface TicketResponse {
   wantsShirt?: boolean
   shirtSize?: string
   shirtReceiptUrl?: string
+  donationType?: string | null
 }
 
 export const ticketService = {

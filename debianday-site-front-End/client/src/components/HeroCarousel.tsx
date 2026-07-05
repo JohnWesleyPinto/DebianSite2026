@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface HeroSlide {
   id: number;
@@ -9,37 +10,37 @@ interface HeroSlide {
   subtitle: string;
 }
 
-// Fallback slides used when no slides are configured in the database
-const DEFAULT_SLIDES: HeroSlide[] = [
-  {
-    id: 1,
-    image: '/images/carousel/fotoGeral.webp',
-    title: 'Debian Day João Pessoa 2026',
-    subtitle: 'Celebração oficial dos 33 anos do Debian em João Pessoa - PB',
-  },
-  {
-    id: 2,
-    image: '/images/carousel/Voluntarios.webp',
-    title: 'Nosso Comitê e Voluntários',
-    subtitle: 'A força motriz que faz o Software Livre acontecer na nossa região',
-  },
-  {
-    id: 3,
-    image: '/images/carousel/mesaRedonda.webp',
-    title: 'Mesa Redonda e Debates',
-    subtitle: 'Discussões enriquecedoras sobre tecnologia, privacidade e inovação aberta',
-  },
-  {
-    id: 4,
-    image: '/images/carousel/plateia1.webp',
-    title: 'Comunidade Engajada',
-    subtitle: 'Auditório repleto de entusiastas, estudantes e profissionais da tecnologia',
-  },
-];
-
 export default function HeroCarousel({ page = "home" }: { page?: string }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const { t, language } = useLanguage();
+
+  const DEFAULT_SLIDES: HeroSlide[] = [
+    {
+      id: 1,
+      image: '/images/carousel/fotoGeral.webp',
+      title: 'Debian Day João Pessoa 2026',
+      subtitle: language === 'en-US' ? "Official celebration of Debian's 33rd anniversary in João Pessoa - PB" : 'Celebração oficial dos 33 anos do Debian em João Pessoa - PB',
+    },
+    {
+      id: 2,
+      image: '/images/carousel/Voluntarios.webp',
+      title: language === 'en-US' ? 'Our Committee & Volunteers' : 'Nosso Comitê e Voluntários',
+      subtitle: language === 'en-US' ? 'The driving force making Free Software happen in our region' : 'A força motriz que faz o Software Livre acontecer na nossa região',
+    },
+    {
+      id: 3,
+      image: '/images/carousel/mesaRedonda.webp',
+      title: language === 'en-US' ? 'Round Table & Debates' : 'Mesa Redonda e Debates',
+      subtitle: language === 'en-US' ? 'Enriching discussions on technology, privacy, and open innovation' : 'Discussões enriquecedoras sobre tecnologia, privacidade e inovação aberta',
+    },
+    {
+      id: 4,
+      image: '/images/carousel/plateia1.webp',
+      title: language === 'en-US' ? 'Engaged Community' : 'Comunidade Engajada',
+      subtitle: language === 'en-US' ? 'Auditorium filled with open-source enthusiasts, students, and professionals' : 'Auditório repleto de entusiastas, estudantes e profissionais da tecnologia',
+    },
+  ];
 
   // Fetch active slides from DB; filter by active page
   const { data: dbSlides = [] } = trpc.carousel.list.useQuery({ page }, {
@@ -124,26 +125,17 @@ export default function HeroCarousel({ page = "home" }: { page?: string }) {
           </h1>
           <p className="text-lg md:text-2xl mb-8 font-light">{slide.subtitle}</p>
           <div className="flex gap-4 justify-center flex-wrap">
-            {/* botão de inscrição */}
-            {/* 
             <a
               href="#registration"
               className="px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded transition-colors duration-200"
             >
-              Garantir Ingresso
+              {t('home.heroBtn')}
             </a>
-            */}
-            <button
-              disabled
-              className="px-8 py-3 bg-white/10 text-white/60 font-semibold rounded cursor-not-allowed backdrop-blur-sm border border-white/10"
-            >
-              inscrições em breve
-            </button>
             <a
               href="#about"
               className="px-8 py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded backdrop-blur-sm transition-colors duration-200"
             >
-              Saiba Mais
+              {language === 'en-US' ? 'Learn More' : 'Saiba Mais'}
             </a>
           </div>
         </div>
@@ -153,14 +145,14 @@ export default function HeroCarousel({ page = "home" }: { page?: string }) {
       <button
         onClick={prevSlide}
         className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full transition-colors duration-200"
-        aria-label="Slide anterior"
+        aria-label={language === 'en-US' ? 'Previous slide' : 'Slide anterior'}
       >
         <ChevronLeft size={24} />
       </button>
       <button
         onClick={nextSlide}
         className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full transition-colors duration-200"
-        aria-label="Próximo slide"
+        aria-label={language === 'en-US' ? 'Next slide' : 'Próximo slide'}
       >
         <ChevronRight size={24} />
       </button>
@@ -175,14 +167,14 @@ export default function HeroCarousel({ page = "home" }: { page?: string }) {
                 ? 'bg-white w-8'
                 : 'bg-white/50 w-2 hover:bg-white/70'
               }`}
-            aria-label={`Ir para slide ${index + 1}`}
+            aria-label={language === 'en-US' ? `Go to slide ${index + 1}` : `Ir para slide ${index + 1}`}
           />
         ))}
       </div>
 
       {/* Event Info Badge */}
       <div className="absolute top-6 right-6 z-10 bg-white/10 backdrop-blur-md rounded-lg p-4 text-white max-w-xs">
-        <div className="text-sm font-semibold mb-1">14 e 15 de agosto</div>
+        <div className="text-sm font-semibold mb-1">{language === 'en-US' ? 'August 14 and 15' : '14 e 15 de agosto'}</div>
         <div className="text-xs opacity-90">UNIESP João Pessoa</div>
       </div>
     </div>

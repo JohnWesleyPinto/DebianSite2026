@@ -41,8 +41,10 @@ export const eventService = {
     await api.delete(`/events/${id}`)
   },
 
-  registerUserToEvent: async (id: number): Promise<any> => {
-    const response = await api.post<any>(`/events/${id}/register`)
+  registerUserToEvent: async (id: number, donationType?: string | null): Promise<any> => {
+    const response = await api.post<any>(`/events/${id}/register`, null, {
+      params: donationType ? { donationType } : undefined,
+    })
     return response.data
   },
 }

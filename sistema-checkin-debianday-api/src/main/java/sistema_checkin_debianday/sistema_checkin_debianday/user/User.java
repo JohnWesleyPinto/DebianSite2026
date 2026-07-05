@@ -69,6 +69,14 @@ public class User implements UserDetails {
     @Builder.Default
     private boolean selfRegistered = false;
 
+    @Column(name = "opt_in_networking", nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean optInNetworking = false;
+
+    @Column(name = "opt_in_newsletter", nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean optInNewsletter = false;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

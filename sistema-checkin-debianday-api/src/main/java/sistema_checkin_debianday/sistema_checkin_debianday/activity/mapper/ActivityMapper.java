@@ -36,6 +36,7 @@ public class ActivityMapper {
                 .endDateTime(dto.endDateTime())
                 .location(dto.location())
                 .maxCapacity(dto.maxCapacity())
+                .type(dto.type())
                 .build();
     }
 
@@ -54,6 +55,7 @@ public class ActivityMapper {
                 entity.getEndDateTime(),
                 entity.getLocation(),
                 entity.getMaxCapacity(),
+                entity.getType(),
                 entity.getCreatedAt()
         );
     }
@@ -87,6 +89,9 @@ public class ActivityMapper {
         }
         if (dto.maxCapacity() != null) {
             entity.setMaxCapacity(dto.maxCapacity());
+        }
+        if (dto.type() != null) {
+            entity.setType(dto.type());
         }
         return entity;
     }

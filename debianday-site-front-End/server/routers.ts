@@ -134,7 +134,7 @@ ${ticketHash}
 📍 Local: UNIESP João Pessoa${shirtInfo}
 
 ⚠️ INGRESSO SOLIDÁRIO OBRIGATÓRIO:
-Para validar seu credenciamento e liberar sua entrada no dia do evento, traga 1kg de alimento não perecível. As doações serão entregues a instituições de caridade locais.
+Para validar seu credenciamento e liberar sua entrada no dia do evento, traga 2kg de alimento não perecível ou realize um PIX (variando de R$ 10 a R$ 30). Todo o valor arrecadado será doado para a ONG @jpgeladeirasolidaria.
 
 Guarde este código — ele será necessário para confirmar sua presença no evento.
 
@@ -436,12 +436,14 @@ export const appRouter = router({
           fullName: z.string().min(1, "Nome completo é obrigatório"),
           email: z.string().email("Email inválido"),
           password: z.string().min(6, "Senha precisa ter pelo menos 6 caracteres"),
-          company: z.string().min(1, "Empresa/Instituição é obrigatória"),
+          company: z.string().max(100).optional().or(z.literal('')),
           linuxLevel: z.enum(["beginner", "intermediate", "advanced"]),
           wantsShirt: z.boolean().default(false),
           shirtSize: z.enum(["P", "M", "G", "GG", "XGG", "XXGG"]).optional(),
           cpf: z.string().min(11, "CPF inválido").max(15, "CPF inválido"),
           phone: z.string().min(10, "Celular inválido").max(20, "Celular inválido"),
+          optInNetworking: z.boolean().default(false),
+          optInNewsletter: z.boolean().default(false),
         })
       )
       .mutation(async ({ input }) => {
@@ -464,6 +466,8 @@ export const appRouter = router({
               contato: input.company, // Use company/institution as contact field
               cidade: "João Pessoa",  // Default city for the event
               role: "PARTICIPANT",
+              optInNetworking: input.optInNetworking,
+              optInNewsletter: input.optInNewsletter,
             }),
           });
 
@@ -534,6 +538,8 @@ export const appRouter = router({
             phone: input.phone,
             ticketHash,
             emailSent: false,
+            optInNetworking: input.optInNetworking,
+            optInNewsletter: input.optInNewsletter,
             createdAt: new Date(),
             updatedAt: new Date(),
           });

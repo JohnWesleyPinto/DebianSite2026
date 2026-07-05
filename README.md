@@ -6,6 +6,30 @@ Como um projeto da comunidade Debian, todo o ecossistema é **código aberto (Op
 
 ---
 
+## 🎯 O que o Sistema Faz (Funcionalidades)
+
+O ecossistema gerencia toda a jornada do participante, palestrante e organizador do evento, fornecendo as seguintes capacidades:
+
+1. **Inscrição Simplificada do Participante:** Formulário de cadastro enxuto com dados essenciais: CPF obrigatório, contato de emergência opcional, e máscara interativa de Data de Nascimento (`dd / MM / aaaa`). Lógicas internas no BFF associam automaticamente valores padrão exigidos pela API de negócios (como nível de escolaridade, campus e termos de aceite).
+2. **Contribuição Solidária (Campanha Social):** Integração com a campanha social 2026 em apoio à ONG **@jpgeladeirasolidaria**. Ao obter um ingresso ou se inscrever em eventos, um modal interativo exige que o participante selecione seu método de contribuição: doação de **2kg de alimento não perecível** no credenciamento presencial ou realização de um **PIX** de apoio (variando de R$ 10 a R$ 30, a depender do alimento equivalente).
+3. **Cronograma e Grade de Atividades:** Permite que usuários visualizem palestras, workshops e minicursos e realizem inscrição de reserva de assento nas salas.
+4. **Prevenção de Conflitos em Workshops:** Bloqueia automaticamente a inscrição de um participante em dois workshops práticos com horários coincidentes ou sobrepostos, tanto na inscrição direta do participante quanto nos agendamentos realizados pela organização no painel admin.
+5. **Emissão de Ingressos em PDF com QR Code:** Gera ingressos para os participantes em formato PDF para download contendo informações do titular e um QR Code seguro criptografado.
+6. **Controle de Acesso em Tempo Real (Leitor QR Code):** Credenciamento na portaria do evento principal ou controle de salas feito através do escaneamento do QR Code do participante via câmera no painel do credenciador, salvando logs detalhados de auditoria.
+
+---
+
+## 📦 O que o Sistema Tem (Estrutura e Recursos)
+
+O ecossistema é estruturado de forma modular e possui os seguintes componentes principais:
+
+* **Landing Page e Site Público (`debianday-site-front-End`):** Apresenta cronogramas, patrocinadores, palestrantes e gerencia a inscrição inicial. Desenvolvido com React 19 (Vite), Wouter, Express.js (BFF), tRPC e Drizzle ORM (PostgreSQL local na porta 5432).
+* **Painel Administrativo e do Participante (`sistema-checkin-debianday-front-end`):** Área logada para visualização de ingressos, inscrições e interface do credenciador com o leitor de câmera (`html5-qrcode`). Desenvolvido com React (Vite), TanStack Router & Query, Zustand e Tailwind CSS.
+* **API Central de Negócios (`sistema-checkin-debianday-api`):** Motor centralizado em Java 21, Spring Boot 4, Spring Security + JWT, Hibernate/JPA, Redis, ZXing para QR Code e OpenPDF. Banco principal PostgreSQL na porta 5433.
+* **Análise de Código Semântica (`.graphify`):** Grafo de dependência de código do projeto mantido estritamente de forma local e devidamente ignorado via Git.
+
+---
+
 ## 🏛️ Estrutura do Ecossistema
 
 O sistema adota uma arquitetura modular composta por três projetos/microsserviços principais:

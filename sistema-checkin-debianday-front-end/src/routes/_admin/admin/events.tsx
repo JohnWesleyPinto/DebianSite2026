@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { useAuth } from '@/features/auth/context/AuthContext'
-import { eventSchema, type EventInput } from '@/features/events/schemas/event.schema'
+import { type EventInput } from '@/features/events/schemas/event.schema'
 import {
   useEventsQuery,
   useCreateEventMutation,
@@ -13,6 +14,7 @@ import {
 } from '@/features/events/hooks/useEvents'
 import { userService } from '@/features/auth/services/user.service'
 import { Combobox } from '@/components/ui/combobox'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   Search,
   Plus,
@@ -26,12 +28,43 @@ import {
   FileEdit,
 } from 'lucide-react'
 
+// Schema local para validação dos campos divididos de data e hora do evento
+const eventFormSchema = z.object({
+  title: z
+    .string()
+    .min(1, 'O título é obrigatório')
+    .max(200, 'O título deve ter no máximo 200 caracteres'),
+  description: z.string().min(1, 'A descrição é obrigatória'),
+  location: z.string().min(1, 'A localização é obrigatória'),
+  startDate: z
+    .string()
+    .min(1, 'A data de início é obrigatória')
+    .regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Formato inválido. Use DD/MM/AAAA'),
+  startTime: z
+    .string()
+    .min(1, 'O horário de início é obrigatório')
+    .regex(/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/, 'Formato inválido (24h). Use HH:MM'),
+  endDate: z
+    .string()
+    .min(1, 'A data de término é obrigatória')
+    .regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Formato inválido. Use DD/MM/AAAA'),
+  endTime: z
+    .string()
+    .min(1, 'O horário de término é obrigatório')
+    .regex(/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/, 'Formato inválido (24h). Use HH:MM'),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'COMPLETED', 'CANCELLED']),
+  organizerId: z.number(),
+})
+
+type EventFormInput = z.infer<typeof eventFormSchema>
+
 export const Route = createFileRoute('/_admin/admin/events')({
   component: AdminEventsPage,
 })
 
 function AdminEventsPage() {
   const { user: currentUser } = useAuth()
+  const { language } = useLanguage()
   const [searchQuery, setSearchQuery] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editingEventId, setEditingEventId] = useState<number | null>(null)
@@ -66,9 +99,16 @@ function AdminEventsPage() {
     watch,
     reset,
     formState: { errors },
-  } = useForm<EventInput>({
-    resolver: zodResolver(eventSchema),
+  } = useForm<EventFormInput>({
+    resolver: zodResolver(eventFormSchema),
     defaultValues: {
+      title: '',
+      description: '',
+      location: '',
+      startDate: '',
+      startTime: '',
+      endDate: '',
+      endTime: '',
       status: 'DRAFT',
     },
   })
@@ -81,8 +121,10 @@ function AdminEventsPage() {
       title: '',
       description: '',
       location: '',
-      startDateTime: '',
-      endDateTime: '',
+      startDate: '',
+      startTime: '',
+      endDate: '',
+      endTime: '',
       status: 'DRAFT',
       organizerId: currentUser?.id || undefined,
     })
@@ -93,12 +135,35 @@ function AdminEventsPage() {
 
   const openEditModal = (event: any) => {
     setEditingEventId(event.id)
+
+    // Função auxiliar para extrair data (DD/MM/AAAA) e hora (HH:MM 24h)
+    const parseDateTime = (dtStr: string) => {
+      if (!dtStr) return { date: '', time: '' }
+      const parts = dtStr.split('T')
+      const rawDate = parts[0] || ''
+      const time = parts[1] ? parts[1].slice(0, 5) : ''
+      
+      let date = ''
+      if (rawDate) {
+        const dParts = rawDate.split('-') // ["YYYY", "MM", "DD"]
+        if (dParts.length === 3) {
+          date = `${dParts[2]}/${dParts[1]}/${dParts[0]}` // "DD/MM/AAAA"
+        }
+      }
+      return { date, time }
+    }
+
+    const start = parseDateTime(event.startDateTime)
+    const end = parseDateTime(event.endDateTime)
+
     reset({
       title: event.title,
       description: event.description,
       location: event.location,
-      startDateTime: new Date(event.startDateTime).toISOString().slice(0, 16),
-      endDateTime: new Date(event.endDateTime).toISOString().slice(0, 16),
+      startDate: start.date,
+      startTime: start.time,
+      endDate: end.date,
+      endTime: end.time,
       status: event.status,
       organizerId: event.organizer.id,
     })
@@ -107,15 +172,26 @@ function AdminEventsPage() {
     setModalOpen(true)
   }
 
-  const onSubmit = (data: EventInput) => {
+  const onSubmit = (data: EventFormInput) => {
     setErrorMsg(null)
     setSuccessMsg(null)
 
-    // Convert datetimes back to ISO string for backend payload
-    const payload = {
-      ...data,
-      startDateTime: new Date(data.startDateTime).toISOString().slice(0, 19),
-      endDateTime: new Date(data.endDateTime).toISOString().slice(0, 19),
+    // Converte a data de DD/MM/AAAA para AAAA-MM-DD
+    const formatDateForApi = (dateStr: string): string => {
+      const parts = dateStr.split('/')
+      if (parts.length !== 3) return ''
+      return `${parts[2]}-${parts[1]}-${parts[0]}`
+    }
+
+    // Reconstrói as strings ISO para o backend (YYYY-MM-DDTHH:MM:SS)
+    const payload: EventInput = {
+      title: data.title,
+      description: data.description,
+      location: data.location,
+      startDateTime: `${formatDateForApi(data.startDate)}T${data.startTime}:00`,
+      endDateTime: `${formatDateForApi(data.endDate)}T${data.endTime}:00`,
+      status: data.status,
+      organizerId: data.organizerId,
     }
 
     if (editingEventId !== null) {
@@ -175,25 +251,25 @@ function AdminEventsPage() {
       case 'PUBLISHED':
         return (
           <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            PUBLICADO
+            {language === 'en-US' ? 'PUBLISHED' : 'PUBLICADO'}
           </span>
         )
       case 'DRAFT':
         return (
           <span className="bg-slate-500/20 text-slate-400 border border-slate-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            RASCUNHO
+            {language === 'en-US' ? 'DRAFT' : 'RASCUNHO'}
           </span>
         )
       case 'CANCELLED':
         return (
           <span className="bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            CANCELADO
+            {language === 'en-US' ? 'CANCELLED' : 'CANCELADO'}
           </span>
         )
       case 'COMPLETED':
         return (
           <span className="bg-purple-500/20 text-purple-400 border border-purple-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            FINALIZADO
+            {language === 'en-US' ? 'COMPLETED' : 'FINALIZADO'}
           </span>
         )
       default:
@@ -212,16 +288,16 @@ function AdminEventsPage() {
       {/* Top Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">Eventos</h1>
-          <p className="text-slate-400 text-sm mt-1">Gerencie os eventos cadastrados no sistema</p>
+          <h1 className="text-3xl font-black tracking-tight text-white">{language === 'en-US' ? 'Events' : 'Eventos'}</h1>
+          <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Manage events registered in the system' : 'Gerencie os eventos cadastrados no sistema'}</p>
         </div>
 
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Criar Evento</span>
+          <span>{language === 'en-US' ? 'Create Event' : 'Criar Evento'}</span>
         </button>
       </div>
 
@@ -244,7 +320,7 @@ function AdminEventsPage() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
             type="text"
-            placeholder="Buscar eventos por título, descrição ou local..."
+            placeholder={language === 'en-US' ? 'Search events by title, description or location...' : 'Buscar eventos por título, descrição ou local...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
@@ -263,12 +339,12 @@ function AdminEventsPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-850 bg-slate-900/40 text-[10px] font-black text-slate-400 tracking-wider uppercase">
-                  <th className="px-6 py-4">Evento</th>
-                  <th className="px-6 py-4">Organizador</th>
-                  <th className="px-6 py-4">Local</th>
-                  <th className="px-6 py-4">Datas</th>
+                  <th className="px-6 py-4">{language === 'en-US' ? 'Event' : 'Evento'}</th>
+                  <th className="px-6 py-4">{language === 'en-US' ? 'Organizer' : 'Organizador'}</th>
+                  <th className="px-6 py-4">{language === 'en-US' ? 'Location' : 'Local'}</th>
+                  <th className="px-6 py-4">{language === 'en-US' ? 'Dates' : 'Datas'}</th>
                   <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4 text-right">Ações</th>
+                  <th className="px-6 py-4 text-right">{language === 'en-US' ? 'Actions' : 'Ações'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-850/60">
@@ -402,32 +478,130 @@ function AdminEventsPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Data e Hora de Início */}
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
-                    Data/Hora de Início
+                    Data de Início
                   </label>
                   <input
-                    type="datetime-local"
-                    {...register('startDateTime')}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                    type="text"
+                    placeholder="DD/MM/AAAA"
+                    maxLength={10}
+                    {...register('startDate', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 8) value = value.slice(0, 8)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += '/' + value.slice(2, 4)
+                        }
+                        if (value.length > 4) {
+                          formatted += '/' + value.slice(4, 8)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
                   />
-                  {errors.startDateTime && (
-                    <p className="text-xs text-red-500 font-medium">{errors.startDateTime.message}</p>
+                  {errors.startDate && (
+                    <p className="text-xs text-red-500 font-medium">{errors.startDate.message}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
-                    Data/Hora de Término
+                    Horário de Início
                   </label>
                   <input
-                    type="datetime-local"
-                    {...register('endDateTime')}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                    type="text"
+                    placeholder="HH:MM"
+                    maxLength={5}
+                    {...register('startTime', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 4) value = value.slice(0, 4)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += ':' + value.slice(2, 4)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
                   />
-                  {errors.endDateTime && (
-                    <p className="text-xs text-red-500 font-medium">{errors.endDateTime.message}</p>
+                  {errors.startTime && (
+                    <p className="text-xs text-red-500 font-medium">{errors.startTime.message}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Data e Hora de Término */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                    Data de Término
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="DD/MM/AAAA"
+                    maxLength={10}
+                    {...register('endDate', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 8) value = value.slice(0, 8)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += '/' + value.slice(2, 4)
+                        }
+                        if (value.length > 4) {
+                          formatted += '/' + value.slice(4, 8)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  />
+                  {errors.endDate && (
+                    <p className="text-xs text-red-500 font-medium">{errors.endDate.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                    Horário de Término
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="HH:MM"
+                    maxLength={5}
+                    {...register('endTime', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 4) value = value.slice(0, 4)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += ':' + value.slice(2, 4)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  />
+                  {errors.endTime && (
+                    <p className="text-xs text-red-500 font-medium">{errors.endTime.message}</p>
                   )}
                 </div>
               </div>

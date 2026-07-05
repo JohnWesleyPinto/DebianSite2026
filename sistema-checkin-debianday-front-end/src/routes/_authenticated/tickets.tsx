@@ -10,7 +10,8 @@ import {
   useRegisterToEventMutation,
 } from '../../features/events/hooks/useEvents'
 import { useAuth } from '../../features/auth/context/AuthContext'
-import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2, X } from 'lucide-react'
+import { useLanguage } from '@/contexts/LanguageContext'
+import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2, X, Wheat, CreditCard as CreditCardIcon } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { fetchBlob } from '../../lib/api'
 
@@ -85,6 +86,7 @@ function TicketsPage() {
   const { user } = useAuth()
   const { data: tickets, isLoading: ticketsLoading, error: ticketsError } = useTicketsQuery()
   const { data: events, isLoading: eventsLoading } = useEventsQuery()
+  const { t, language } = useLanguage()
 
   const { mutate: downloadPdf } = useDownloadTicketPdf()
   const { mutate: downloadQr } = useDownloadTicketQrCode()
@@ -95,6 +97,11 @@ function TicketsPage() {
   const [pdfPendingId, setPdfPendingId] = useState<number | null>(null)
   const [qrPendingId, setQrPendingId] = useState<number | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  // Donation Modal States
+  const [donationModalOpen, setDonationModalOpen] = useState(false)
+  const [pendingEventId, setPendingEventId] = useState<number | null>(null)
+  const [selectedDonationType, setSelectedDonationType] = useState<'FOOD' | 'PIX' | null>(null)
 
   // Shirt Modal States
   const [shirtModalOpen, setShirtModalOpen] = useState(false)
@@ -119,13 +126,28 @@ function TicketsPage() {
   }
 
   const handleRegister = (eventId: number) => {
+    // Mostra o modal de doação antes de confirmar a inscrição
+    setPendingEventId(eventId)
+    setSelectedDonationType(null)
+    setDonationModalOpen(true)
+  }
+  const handleConfirmDonationAndRegister = () => {
+    if (!pendingEventId || !selectedDonationType) return
     setErrorMsg(null)
-    registerToEvent(eventId, {
-      onError: (err: any) => {
-        const message = err.response?.data?.error || err.message || 'Falha ao realizar inscrição'
-        setErrorMsg(message)
+    registerToEvent(
+      { eventId: pendingEventId, donationType: selectedDonationType },
+      {
+        onSuccess: () => {
+          setDonationModalOpen(false)
+          setPendingEventId(null)
+        },
+        onError: (err: any) => {
+          const message = err.response?.data?.error || err.message || 'Falha ao realizar inscrição'
+          setErrorMsg(message)
+          setDonationModalOpen(false)
+        },
       }
-    })
+    )
   }
 
   if (ticketsLoading || eventsLoading) {
@@ -200,8 +222,8 @@ function TicketsPage() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-foreground">Meus Ingressos</h1>
-        <p className="text-muted-foreground text-sm mt-1">Gerencie suas credenciais de participação nos eventos</p>
+        <h1 className="text-3xl font-black tracking-tight text-foreground">{t('tickets.title')}</h1>
+        <p className="text-muted-foreground text-sm mt-1">{t('tickets.subtitle')}</p>
       </div>
 
       {myTickets.length > 0 ? (
@@ -216,7 +238,7 @@ function TicketsPage() {
               <div className="p-8 space-y-6">
                 <div className="flex justify-between items-start flex-wrap gap-2">
                   <div>
-                    <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase">CATEGORIA</span>
+                    <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase">{t('tickets.category')}</span>
                     <h3 className="text-xl font-bold text-foreground mt-0.5">{ticket.ticketCategory.name}</h3>
                   </div>
                   <div className="flex flex-wrap gap-1.5 items-center justify-end">
@@ -255,43 +277,43 @@ function TicketsPage() {
 
                 {/* Dados do Participante */}
                 <div className="pt-6 border-t border-border space-y-3">
-                  <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase block">DADOS DO PARTICIPANTE</span>
+                  <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase block">{language === 'en-US' ? 'ATTENDEE DETAILS' : 'DADOS DO PARTICIPANTE'}</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/80 font-medium">
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
-                      <span className="text-muted-foreground">Nome:</span>
+                      <span className="text-muted-foreground">{language === 'en-US' ? 'Name:' : 'Nome:'}</span>
                       <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.name}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
                       <span className="text-muted-foreground">Email:</span>
-                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.email || 'Não informado'}</span>
+                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.email || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
                       <span className="text-muted-foreground">CPF:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.cpf || 'Não informado'}</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.cpf || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
-                      <span className="text-muted-foreground">Telefone:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.telefone || 'Não informado'}</span>
+                      <span className="text-muted-foreground">{language === 'en-US' ? 'Phone:' : 'Telefone:'}</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.telefone || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
-                      <span className="text-muted-foreground">Contato Emergência:</span>
-                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.contato || 'Não informado'}</span>
+                      <span className="text-muted-foreground">{t('tickets.emergencyContact')}</span>
+                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.contato || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
-                      <span className="text-muted-foreground">Cidade:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.cidade || 'Não informado'}</span>
+                      <span className="text-muted-foreground">{t('tickets.city')}</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.cidade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
-                      <span className="text-muted-foreground">Idade:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.idade ? `${ticket.participant.idade} anos` : 'Não informado'}</span>
+                      <span className="text-muted-foreground">{t('tickets.age')}</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.idade ? `${ticket.participant.idade} ${language === 'en-US' ? 'years' : 'anos'}` : (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
-                      <span className="text-muted-foreground">Escolaridade:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.escolaridade || 'Não informado'}</span>
+                      <span className="text-muted-foreground">{t('tickets.education')}</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.escolaridade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="flex justify-between py-1 sm:col-span-2">
-                      <span className="text-muted-foreground">Campus:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.campus || 'Não informado'}</span>
+                      <span className="text-muted-foreground">{t('tickets.campus')}</span>
+                      <span className="font-bold text-foreground text-right">{ticket.participant.campus || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                   </div>
                 </div>
@@ -299,10 +321,10 @@ function TicketsPage() {
                 {/* Banner Lembrete Alimento Solidário */}
                 <div className="p-4 bg-amber-50 border border-amber-200/60 rounded-2xl flex flex-col items-center gap-1.5 shadow-sm text-center">
                   <span className="text-amber-850 font-bold text-xs flex items-center gap-1.5 justify-center">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" /> Ingresso Solidário
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" /> {t('tickets.solidaryBannerTitle')}
                   </span>
                   <p className="text-amber-800 text-xs leading-relaxed max-w-md">
-                    Lembrete: Para liberar seu acesso no credenciamento, <strong>é necessário doar 1kg de alimento não perecível</strong>.
+                    {t('tickets.solidaryBannerDesc')}
                   </p>
                 </div>
 
@@ -315,9 +337,9 @@ function TicketsPage() {
                       className="w-16 h-16 rounded-xl object-cover border border-border shrink-0 bg-white"
                     />
                     <div className="flex-1 space-y-1">
-                      <span className="font-bold text-xs text-emerald-800 block">Camisa Adquirida!</span>
+                      <span className="font-bold text-xs text-emerald-800 block">{t('tickets.shirtAcquired')}</span>
                       <p className="text-emerald-700 text-[11px] leading-normal">
-                        Tamanho selecionado: <strong>{ticket.shirtSize}</strong>. Retire sua camisa no dia do credenciamento apresentando o comprovante enviado.
+                        {t('tickets.shirtTamanho')} <strong>{ticket.shirtSize}</strong>. {t('tickets.shirtRetire')}
                       </p>
                       <button
                         onClick={async () => {
@@ -331,7 +353,7 @@ function TicketsPage() {
                         }}
                         className="text-[11px] font-bold text-emerald-600 hover:text-emerald-850 hover:underline mt-1.5 block cursor-pointer"
                       >
-                        Ver Comprovante Enviado
+                        {t('tickets.shirtVerComprovante')}
                       </button>
                     </div>
                   </div>
@@ -351,9 +373,9 @@ function TicketsPage() {
                       }}
                     />
                     <div className="flex-1 text-center sm:text-left space-y-1">
-                      <span className="font-bold text-xs text-foreground block">Adquirir Camisa Oficial</span>
+                      <span className="font-bold text-xs text-foreground block">{t('tickets.shirtAdquirirTitle')}</span>
                       <p className="text-muted-foreground text-[11px] leading-normal">
-                        Garanta a camisa oficial do Debian Day PB 2026! Clique na miniatura para escolher seu tamanho e efetuar a encomenda.
+                        {t('tickets.shirtAdquirirDesc')}
                       </p>
                     </div>
                   </div>
@@ -403,9 +425,9 @@ function TicketsPage() {
             <Sparkles className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl font-bold text-foreground">Nenhum ingresso encontrado</h2>
+            <h2 className="text-xl font-bold text-foreground">{t('tickets.emptyTickets')}</h2>
             <p className="text-muted-foreground text-sm max-w-md mx-auto">
-              Você ainda não está inscrito em nenhum evento. Veja os eventos com inscrições abertas abaixo e garanta sua vaga!
+              {t('tickets.emptyTicketsDesc')}
             </p>
           </div>
 
@@ -413,14 +435,14 @@ function TicketsPage() {
             <div className="p-4 bg-primary/10 border border-primary/20 rounded-xl text-primary text-sm text-left max-w-md mx-auto flex items-start gap-2">
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-primary" />
               <div>
-                <span className="font-semibold">Erro ao inscrever-se:</span> {errorMsg}
+                <span className="font-semibold">Error:</span> {errorMsg}
               </div>
             </div>
           )}
 
           {events && events.length > 0 ? (
             <div className="pt-6 border-t border-border space-y-6 text-left">
-              <h3 className="text-sm font-black tracking-widest text-muted-foreground uppercase">EVENTOS DISPONÍVEIS</h3>
+              <h3 className="text-sm font-black tracking-widest text-muted-foreground uppercase">{t('tickets.availableEvents')}</h3>
               <div className="space-y-4">
                 {events.map((event) => (
                   <div
@@ -444,10 +466,10 @@ function TicketsPage() {
                       {registering ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Inscrevendo...</span>
+                          <span>{t('tickets.btnRegistering')}</span>
                         </>
                       ) : (
-                        <span>Inscrever-se</span>
+                        <span>{t('tickets.btnRegister')}</span>
                       )}
                     </button>
                   </div>
@@ -655,6 +677,133 @@ function TicketsPage() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+      {/* Modal de Doação — aparece ao inscrever-se em um evento */}
+      {donationModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+          onClick={() => setDonationModalOpen(false)}
+        >
+          <div
+            className="relative max-w-lg w-full bg-card border border-border rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setDonationModalOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* Header */}
+            <div className="text-center space-y-2">
+              <div className="inline-flex p-3 bg-amber-50 border border-amber-200 text-amber-600 rounded-2xl mb-2">
+                <Wheat className="w-7 h-7" />
+              </div>
+              <h3 className="font-bold text-xl text-foreground">
+                {language === 'en-US' ? 'Contribution Required' : 'Contribuição Obrigatória'}
+              </h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                {language === 'en-US'
+                  ? 'To validate your check-in on the event day, you must contribute with one of the options below:'
+                  : 'Para validar seu credenciamento no dia do evento, você deve contribuir com uma das opções abaixo:'}
+              </p>
+            </div>
+
+            {/* Options */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Alimento */}
+              <button
+                onClick={() => setSelectedDonationType('FOOD')}
+                className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
+                  selectedDonationType === 'FOOD'
+                    ? 'border-amber-500 bg-amber-50 shadow-md shadow-amber-100'
+                    : 'border-border bg-card hover:border-amber-300 hover:bg-amber-50/40'
+                }`}
+              >
+                <div className={`p-3 rounded-xl ${
+                  selectedDonationType === 'FOOD' ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-600'
+                }`}>
+                  <Wheat className="w-6 h-6" />
+                </div>
+                <div className="text-center">
+                  <p className="font-bold text-foreground text-sm">
+                    {language === 'en-US' ? '2kg Non-perishable Food' : '2kg de Alimento Não Perecível'}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {language === 'en-US'
+                      ? 'Bring on the day of the event'
+                      : 'Trazer no dia do credenciamento'}
+                  </p>
+                </div>
+                {selectedDonationType === 'FOOD' && (
+                  <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 border border-amber-300 bg-amber-50 px-2 py-0.5 rounded-full">
+                    {language === 'en-US' ? 'Selected' : 'Selecionado'}
+                  </div>
+                )}
+              </button>
+
+              {/* PIX */}
+              <button
+                onClick={() => setSelectedDonationType('PIX')}
+                className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
+                  selectedDonationType === 'PIX'
+                    ? 'border-primary bg-primary/5 shadow-md shadow-primary/10'
+                    : 'border-border bg-card hover:border-primary/40 hover:bg-primary/5'
+                }`}
+              >
+                <div className={`p-3 rounded-xl ${
+                  selectedDonationType === 'PIX' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
+                }`}>
+                  <CreditCardIcon className="w-6 h-6" />
+                </div>
+                <div className="text-center">
+                  <p className="font-bold text-foreground text-sm">
+                    {language === 'en-US' ? 'PIX Donation' : 'Doação via PIX'}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {language === 'en-US'
+                      ? 'R$ 10 to R$ 30 (depending on food)'
+                      : 'De R$ 10 a R$ 30 (a depender do alimento)'}
+                  </p>
+                </div>
+                {selectedDonationType === 'PIX' && (
+                  <div className="text-[10px] font-black uppercase tracking-wider text-primary border border-primary/30 bg-primary/5 px-2 py-0.5 rounded-full">
+                    {language === 'en-US' ? 'Selected' : 'Selecionado'}
+                  </div>
+                )}
+              </button>
+            </div>
+
+            {/* Notice */}
+            <div className="p-3 bg-amber-50 border border-amber-200/60 rounded-xl flex items-start gap-2 text-xs text-amber-800">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+              <span>
+                {language === 'en-US'
+                  ? 'This contribution is required at check-in to confirm your attendance. All donations will be delivered to the NGO @jpgeladeirasolidaria as part of our 2026 support campaign.'
+                  : 'Esta contribuição será verificada no credenciamento para confirmar sua presença. Todo valor ou alimento arrecadado será destinado para a ONG @jpgeladeirasolidaria na campanha de 2026.'}
+              </span>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDonationModalOpen(false)}
+                className="flex-1 py-3 bg-secondary border border-border text-foreground hover:bg-muted font-bold rounded-xl transition cursor-pointer text-sm"
+              >
+                {language === 'en-US' ? 'Cancel' : 'Cancelar'}
+              </button>
+              <button
+                onClick={handleConfirmDonationAndRegister}
+                disabled={!selectedDonationType || registering}
+                className="flex-1 py-3 bg-primary hover:bg-primary/95 disabled:opacity-50 text-primary-foreground font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-2 shadow-md text-sm"
+              >
+                {registering && <Loader2 className="w-4 h-4 animate-spin" />}
+                {language === 'en-US' ? 'Confirm & Register' : 'Confirmar e Inscrever'}
+              </button>
+            </div>
           </div>
         </div>
       )}

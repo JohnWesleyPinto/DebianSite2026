@@ -30,6 +30,8 @@ public class UserMapper {
                 .campus(dto.campus())
                 .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
                 .lgpdAccepted(dto.lgpdAccepted() != null ? dto.lgpdAccepted() : false)
+                .optInNetworking(dto.optInNetworking() != null ? dto.optInNetworking() : false)
+                .optInNewsletter(dto.optInNewsletter() != null ? dto.optInNewsletter() : false)
                 .build();
     }
 
@@ -50,7 +52,9 @@ public class UserMapper {
                 entity.getEscolaridade(),
                 entity.getCampus(),
                 entity.isSigaa(),
-                entity.isLgpdAccepted()
+                entity.isLgpdAccepted(),
+                entity.isOptInNetworking(),
+                entity.isOptInNewsletter()
         );
     }
 
@@ -97,6 +101,12 @@ public class UserMapper {
         }
         if (dto.lgpdAccepted() != null) {
             entity.setLgpdAccepted(dto.lgpdAccepted());
+        }
+        if (dto.optInNetworking() != null) {
+            entity.setOptInNetworking(dto.optInNetworking());
+        }
+        if (dto.optInNewsletter() != null) {
+            entity.setOptInNewsletter(dto.optInNewsletter());
         }
         return entity;
     }

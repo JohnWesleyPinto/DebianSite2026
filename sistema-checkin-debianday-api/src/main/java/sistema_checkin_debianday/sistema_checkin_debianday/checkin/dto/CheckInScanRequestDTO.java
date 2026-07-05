@@ -7,5 +7,11 @@ public record CheckInScanRequestDTO(
         Long activityId,
         Long scannedByUserId,
         CheckInType type,
-        String cpf
+        String cpf,
+        /**
+         * Tipo de contribuição informada pelo operador no check-in.
+         * Valores aceitos: "FOOD" (2kg alimento) ou "PIX".
+         * Null quando já foi registrado anteriormente.
+         */
+        String donationType
 ) {}

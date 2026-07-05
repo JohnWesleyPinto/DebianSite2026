@@ -7,6 +7,7 @@ import {
   useDeleteCheckInMutation,
 } from '../../features/checkins/hooks/useCheckIns'
 import { useActivitiesQuery } from '../../features/activities/hooks/useActivities'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   CheckCircle,
   XCircle,
@@ -19,7 +20,9 @@ import {
   QrCode,
   Camera,
   CameraOff,
-  AlertTriangle
+  AlertTriangle,
+  Wheat,
+  CreditCard as CreditCardIcon,
 } from 'lucide-react'
 import { Html5Qrcode } from 'html5-qrcode'
 
@@ -30,6 +33,7 @@ export const Route = createFileRoute('/_admin/checkin')({
 function CheckInPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { language } = useLanguage()
 
   useEffect(() => {
     if (user && user.role === 'PARTICIPANT') {
@@ -48,7 +52,13 @@ function CheckInPage() {
     participantName?: string
     ticketCode?: string
     message: string
+    donationAlreadyRegistered?: boolean
+    existingDonationType?: string | null
   } | null>(null)
+
+  // Donation selection state: aguarda operador selecionar tipo antes de enviar
+  const [pendingDonationPayload, setPendingDonationPayload] = useState<any | null>(null)
+  const [selectedDonationType, setSelectedDonationType] = useState<'FOOD' | 'PIX' | null>(null)
 
   const { data: checkIns } = useCheckInsQuery()
   const { data: activities } = useActivitiesQuery()
@@ -183,16 +193,38 @@ function CheckInPage() {
     if (ticketId) payload.ticketId = ticketId
     if (cpf) payload.cpf = cpf
 
+    // Para check-in de evento geral (sem atividade), verificar primeiro se precisa de doação
+    // A API retornará donationAlreadyRegistered no response
     scanCheckIn(payload, {
       onSuccess: (data) => {
-        setLastResult({
-          success: data.success,
-          participantName: data.ticket?.participant?.name || 'Participante',
-          ticketCode: data.ticket?.ticketCode,
-          message: data.success
-            ? `${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} registrada com sucesso!`
-            : `Falha: ${data.failureReason || 'Erro desconhecido'}`,
-        })
+        // Se check-in de evento (sem atividade) e doação não registrada ainda
+        if (!selectedActivityId && data.success && !data.donationAlreadyRegistered) {
+          // Salvar payload para reenvio com donationType
+          setPendingDonationPayload(payload)
+          setSelectedDonationType(null)
+          setLastResult({
+            success: true,
+            participantName: data.ticket?.participant?.name || 'Participante',
+            ticketCode: data.ticket?.ticketCode,
+            message: `${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} registrada! Selecione o tipo de contribuição abaixo:`,
+            donationAlreadyRegistered: false,
+            existingDonationType: null,
+          })
+        } else {
+          setPendingDonationPayload(null)
+          setLastResult({
+            success: data.success,
+            participantName: data.ticket?.participant?.name || 'Participante',
+            ticketCode: data.ticket?.ticketCode,
+            message: data.success
+              ? `${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} registrada com sucesso!${
+                  data.donationAlreadyRegistered ? '' : ''
+                }`
+              : `Falha: ${data.failureReason || 'Erro desconhecido'}`,
+            donationAlreadyRegistered: data.donationAlreadyRegistered ?? false,
+            existingDonationType: data.ticket?.donationType ?? null,
+          })
+        }
       },
       onError: (err: any) => {
         const errMsg = err.response?.data?.error || err.message || 'Erro ao processar check-in'
@@ -200,6 +232,31 @@ function CheckInPage() {
           success: false,
           message: errMsg,
         })
+      },
+    })
+  }
+
+  const handleConfirmDonation = () => {
+    if (!pendingDonationPayload || !selectedDonationType) return
+    const payload = { ...pendingDonationPayload, donationType: selectedDonationType }
+    scanCheckIn(payload, {
+      onSuccess: (data) => {
+        setPendingDonationPayload(null)
+        setLastResult({
+          success: data.success,
+          participantName: data.ticket?.participant?.name || 'Participante',
+          ticketCode: data.ticket?.ticketCode,
+          message: data.success
+            ? `${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} registrada com sucesso!`
+            : `Falha: ${data.failureReason || 'Erro desconhecido'}`,
+          donationAlreadyRegistered: false,
+          existingDonationType: selectedDonationType,
+        })
+        setSelectedDonationType(null)
+      },
+      onError: (err: any) => {
+        const errMsg = err.response?.data?.error || err.message || 'Erro ao registrar doação'
+        setLastResult((prev) => prev ? { ...prev, message: errMsg, success: false } : { success: false, message: errMsg })
       },
     })
   }
@@ -238,14 +295,30 @@ function CheckInPage() {
 
     scanCheckIn(payload, {
       onSuccess: (data) => {
-        setLastResult({
-          success: data.success,
-          participantName: data.ticket?.participant?.name || 'Participante',
-          ticketCode: data.ticket?.ticketCode,
-          message: data.success
-            ? `${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} registrada com sucesso!`
-            : `Falha: ${data.failureReason || 'Erro desconhecido'}`,
-        })
+        if (!selectedActivityId && data.success && !data.donationAlreadyRegistered) {
+          setPendingDonationPayload(payload)
+          setSelectedDonationType(null)
+          setLastResult({
+            success: true,
+            participantName: data.ticket?.participant?.name || 'Participante',
+            ticketCode: data.ticket?.ticketCode,
+            message: `${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} registrada! Selecione o tipo de contribuição abaixo:`,
+            donationAlreadyRegistered: false,
+            existingDonationType: null,
+          })
+        } else {
+          setPendingDonationPayload(null)
+          setLastResult({
+            success: data.success,
+            participantName: data.ticket?.participant?.name || 'Participante',
+            ticketCode: data.ticket?.ticketCode,
+            message: data.success
+              ? `${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} registrada com sucesso!`
+              : `Falha: ${data.failureReason || 'Erro desconhecido'}`,
+            donationAlreadyRegistered: data.donationAlreadyRegistered ?? false,
+            existingDonationType: data.ticket?.donationType ?? null,
+          })
+        }
         setSearchQuery('')
       },
       onError: (err: any) => {
@@ -291,8 +364,8 @@ function CheckInPage() {
       `}</style>
 
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-foreground">Scanner Portaria</h1>
-        <p className="text-slate-400 text-sm mt-1">Terminal de credenciamento e controle de fluxo do DebianDay</p>
+        <h1 className="text-3xl font-black tracking-tight text-foreground">{language === 'en-US' ? 'Gate Scanner' : 'Scanner Portaria'}</h1>
+        <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Credential terminal and flow control of DebianDay' : 'Terminal de credenciamento e controle de fluxo do DebianDay'}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -300,7 +373,7 @@ function CheckInPage() {
           <div className="bg-slate-900/40 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 space-y-6">
             <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
               <ArrowRightLeft className="w-5 h-5 text-red-500" />
-              <span>Painel de Entrada/Saída</span>
+              <span>{language === 'en-US' ? 'Check-in / Check-out Panel' : 'Painel de Entrada/Saída'}</span>
             </h2>
 
             <div className="grid grid-cols-2 gap-4">
@@ -313,7 +386,7 @@ function CheckInPage() {
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                 }`}
               >
-                CHECK-IN (Entrada)
+                {language === 'en-US' ? 'CHECK-IN (Entry)' : 'CHECK-IN (Entrada)'}
               </button>
               <button
                 type="button"
@@ -324,7 +397,7 @@ function CheckInPage() {
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                 }`}
               >
-                CHECK-OUT (Saída)
+                {language === 'en-US' ? 'CHECK-OUT (Exit)' : 'CHECK-OUT (Saída)'}
               </button>
             </div>
 
@@ -333,7 +406,7 @@ function CheckInPage() {
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <QrCode className="w-5 h-5 text-red-500" />
-                  <span className="text-sm font-bold text-slate-200">Scanner QR Code por Câmera</span>
+                  <span className="text-sm font-bold text-slate-200">{language === 'en-US' ? 'Camera QR Code Scanner' : 'Scanner QR Code por Câmera'}</span>
                 </div>
                 <button
                   type="button"
@@ -347,12 +420,12 @@ function CheckInPage() {
                   {isScanning ? (
                     <>
                       <CameraOff className="w-3.5 h-3.5" />
-                      <span>Desativar Câmera</span>
+                      <span>{language === 'en-US' ? 'Deactivate Camera' : 'Desativar Câmera'}</span>
                     </>
                   ) : (
                     <>
                       <Camera className="w-3.5 h-3.5" />
-                      <span>Ativar Câmera</span>
+                      <span>{language === 'en-US' ? 'Activate Camera' : 'Ativar Câmera'}</span>
                     </>
                   )}
                 </button>
@@ -374,19 +447,19 @@ function CheckInPage() {
               )}
             </div>
 
-            <form onSubmit={handleScan} className="space-y-5 border-t border-slate-850 pt-6">
+             <form onSubmit={handleScan} className="space-y-5 border-t border-slate-850 pt-6">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                  Atividade / Evento Relacionado
+                  {language === 'en-US' ? 'Related Activity / Event' : 'Atividade / Evento Relacionado'}
                 </label>
                 <div className="relative">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-550" />
                   <select
                     value={selectedActivityId}
                     onChange={(e) => setSelectedActivityId(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-650 text-slate-200 transition appearance-none cursor-pointer"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-655 text-slate-200 transition appearance-none cursor-pointer"
                   >
-                    <option value="">Credenciamento Geral (Acesso ao DebianDay)</option>
+                    <option value="">{language === 'en-US' ? 'General Check-in (DebianDay Access)' : 'Credenciamento Geral (Acesso ao DebianDay)'}</option>
                     {activities?.map((act) => (
                       <option key={act.id} value={act.id}>
                         {act.title} ({act.speaker})
@@ -398,15 +471,15 @@ function CheckInPage() {
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                  ID do Ingresso ou CPF do Participante (Entrada Manual)
+                  {language === 'en-US' ? 'Ticket ID or Attendee CPF (Manual Entry)' : 'ID do Ingresso ou CPF do Participante (Entrada Manual)'}
                 </label>
                 <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-550" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Digite o ID do ingresso ou CPF (apenas números)"
+                    placeholder={language === 'en-US' ? 'Type ticket ID or CPF (numbers only)' : 'Digite o ID do ingresso ou CPF (apenas números)'}
                     className="w-full pl-11 pr-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-655 text-slate-200 placeholder-slate-650 transition"
                   />
                 </div>
@@ -424,42 +497,117 @@ function CheckInPage() {
                 {scanning ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Processando Registro...</span>
+                    <span>{language === 'en-US' ? 'Processing Registry...' : 'Processando Registro...'}</span>
                   </>
                 ) : (
-                  <span>Registrar {checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} (Manual)</span>
+                  <span>
+                    {language === 'en-US'
+                      ? `Register ${checkInType === 'CHECK_IN' ? 'Check-in' : 'Check-out'} (Manual)`
+                      : `Registrar ${checkInType === 'CHECK_IN' ? 'Entrada' : 'Saída'} (Manual)`}
+                  </span>
                 )}
               </button>
             </form>
 
             {lastResult && (
               <div
-                className={`p-6 border rounded-2xl flex items-start gap-4 transition-all ${
+                className={`p-6 border rounded-2xl flex flex-col gap-4 transition-all ${
                   lastResult.success
                     ? 'bg-emerald-950/20 border-emerald-900/50 text-emerald-400'
                     : 'bg-red-950/20 border-red-900/50 text-red-400'
                 }`}
               >
-                {lastResult.success ? (
-                  <CheckCircle className="w-8 h-8 shrink-0 text-emerald-500 mt-1" />
-                ) : (
-                  <XCircle className="w-8 h-8 shrink-0 text-red-500 mt-1" />
-                )}
-                <div className="space-y-1">
-                  <h4 className="font-bold text-foreground text-base">{lastResult.message}</h4>
-                  {lastResult.success && lastResult.participantName && (
-                    <div className="text-slate-350 text-sm space-y-0.5">
-                      <p>
-                        <span className="font-semibold text-slate-200">Nome:</span> {lastResult.participantName}
-                      </p>
-                      {lastResult.ticketCode && (
-                        <p>
-                          <span className="font-semibold text-slate-200">Ingresso:</span> {lastResult.ticketCode}
-                        </p>
-                      )}
-                    </div>
+                <div className="flex items-start gap-4">
+                  {lastResult.success ? (
+                    <CheckCircle className="w-8 h-8 shrink-0 text-emerald-500 mt-1" />
+                  ) : (
+                    <XCircle className="w-8 h-8 shrink-0 text-red-500 mt-1" />
                   )}
+                  <div className="space-y-1 flex-1">
+                    <h4 className="font-bold text-foreground text-base">{lastResult.message}</h4>
+                    {lastResult.success && lastResult.participantName && (
+                      <div className="text-slate-350 text-sm space-y-0.5">
+                        <p>
+                          <span className="font-semibold text-slate-200">Nome:</span> {lastResult.participantName}
+                        </p>
+                        {lastResult.ticketCode && (
+                          <p>
+                            <span className="font-semibold text-slate-200">Ingresso:</span> {lastResult.ticketCode}
+                          </p>
+                        )}
+                        {/* Doação já registrada */}
+                        {lastResult.donationAlreadyRegistered && lastResult.existingDonationType && (
+                          <p className="mt-1">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                              {lastResult.existingDonationType === 'FOOD' ? (
+                                <><Wheat className="w-3 h-3" /> Alimento já registrado</>
+                              ) : (
+                                <><CreditCardIcon className="w-3 h-3" /> PIX já registrado</>
+                              )}
+                            </span>
+                          </p>
+                        )}
+                        {/* Doação já confirmada neste scan */}
+                        {!lastResult.donationAlreadyRegistered && lastResult.existingDonationType && (
+                          <p className="mt-1">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25">
+                              {lastResult.existingDonationType === 'FOOD' ? (
+                                <><Wheat className="w-3 h-3" /> Doação: Alimento ✓</>
+                              ) : (
+                                <><CreditCardIcon className="w-3 h-3" /> Doação: PIX ✓</>
+                              )}
+                            </span>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                {/* Seletor de tipo de doação (aparece só quando necessário) */}
+                {lastResult.success && pendingDonationPayload && !lastResult.donationAlreadyRegistered && !lastResult.existingDonationType && (
+                  <div className="border-t border-slate-800 pt-4 space-y-3">
+                    <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                      {language === 'en-US' ? 'Select Contribution Type:' : 'Selecione o Tipo de Contribuição:'}
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        onClick={() => setSelectedDonationType('FOOD')}
+                        className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition cursor-pointer ${
+                          selectedDonationType === 'FOOD'
+                            ? 'border-amber-500 bg-amber-950/30 text-amber-400'
+                            : 'border-slate-700 bg-slate-950/40 text-slate-400 hover:border-amber-700/50'
+                        }`}
+                      >
+                        <Wheat className="w-5 h-5" />
+                        <span className="text-[11px] font-bold">
+                          {language === 'en-US' ? '2kg Food' : '2kg Alimento'}
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => setSelectedDonationType('PIX')}
+                        className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition cursor-pointer ${
+                          selectedDonationType === 'PIX'
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-slate-700 bg-slate-950/40 text-slate-400 hover:border-primary/50'
+                        }`}
+                      >
+                        <CreditCardIcon className="w-5 h-5" />
+                        <span className="text-[11px] font-bold">
+                          {language === 'en-US' ? 'PIX ($10-$30)' : 'PIX (R$ 10-30)'}
+                        </span>
+                      </button>
+                    </div>
+                    <button
+                      onClick={handleConfirmDonation}
+                      disabled={!selectedDonationType || scanning}
+                      className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-xl transition cursor-pointer text-sm flex items-center justify-center gap-2"
+                    >
+                      {scanning && <Loader2 className="w-4 h-4 animate-spin" />}
+                      {language === 'en-US' ? 'Confirm Donation' : 'Confirmar Contribuição'}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -467,9 +615,9 @@ function CheckInPage() {
 
         <div className="bg-slate-900/40 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 flex flex-col justify-between h-[500px]">
           <div className="space-y-4 overflow-hidden flex flex-col h-full">
-            <h2 className="text-sm font-black tracking-widest text-slate-500 uppercase flex items-center gap-2">
+            <h2 className="text-sm font-black tracking-widest text-slate-505 uppercase flex items-center gap-2">
               <Clock className="w-4 h-4 text-red-500" />
-              <span>LOG DE ENTRADAS RECENTES</span>
+              <span>{language === 'en-US' ? 'RECENT CHECK-INS LOG' : 'LOG DE ENTRADAS RECENTES'}</span>
             </h2>
 
             <div className="flex-1 overflow-y-auto pr-1 space-y-3">

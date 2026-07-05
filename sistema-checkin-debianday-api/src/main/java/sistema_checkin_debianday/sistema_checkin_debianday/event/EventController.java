@@ -64,9 +64,10 @@ public class EventController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> registerToEvent(
             @PathVariable Long id,
+            @RequestParam(required = false) String donationType,
             @AuthenticationPrincipal User user) {
         try {
-            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user);
+            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType);
             return ResponseEntity.status(HttpStatus.CREATED).body(ticketDto);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -78,9 +79,10 @@ public class EventController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> registerToEventViaLink(
             @PathVariable Long id,
+            @RequestParam(required = false) String donationType,
             @AuthenticationPrincipal User user) {
         try {
-            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user);
+            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType);
             return ResponseEntity.ok(ticketDto);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)

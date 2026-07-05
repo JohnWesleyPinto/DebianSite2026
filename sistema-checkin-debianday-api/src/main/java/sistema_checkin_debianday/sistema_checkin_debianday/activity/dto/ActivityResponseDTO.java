@@ -14,5 +14,6 @@ public record ActivityResponseDTO(
         LocalDateTime endDateTime,
         String location,
         Integer maxCapacity,
+        String type,
         LocalDateTime createdAt
 ) {}

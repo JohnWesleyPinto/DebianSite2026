@@ -16,6 +16,7 @@ export interface ActivityResponse {
   endDateTime: string
   location: string
   maxCapacity: number
+  type?: 'WORKSHOP' | 'PALESTRA' | 'MINICURSO'
   createdAt: string
 }
 

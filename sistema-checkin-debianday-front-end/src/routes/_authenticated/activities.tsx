@@ -51,22 +51,57 @@ function ActivitiesPage() {
     return myRegistrations.find(r => r.activity.id === activityId)
   }
 
+  const checkTimeOverlap = (
+    act1: { startDateTime: string; endDateTime: string; type?: string },
+    act2: { startDateTime: string; endDateTime: string; type?: string }
+  ) => {
+    // Apenas workshops simultâneos conflitam entre si
+    if (act1.type !== 'WORKSHOP' || act2.type !== 'WORKSHOP') {
+      return false
+    }
+    const s1 = new Date(act1.startDateTime).getTime()
+    const e1 = new Date(act1.endDateTime).getTime()
+    const s2 = new Date(act2.startDateTime).getTime()
+    const e2 = new Date(act2.endDateTime).getTime()
+    return s1 < e2 && e1 > s2
+  }
+
   const handleJoinActivity = (activityId: number) => {
     if (!hasTicket) return
     setErrorMsg(null)
+
+    const targetActivity = activities?.find((a) => a.id === activityId)
+    if (!targetActivity) return
+
+    // Verifica se há conflito de horário com as inscrições do participante
+    const conflictingReg = myRegistrations.find((reg) => {
+      return checkTimeOverlap(targetActivity, reg.activity)
+    })
+
+    if (conflictingReg) {
+      setErrorMsg(
+        `Conflito de horário! Você já está inscrito na atividade "${conflictingReg.activity.title}" (${formatTimeRange(
+          conflictingReg.activity.startDateTime,
+          conflictingReg.activity.endDateTime
+        )}) que ocorre no mesmo horário.`
+      )
+      return
+    }
+
     setActionPendingId(activityId)
     createRegistration(
       {
         activityId,
         ticketId: myTicket.id,
-        registeredAt: new Date().toISOString()
+        registeredAt: new Date().toISOString(),
       },
       {
         onSettled: () => setActionPendingId(null),
         onError: (err: any) => {
-          const message = err.response?.data?.error || err.message || 'Falha ao se inscrever na atividade'
+          const message =
+            err.response?.data?.error || err.message || 'Falha ao se inscrever na atividade'
           setErrorMsg(message)
-        }
+        },
       }
     )
   }
@@ -176,7 +211,14 @@ function ActivitiesPage() {
                       >
                         <div className="space-y-4">
                           <div className="flex justify-between items-start gap-4">
-                            <h3 className="text-lg font-bold text-white leading-snug">{activity.title}</h3>
+                            <div className="flex flex-col gap-1.5">
+                              <h3 className="text-lg font-bold text-white leading-snug">{activity.title}</h3>
+                              {activity.type && (
+                                <span className="inline-block self-start text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-950/40 text-red-400 border border-red-900/30 uppercase tracking-widest font-mono">
+                                  {activity.type}
+                                </span>
+                              )}
+                            </div>
                             <span className="text-xs font-mono font-bold text-slate-500 bg-slate-950 border border-slate-850 px-2.5 py-1 rounded-lg shrink-0">
                               {formatTimeRange(activity.startDateTime, activity.endDateTime)}
                             </span>

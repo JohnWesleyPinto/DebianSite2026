@@ -240,6 +240,7 @@ public class AuthorizationIntegrationTest {
     void selfRegistrationViaAuthRegister_AlwaysForcesParticipantAndSelfRegisteredTrue() throws Exception {
         long timestamp = System.currentTimeMillis() % 10000000;
         String email = "candidate_" + timestamp + "@example.com";
+        String cpf = "222" + String.format("%08d", timestamp);
         String body = """
                 {
                     "name": "Candidate User",
@@ -248,14 +249,14 @@ public class AuthorizationIntegrationTest {
                     "role": "ADMIN",
                     "contato": "Emergency",
                     "telefone": "83988887777",
-                    "cpf": "22233344455",
+                    "cpf": "%s",
                     "cidade": "João Pessoa",
                     "lgpdAccepted": true,
                     "idade": 30,
                     "escolaridade": "Superior",
                     "campus": "IFPB"
                 }
-                """.formatted(email);
+                """.formatted(email, cpf);
 
         mockMvc.perform(post("/api/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -273,6 +274,7 @@ public class AuthorizationIntegrationTest {
         String token = jwtUtil.generateToken(adminUser.getEmail());
         long timestamp = System.currentTimeMillis() % 10000000;
         String email = "newadmin_" + timestamp + "@example.com";
+        String cpf = "111" + String.format("%08d", timestamp);
         String body = """
                 {
                     "name": "New Admin User",
@@ -281,10 +283,10 @@ public class AuthorizationIntegrationTest {
                     "role": "ADMIN",
                     "contato": "Emergency",
                     "telefone": "83988887777",
-                    "cpf": "11122233344",
+                    "cpf": "%s",
                     "cidade": "João Pessoa"
                 }
-                """.formatted(email);
+                """.formatted(email, cpf);
 
         mockMvc.perform(post("/api/users")
                 .header("Authorization", "Bearer " + token)

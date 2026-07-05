@@ -6,6 +6,7 @@ import { useAuth } from '../../../features/auth/context/AuthContext'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { registerSchema, type RegisterInput } from '../../../features/auth/schemas/auth.schema'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   Search,
   Plus,
@@ -29,6 +30,7 @@ export const Route = createFileRoute('/_admin/admin/users')({
 
 function AdminUsersPage() {
   const { user: currentUser } = useAuth()
+  const { language } = useLanguage()
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('ALL')
@@ -147,8 +149,8 @@ function AdminUsersPage() {
     <div className="space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">Gerenciar Usuários</h1>
-          <p className="text-slate-400 text-sm mt-1">Crie contas administrativas e modifique permissões do sistema</p>
+          <h1 className="text-3xl font-black tracking-tight text-white">{language === 'en-US' ? 'Manage Users' : 'Gerenciar Usuários'}</h1>
+          <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Create administrative accounts and modify system permissions' : 'Crie contas administrativas e modifique permissões do sistema'}</p>
         </div>
 
         <button
@@ -160,7 +162,7 @@ function AdminUsersPage() {
           className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition shadow-lg hover:shadow-red-900/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Novo Usuário</span>
+          <span>{language === 'en-US' ? 'New User' : 'Novo Usuário'}</span>
         </button>
       </div>
 
@@ -187,22 +189,22 @@ function AdminUsersPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Pesquisar por nome, email ou CPF..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-red-650 transition"
+            placeholder={language === 'en-US' ? 'Search by name, email or CPF...' : 'Pesquisar por nome, email ou CPF...'}
+            className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-red-655 transition"
           />
         </div>
 
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-300 focus:outline-none focus:border-red-650 cursor-pointer"
+          className="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-300 focus:outline-none focus:border-red-655 cursor-pointer"
         >
-          <option value="ALL">Todos os papéis</option>
-          <option value="PARTICIPANT">Participantes</option>
-          <option value="ORGANIZER">Organizadores</option>
-          <option value="SUPPORT">Suporte</option>
-          <option value="CREDENCIADOR">Credenciadores</option>
-          <option value="ADMIN">Administradores</option>
+          <option value="ALL">{language === 'en-US' ? 'All roles' : 'Todos os papéis'}</option>
+          <option value="PARTICIPANT">{language === 'en-US' ? 'Participants' : 'Participantes'}</option>
+          <option value="ORGANIZER">{language === 'en-US' ? 'Organizers' : 'Organizadores'}</option>
+          <option value="SUPPORT">{language === 'en-US' ? 'Support' : 'Suporte'}</option>
+          <option value="CREDENCIADOR">{language === 'en-US' ? 'Credential Staff' : 'Credenciadores'}</option>
+          <option value="ADMIN">{language === 'en-US' ? 'Administrators' : 'Administradores'}</option>
         </select>
       </div>
 

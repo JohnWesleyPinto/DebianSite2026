@@ -44,6 +44,9 @@ public class Activity {
     @Column(name = "max_capacity")
     private Integer maxCapacity;
 
+    @Column(name = "type", length = 50)
+    private String type;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

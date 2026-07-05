@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '@/features/auth/context/AuthContext'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   ticketSchema,
   ticketCategorySchema,
@@ -47,6 +48,7 @@ export const Route = createFileRoute('/_admin/admin/tickets')({
 
 function AdminTicketsPage() {
   const { user: currentUser } = useAuth()
+  const { language } = useLanguage()
   const [activeTab, setActiveTab] = useState<'tickets' | 'categories'>('tickets')
   const [ticketSearch, setTicketSearch] = useState('')
   const [catSearch, setCatSearch] = useState('')
@@ -337,26 +339,26 @@ function AdminTicketsPage() {
       {/* Top Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">Ingressos & Lotes</h1>
-          <p className="text-slate-400 text-sm mt-1">Gerencie a emissão de ingressos e categorias dos lotes</p>
+          <h1 className="text-3xl font-black tracking-tight text-white">{language === 'en-US' ? 'Tickets & Batches' : 'Ingressos & Lotes'}</h1>
+          <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Manage ticket emission and batch categories' : 'Gerencie a emissão de ingressos e categorias dos lotes'}</p>
         </div>
 
         <div>
           {activeTab === 'tickets' ? (
             <button
               onClick={openCreateTicket}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Emitir Ingresso</span>
+              <span>{language === 'en-US' ? 'Emit Ticket' : 'Emitir Ingresso'}</span>
             </button>
           ) : (
             <button
               onClick={openCreateCat}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Nova Categoria</span>
+              <span>{language === 'en-US' ? 'New Category' : 'Nova Categoria'}</span>
             </button>
           )}
         </div>
@@ -368,19 +370,19 @@ function AdminTicketsPage() {
           onClick={() => setActiveTab('tickets')}
           className={`px-6 py-3.5 text-sm font-bold tracking-wide transition-all border-b-2 cursor-pointer ${activeTab === 'tickets'
             ? 'border-red-500 text-white font-black'
-            : 'border-transparent text-slate-500 hover:text-slate-300'
+            : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
         >
-          Ingressos
+          {language === 'en-US' ? 'Tickets List' : 'Lista de Ingressos'}
         </button>
         <button
           onClick={() => setActiveTab('categories')}
           className={`px-6 py-3.5 text-sm font-bold tracking-wide transition-all border-b-2 cursor-pointer ${activeTab === 'categories'
             ? 'border-red-500 text-white font-black'
-            : 'border-transparent text-slate-500 hover:text-slate-300'
+            : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
         >
-          Categorias de Lote
+          {language === 'en-US' ? 'Batches & Categories' : 'Lotes & Categorias'}
         </button>
       </div>
 

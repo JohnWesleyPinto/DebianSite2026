@@ -66,7 +66,8 @@ public class TicketMapper {
                 entity.getCheckedOutAt(),
                 entity.isWantsShirt(),
                 entity.getShirtSize(),
-                entity.getShirtReceiptUrl()
+                entity.getShirtReceiptUrl(),
+                entity.getDonationType()
         );
     }
 
