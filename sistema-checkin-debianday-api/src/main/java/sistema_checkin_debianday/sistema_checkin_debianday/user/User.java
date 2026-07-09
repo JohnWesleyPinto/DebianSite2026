@@ -57,6 +57,12 @@ public class User implements UserDetails {
     @Column(length = 100)
     private String campus;
 
+    @Column(name = "emergency_phone", length = 20)
+    private String emergencyPhone;
+
+    @Column(name = "professional_status", length = 100)
+    private String professionalStatus;
+
     @Column(name = "sigaa", nullable = false, columnDefinition = "boolean default false")
     @Builder.Default
     private boolean sigaa = false;

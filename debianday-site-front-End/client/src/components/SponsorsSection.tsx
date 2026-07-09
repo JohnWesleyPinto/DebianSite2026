@@ -5,7 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 interface Sponsor {
   id: number;
   name: string;
-  category: 'platinum' | 'gold' | 'silver' | 'apoio';
+  category: 'platinum' | 'gold' | 'silver' | 'bronze' | 'apoio';
   description: string;
   logo: string;
 }
@@ -32,10 +32,20 @@ const sponsors: Sponsor[] = [
     description: 'Host do evento - Centro Universitário de excelência',
     logo: '/images/sponsors/uniesp.jpg',
   },
+  {
+    id: 4,
+    name: '4 - Linux',
+    category: 'bronze',
+    description: 'Líder em cursos e consultoria de Linux e tecnologias Open Source.',
+    logo: '/images/sponsors/4-linux.png',
+  },
 ];
 
 export default function SponsorsSection() {
   const { t, language } = useLanguage();
+  const goldSponsors = sponsors.filter((s) => s.category === 'gold');
+  const silverSponsors = sponsors.filter((s) => s.category === 'silver');
+  const bronzeSponsors = sponsors.filter((s) => s.category === 'bronze');
   const apoioSponsors = sponsors.filter((s) => s.category === 'apoio');
 
   const SponsorPlaceholder = ({ tier, colorClass }: { tier: string; colorClass: string }) => (
@@ -82,9 +92,62 @@ export default function SponsorsSection() {
             {language === 'en-US' ? 'Sponsors' : 'Patrocinadores'}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto justify-items-center">
-            <SponsorPlaceholder tier={language === 'en-US' ? 'Gold' : 'Ouro'} colorClass="text-amber-600 border-amber-600/20 bg-amber-50/10" />
-            <SponsorPlaceholder tier={language === 'en-US' ? 'Silver' : 'Prata'} colorClass="text-slate-500 border-slate-500/20 bg-slate-50/10" />
-            <SponsorPlaceholder tier={language === 'en-US' ? 'Bronze' : 'Bronze'} colorClass="text-orange-655 border-orange-600/20 bg-orange-50/10" />
+            {goldSponsors.length > 0 ? (
+              goldSponsors.map((sponsor) => (
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-amber-500/30 dark:border-amber-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                    <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                  </div>
+                  <div className="p-5 text-center flex-1 flex flex-col justify-center">
+                    <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-amber-50/10 text-amber-600 border border-amber-600/20 mb-2 inline-block mx-auto">
+                      {language === 'en-US' ? 'Gold Sponsor' : 'Patrocinador Ouro'}
+                    </span>
+                    <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                    <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <SponsorPlaceholder tier={language === 'en-US' ? 'Gold' : 'Ouro'} colorClass="text-amber-600 border-amber-600/20 bg-amber-50/10" />
+            )}
+
+            {silverSponsors.length > 0 ? (
+              silverSponsors.map((sponsor) => (
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-gray-400/30 dark:border-gray-400/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                    <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                  </div>
+                  <div className="p-5 text-center flex-1 flex flex-col justify-center">
+                    <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-slate-50/10 text-slate-500 border border-slate-500/20 mb-2 inline-block mx-auto">
+                      {language === 'en-US' ? 'Silver Sponsor' : 'Patrocinador Prata'}
+                    </span>
+                    <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                    <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <SponsorPlaceholder tier={language === 'en-US' ? 'Silver' : 'Prata'} colorClass="text-slate-500 border-slate-500/20 bg-slate-50/10" />
+            )}
+
+            {bronzeSponsors.length > 0 ? (
+              bronzeSponsors.map((sponsor) => (
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-orange-500/30 dark:border-orange-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                    <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                  </div>
+                  <div className="p-5 text-center flex-1 flex flex-col justify-center">
+                    <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-orange-50/10 text-orange-600 border border-orange-600/20 mb-2 inline-block mx-auto">
+                      {language === 'en-US' ? 'Bronze Sponsor' : 'Patrocinador Bronze'}
+                    </span>
+                    <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                    <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <SponsorPlaceholder tier={language === 'en-US' ? 'Bronze' : 'Bronze'} colorClass="text-orange-655 border-orange-600/20 bg-orange-50/10" />
+            )}
           </div>
         </div>
 

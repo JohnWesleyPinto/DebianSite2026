@@ -41,9 +41,21 @@ export const eventService = {
     await api.delete(`/events/${id}`)
   },
 
-  registerUserToEvent: async (id: number, donationType?: string | null): Promise<any> => {
+  registerUserToEvent: async (
+    id: number,
+    donationType?: string | null,
+    emergencyPhone?: string | null,
+    professionalStatus?: string | null,
+    sigaa?: boolean | null
+  ): Promise<any> => {
+    const params: any = {}
+    if (donationType) params.donationType = donationType
+    if (emergencyPhone) params.emergencyPhone = emergencyPhone
+    if (professionalStatus) params.professionalStatus = professionalStatus
+    if (sigaa !== undefined && sigaa !== null) params.sigaa = sigaa
+
     const response = await api.post<any>(`/events/${id}/register`, null, {
-      params: donationType ? { donationType } : undefined,
+      params,
     })
     return response.data
   },

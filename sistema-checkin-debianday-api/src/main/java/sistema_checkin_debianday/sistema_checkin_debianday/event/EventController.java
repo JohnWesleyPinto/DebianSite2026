@@ -65,9 +65,12 @@ public class EventController {
     public ResponseEntity<?> registerToEvent(
             @PathVariable Long id,
             @RequestParam(required = false) String donationType,
+            @RequestParam(required = false) String emergencyPhone,
+            @RequestParam(required = false) String professionalStatus,
+            @RequestParam(required = false) Boolean sigaa,
             @AuthenticationPrincipal User user) {
         try {
-            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType);
+            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType, emergencyPhone, professionalStatus, sigaa);
             return ResponseEntity.status(HttpStatus.CREATED).body(ticketDto);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -80,9 +83,12 @@ public class EventController {
     public ResponseEntity<?> registerToEventViaLink(
             @PathVariable Long id,
             @RequestParam(required = false) String donationType,
+            @RequestParam(required = false) String emergencyPhone,
+            @RequestParam(required = false) String professionalStatus,
+            @RequestParam(required = false) Boolean sigaa,
             @AuthenticationPrincipal User user) {
         try {
-            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType);
+            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType, emergencyPhone, professionalStatus, sigaa);
             return ResponseEntity.ok(ticketDto);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)

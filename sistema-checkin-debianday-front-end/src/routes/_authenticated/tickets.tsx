@@ -11,7 +11,7 @@ import {
 } from '../../features/events/hooks/useEvents'
 import { useAuth } from '../../features/auth/context/AuthContext'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2, X, Wheat, CreditCard as CreditCardIcon } from 'lucide-react'
+import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2, X, Wheat } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { fetchBlob } from '../../lib/api'
 
@@ -101,7 +101,13 @@ function TicketsPage() {
   // Donation Modal States
   const [donationModalOpen, setDonationModalOpen] = useState(false)
   const [pendingEventId, setPendingEventId] = useState<number | null>(null)
-  const [selectedDonationType, setSelectedDonationType] = useState<'FOOD' | 'PIX' | null>(null)
+  const [termsAccepted, setTermsAccepted] = useState(false)
+
+  // Custom Registration Fields
+  const [emergencyPhone, setEmergencyPhone] = useState('')
+  const [professionalStatus, setProfessionalStatus] = useState('')
+  const [sigEventosChecked, setSigEventosChecked] = useState(false)
+  const [modalFormError, setModalFormError] = useState<string | null>(null)
 
   // Shirt Modal States
   const [shirtModalOpen, setShirtModalOpen] = useState(false)
@@ -128,14 +134,39 @@ function TicketsPage() {
   const handleRegister = (eventId: number) => {
     // Mostra o modal de doação antes de confirmar a inscrição
     setPendingEventId(eventId)
-    setSelectedDonationType(null)
+    setTermsAccepted(false)
+    setEmergencyPhone('')
+    setProfessionalStatus('')
+    setSigEventosChecked(false)
+    setModalFormError(null)
     setDonationModalOpen(true)
   }
   const handleConfirmDonationAndRegister = () => {
-    if (!pendingEventId || !selectedDonationType) return
+    if (!pendingEventId) return
+    if (!termsAccepted) {
+      setModalFormError(language === 'en-US' ? 'You must accept the terms of participation' : 'Você deve aceitar os termos de participação')
+      return
+    }
+    if (!emergencyPhone || emergencyPhone.trim() === '') {
+      setModalFormError(language === 'en-US' ? 'Emergency phone is required' : 'Telefone de emergência é obrigatório')
+      return
+    }
+    if (!professionalStatus || professionalStatus === '') {
+      setModalFormError(language === 'en-US' ? 'Professional status is required' : 'Situação profissional é obrigatória')
+      return
+    }
+
     setErrorMsg(null)
+    setModalFormError(null)
+
     registerToEvent(
-      { eventId: pendingEventId, donationType: selectedDonationType },
+      {
+        eventId: pendingEventId,
+        donationType: 'FOOD_OR_PIX',
+        emergencyPhone,
+        professionalStatus,
+        sigaa: sigEventosChecked,
+      },
       {
         onSuccess: () => {
           setDonationModalOpen(false)
@@ -699,93 +730,145 @@ function TicketsPage() {
 
             {/* Header */}
             <div className="text-center space-y-2">
-              <div className="inline-flex p-3 bg-amber-50 border border-amber-200 text-amber-600 rounded-2xl mb-2">
+              <div className="inline-flex p-3 bg-amber-500/10 border border-amber-500/30 text-amber-500 rounded-2xl mb-2">
                 <Wheat className="w-7 h-7" />
               </div>
               <h3 className="font-bold text-xl text-foreground">
-                {language === 'en-US' ? 'Contribution Required' : 'Contribuição Obrigatória'}
+                {language === 'en-US' ? 'Event Registration' : 'Inscrição no Evento'}
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 {language === 'en-US'
-                  ? 'To validate your check-in on the event day, you must contribute with one of the options below:'
-                  : 'Para validar seu credenciamento no dia do evento, você deve contribuir com uma das opções abaixo:'}
+                  ? 'Complete your registration by filling out the information below.'
+                  : 'Complete sua inscrição preenchendo as informações abaixo.'}
               </p>
             </div>
 
-            {/* Options */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Alimento */}
-              <button
-                onClick={() => setSelectedDonationType('FOOD')}
-                className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
-                  selectedDonationType === 'FOOD'
-                    ? 'border-amber-500 bg-amber-50 shadow-md shadow-amber-100'
-                    : 'border-border bg-card hover:border-amber-300 hover:bg-amber-50/40'
-                }`}
-              >
-                <div className={`p-3 rounded-xl ${
-                  selectedDonationType === 'FOOD' ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-600'
-                }`}>
-                  <Wheat className="w-6 h-6" />
-                </div>
-                <div className="text-center">
-                  <p className="font-bold text-foreground text-sm">
-                    {language === 'en-US' ? '2kg Non-perishable Food' : '2kg de Alimento Não Perecível'}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {language === 'en-US'
-                      ? 'Bring on the day of the event'
-                      : 'Trazer no dia do credenciamento'}
-                  </p>
-                </div>
-                {selectedDonationType === 'FOOD' && (
-                  <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 border border-amber-300 bg-amber-50 px-2 py-0.5 rounded-full">
-                    {language === 'en-US' ? 'Selected' : 'Selecionado'}
-                  </div>
-                )}
-              </button>
-
-              {/* PIX */}
-              <button
-                onClick={() => setSelectedDonationType('PIX')}
-                className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all cursor-pointer text-left ${
-                  selectedDonationType === 'PIX'
-                    ? 'border-primary bg-primary/5 shadow-md shadow-primary/10'
-                    : 'border-border bg-card hover:border-primary/40 hover:bg-primary/5'
-                }`}
-              >
-                <div className={`p-3 rounded-xl ${
-                  selectedDonationType === 'PIX' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
-                }`}>
-                  <CreditCardIcon className="w-6 h-6" />
-                </div>
-                <div className="text-center">
-                  <p className="font-bold text-foreground text-sm">
-                    {language === 'en-US' ? 'PIX Donation' : 'Doação via PIX'}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {language === 'en-US'
-                      ? 'R$ 10 to R$ 30 (depending on food)'
-                      : 'De R$ 10 a R$ 30 (a depender do alimento)'}
-                  </p>
-                </div>
-                {selectedDonationType === 'PIX' && (
-                  <div className="text-[10px] font-black uppercase tracking-wider text-primary border border-primary/30 bg-primary/5 px-2 py-0.5 rounded-full">
-                    {language === 'en-US' ? 'Selected' : 'Selecionado'}
-                  </div>
-                )}
-              </button>
-            </div>
-
             {/* Notice */}
-            <div className="p-3 bg-amber-50 border border-amber-200/60 rounded-xl flex items-start gap-2 text-xs text-amber-800">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-              <span>
-                {language === 'en-US'
-                  ? 'This contribution is required at check-in to confirm your attendance. All donations will be delivered to the NGO @jpgeladeirasolidaria as part of our 2026 support campaign.'
-                  : 'Esta contribuição será verificada no credenciamento para confirmar sua presença. Todo valor ou alimento arrecadado será destinado para a ONG @jpgeladeirasolidaria na campanha de 2026.'}
-              </span>
+            <div className="p-4 bg-amber-500/10 border border-amber-500/30 text-amber-500 rounded-2xl flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-500 animate-pulse" />
+              <div>
+                <span className="font-bold block text-sm">
+                  {language === 'en-US' ? 'MANDATORY SOLIDARY DONATION' : 'DOAÇÃO SOLIDÁRIA OBRIGATÓRIA'}
+                </span>
+                <span className="text-xs">
+                  {language === 'en-US'
+                    ? 'This event is free but has a mandatory contribution at check-in: bring 2kg of non-perishable food or make a PIX donation (R$10 - R$30) on the day to help @jpgeladeirasolidaria.'
+                    : 'Este evento é gratuito, mas possui contribuição obrigatória no credenciamento: traga 2kg de alimento não perecível ou faça uma doação via PIX (de R$ 10 a R$ 30) no dia para ajudar a ONG @jpgeladeirasolidaria.'}
+                </span>
+              </div>
             </div>
+
+            {/* Custom Fields Form */}
+            <div className="space-y-4 pt-2 border-t border-border">
+              {/* Emergency Contact */}
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  {language === 'en-US' ? 'Emergency Phone Number *' : 'Telefone de Emergência *'}
+                </label>
+                <input
+                  type="text"
+                  placeholder={language === 'en-US' ? '(83) 99999-9999' : '(83) 99999-9999'}
+                  value={emergencyPhone}
+                  onChange={(e) => setEmergencyPhone(e.target.value)}
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground text-sm"
+                />
+              </div>
+
+              {/* Professional Status */}
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  {language === 'en-US' ? 'Professional Status *' : 'Situação Profissional *'}
+                </label>
+                <select
+                  value={professionalStatus}
+                  onChange={(e) => setProfessionalStatus(e.target.value)}
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground text-sm cursor-pointer"
+                >
+                  <option value="">{language === 'en-US' ? '-- Select Option --' : '-- Selecione uma opção --'}</option>
+                  <option value="Estudante universitário (Graduação/Pós-graduação)">
+                    Estudante universitário (Graduação/Pós-graduação)
+                  </option>
+                  <option value="Buscando a primeira oportunidade (Estágio/Trainee)">
+                    Buscando a primeira oportunidade (Estágio/Trainee)
+                  </option>
+                  <option value="Profissional Júnior (0 a 2 anos de experiência)">
+                    Profissional Júnior (0 a 2 anos de experiência)
+                  </option>
+                  <option value="Profissional Pleno (3 a 5 anos de experiência)">
+                    Profissional Pleno (3 a 5 anos de experiência)
+                  </option>
+                  <option value="Profissional Sênior (mais de 5 anos de experiência)">
+                    Profissional Sênior (mais de 5 anos de experiência)
+                  </option>
+                  <option value="Em transição de carreira">
+                    Em transição de carreira
+                  </option>
+                  <option value="Desempregado / Buscando recolocação no mercado">
+                    Desempregado / Buscando recolocação no mercado
+                  </option>
+                  <option value="Empreendedor / Dono do próprio negócio">
+                    Empreendedor / Dono do próprio negócio
+                  </option>
+                  <option value="Freelancer / Profissional Autônomo">
+                    Freelancer / Profissional Autônomo
+                  </option>
+                  <option value="Servidor Público">
+                    Servidor Público
+                  </option>
+                </select>
+              </div>
+
+              {/* Academic/sigEventos Checkbox */}
+              <div className="flex items-start gap-2.5 pt-1">
+                <input
+                  type="checkbox"
+                  id="sigeventos-checkbox"
+                  checked={sigEventosChecked}
+                  onChange={(e) => setSigEventosChecked(e.target.checked)}
+                  className="mt-1 w-4.5 h-4.5 rounded border-gray-300 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
+                />
+                <label htmlFor="sigeventos-checkbox" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+                  {language === 'en-US' ? (
+                    <>
+                      For academic complementary hours, you must register at{' '}
+                      <a href="https://sigeventos.ufpb.br/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition font-bold">
+                        sigeventos.ufpb.br
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      Para poder receber horas complementares acadêmicas, deve se cadastrar no{' '}
+                      <a href="https://sigeventos.ufpb.br/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition font-bold">
+                        sigeventos.ufpb.br
+                      </a>
+                    </>
+                  )}
+                </label>
+              </div>
+
+              {/* Terms of Use and Donation Confirmation Checkbox */}
+              <div className="flex items-start gap-2.5 pt-1">
+                <input
+                  type="checkbox"
+                  id="terms-checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-1 w-4.5 h-4.5 rounded border-gray-300 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
+                />
+                <label htmlFor="terms-checkbox" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none font-semibold text-foreground">
+                  {language === 'en-US'
+                    ? 'I accept the terms of participation and confirm that I will bring 2kg of food or make a PIX donation at check-in on the day of the event. *'
+                    : 'Eu confirmo que vou levar 2kg de alimento não perecível ou fazer a doação via PIX no dia do credenciamento. *'}
+                </label>
+              </div>
+            </div>
+
+            {/* Error Message inside modal */}
+            {modalFormError && (
+              <div className="text-xs text-red-500 font-semibold bg-red-500/10 border border-red-500/20 p-2.5 rounded-xl">
+                {modalFormError}
+              </div>
+            )}
 
             {/* Actions */}
             <div className="flex gap-3">
@@ -797,7 +880,7 @@ function TicketsPage() {
               </button>
               <button
                 onClick={handleConfirmDonationAndRegister}
-                disabled={!selectedDonationType || registering}
+                disabled={!termsAccepted || registering}
                 className="flex-1 py-3 bg-primary hover:bg-primary/95 disabled:opacity-50 text-primary-foreground font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-2 shadow-md text-sm"
               >
                 {registering && <Loader2 className="w-4 h-4 animate-spin" />}

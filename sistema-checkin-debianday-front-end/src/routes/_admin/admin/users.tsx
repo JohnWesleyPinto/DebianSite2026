@@ -5,7 +5,12 @@ import { userService } from '../../../features/auth/services/user.service'
 import { useAuth } from '../../../features/auth/context/AuthContext'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { registerSchema, type RegisterInput } from '../../../features/auth/schemas/auth.schema'
+import { registerSchema } from '../../../features/auth/schemas/auth.schema'
+import { z } from 'zod'
+
+const adminRegisterSchema = registerSchema.extend({
+  role: z.enum(['PARTICIPANT', 'CREDENCIADOR', 'SUPPORT', 'ORGANIZER', 'ADMIN']),
+})
 import { useLanguage } from '@/contexts/LanguageContext'
 import {
   Search,
@@ -81,15 +86,16 @@ function AdminUsersPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
-  } = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
+    formState,
+  } = useForm<any>({
+    resolver: zodResolver(adminRegisterSchema),
     defaultValues: {
       role: 'SUPPORT',
     }
   })
+  const errors = formState.errors as any
 
-  const onSubmit = (data: RegisterInput) => {
+  const onSubmit = (data: any) => {
     setErrorMsg(null)
     setSuccessMsg(null)
     createUser(data)

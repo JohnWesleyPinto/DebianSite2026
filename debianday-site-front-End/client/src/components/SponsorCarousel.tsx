@@ -23,6 +23,11 @@ const sponsors: Sponsor[] = [
     name: 'UFPB',
     logo: '/images/sponsors/ufpb.png',
   },
+  {
+    id: 4,
+    name: '4 - Linux',
+    logo: '/images/sponsors/4-linux.png',
+  },
 ];
 
 export default function SponsorCarousel() {

@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +31,7 @@ public class TicketService {
     private final TicketCategoryMapper ticketCategoryMapper;
     private final PdfGenerator pdfGenerator;
     private final QRCodeService qrCodeService;
+    private final UserRepository userRepository;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -187,11 +189,22 @@ public class TicketService {
 
     @Transactional
     public TicketResponseDTO registerUserToEvent(Long eventId, User user) {
-        return registerUserToEvent(eventId, user, null);
+        return registerUserToEvent(eventId, user, null, null, null, null);
     }
 
     @Transactional
     public TicketResponseDTO registerUserToEvent(Long eventId, User user, String donationType) {
+        return registerUserToEvent(eventId, user, donationType, null, null, null);
+    }
+
+    @Transactional
+    public TicketResponseDTO registerUserToEvent(
+            Long eventId,
+            User user,
+            String donationType,
+            String emergencyPhone,
+            String professionalStatus,
+            Boolean sigaa) {
         // 1. Verify if event exists
         eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
@@ -200,6 +213,24 @@ public class TicketService {
         boolean alreadyRegistered = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(user.getId(), eventId);
         if (alreadyRegistered) {
             throw new RuntimeException("Usuário já está inscrito neste evento");
+        }
+
+        // Update user profile fields if provided
+        boolean userUpdated = false;
+        if (emergencyPhone != null && !emergencyPhone.isBlank()) {
+            user.setEmergencyPhone(emergencyPhone);
+            userUpdated = true;
+        }
+        if (professionalStatus != null && !professionalStatus.isBlank()) {
+            user.setProfessionalStatus(professionalStatus);
+            userUpdated = true;
+        }
+        if (sigaa != null) {
+            user.setSigaa(sigaa);
+            userUpdated = true;
+        }
+        if (userUpdated) {
+            userRepository.save(user);
         }
 
         // 3. Find ticket categories for the event

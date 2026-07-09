@@ -98,85 +98,181 @@ export default function Agenda() {
       description: language === 'en-US' ? 'Open debate on the local open source ecosystem and closing of day one.' : 'Debate aberto sobre o ecossistema open source local e fechamento do primeiro dia.',
       type: 'other',
     },
-    // Day 2: 8h às 17h
+    // Day 2: 8h às 18h05
     {
       id: 10,
       day: 'day2',
       time: '08:00 - 08:30',
-      title: language === 'en-US' ? 'Community Breakfast' : 'Café da Manhã Comunitário',
-      description: language === 'en-US' ? 'Attendee reception and collaborative breakfast for networking.' : 'Recepção dos participantes e café da manhã colaborativo para networking.',
+      title: language === 'en-US' ? 'Registration' : 'Credenciamento',
+      description: language === 'en-US' ? 'Attendee reception' : 'Recepção do público',
       type: 'other',
     },
     {
       id: 11,
       day: 'day2',
-      time: '08:30 - 09:30',
-      title: language === 'en-US' ? 'Schedule Coming Soon' : 'Programação em breve',
-      description: language === 'en-US' ? 'Activity to be defined.' : 'Atividade a ser definida.',
+      time: '08:30 - 08:45',
+      title: language === 'en-US' ? 'Official Opening' : 'Abertura Oficial',
+      description: language === 'en-US' ? 'Welcome, schedule and announcements' : 'Boas-vindas, agenda e avisos',
       type: 'other',
     },
     {
       id: 12,
       day: 'day2',
-      time: '09:30 - 10:30',
-      title: language === 'en-US' ? 'Schedule Coming Soon' : 'Programação em breve',
-      description: language === 'en-US' ? 'Activity to be defined.' : 'Atividade a ser definida.',
+      time: '08:55 - 09:10',
+      title: language === 'en-US' ? 'Community Projects' : 'Projetos da Comunidade',
+      description: language === 'en-US' ? 'Call for volunteers and technical overview' : 'Chamada de voluntários e panorama técnico',
       type: 'other',
     },
     {
       id: 13,
       day: 'day2',
-      time: '10:30 - 11:00',
-      title: 'Coffee Break & Networking',
-      description: language === 'en-US' ? 'Coffee break, networking and community integration.' : 'Pausa para café, networking e integração da comunidade.',
+      time: '09:20 - 09:30',
+      title: language === 'en-US' ? 'Social Project' : 'Projeto Social',
+      description: language === 'en-US' ? 'Guest social initiative' : 'Iniciativa social convidada',
       type: 'other',
     },
     {
       id: 14,
       day: 'day2',
-      time: '11:00 - 12:00',
-      title: language === 'en-US' ? 'Schedule Coming Soon' : 'Programação em breve',
-      description: language === 'en-US' ? 'Activity to be defined.' : 'Atividade a ser definida.',
+      time: '09:40 - 09:45',
+      title: language === 'en-US' ? 'Cultural Project Poll¹' : 'Enquete Projeto Cultural ¹',
+      description: language === 'en-US' ? 'Quick interactive panel' : 'Painel interativo rápido',
       type: 'other',
     },
     {
       id: 15,
       day: 'day2',
-      time: '12:00 - 13:30',
-      title: language === 'en-US' ? 'Lunch Break' : 'Intervalo para Almoço',
-      description: language === 'en-US' ? 'Free time for lunch and informal networking.' : 'Almoço livre para networking informal.',
+      time: '09:55 - 10:10',
+      title: language === 'en-US' ? 'Morning Coffee break' : 'Coffee-break Manhã',
+      description: language === 'en-US' ? 'Break for snack and networking' : 'Intervalo para lanche e networking',
       type: 'other',
     },
     {
       id: 16,
       day: 'day2',
-      time: '13:30 - 14:30',
-      title: language === 'en-US' ? 'Schedule Coming Soon' : 'Programação em breve',
-      description: language === 'en-US' ? 'Activity to be defined.' : 'Atividade a ser definida.',
+      time: '10:15 - 10:20',
+      title: language === 'en-US' ? 'Institutional Support: UFPB' : 'Apoio Institucional: UFPB',
+      description: language === 'en-US' ? 'Welcome and presentation by partner' : 'Apresentação/boas-vindas do parceiro',
       type: 'other',
     },
     {
       id: 17,
       day: 'day2',
-      time: '14:30 - 15:30',
-      title: language === 'en-US' ? 'Schedule Coming Soon' : 'Programação em breve',
-      description: language === 'en-US' ? 'Activity to be defined.' : 'Atividade a ser definida.',
+      time: '10:20 - 10:25',
+      title: language === 'en-US' ? 'Institutional Support: UNIESP' : 'Apoio Institucional: UNIESP',
+      description: language === 'en-US' ? 'Welcome and presentation by partner' : 'Apresentação/boas-vindas do parceiro',
       type: 'other',
     },
     {
       id: 18,
       day: 'day2',
-      time: '15:30 - 16:00',
-      title: 'Coffee Break Final',
-      description: language === 'en-US' ? 'Final break for coffee and networking.' : 'Pausa final para café e networking.',
+      time: '10:30 - 10:55',
+      title: language === 'en-US' ? 'SEBRAE Space' : 'Espaço SEBRAE',
+      description: language === 'en-US' ? 'Partner presentation' : 'Apresentação do parceiro',
       type: 'other',
     },
     {
       id: 19,
       day: 'day2',
-      time: '16:00 - 17:00',
-      title: language === 'en-US' ? 'Closing Ceremony and Giveaways' : 'Encerramento e Sorteios',
-      description: language === 'en-US' ? 'Official closing ceremony of the event with giveaways and thank you notes.' : 'Cerimônia oficial de encerramento do evento com sorteios e agradecimentos.',
+      time: '11:05 - 11:30',
+      title: language === 'en-US' ? 'Talk 1 - Coming Soon' : 'Palestra 01 - Em breve',
+      description: language === 'en-US' ? 'Technical slot - To be defined' : 'Slot Técnico — A definir',
+      type: 'talk',
+    },
+    {
+      id: 20,
+      day: 'day2',
+      time: '11:40 - 12:05',
+      title: language === 'en-US' ? 'Talk 2 - Coming Soon' : 'Palestra 02 - Em breve',
+      description: language === 'en-US' ? 'Technical slot - To be defined' : 'Slot Técnico — A definir',
+      type: 'talk',
+    },
+    {
+      id: 21,
+      day: 'day2',
+      time: '12:15 - 13:30',
+      title: language === 'en-US' ? 'Lunchtime' : 'Lunchtime',
+      description: language === 'en-US' ? 'Free break for lunch and networking' : 'Intervalo livre para almoço e networking',
+      type: 'other',
+    },
+    {
+      id: 22,
+      day: 'day2',
+      time: '13:30 - 13:35',
+      title: language === 'en-US' ? 'Return and Announcements' : 'Retorno e Avisos',
+      description: language === 'en-US' ? 'Calling people back for the afternoon' : 'Chamada de pessoal para a tarde',
+      type: 'other',
+    },
+    {
+      id: 23,
+      day: 'day2',
+      time: '13:35 - 13:55',
+      title: language === 'en-US' ? 'Light Talks Block' : 'Bloco de Light Talks',
+      description: language === 'en-US' ? 'Short sessions - To be defined' : 'Sessões curtas — A definir',
+      type: 'talk',
+    },
+    {
+      id: 24,
+      day: 'day2',
+      time: '13:55 - 14:20',
+      title: language === 'en-US' ? 'Talk 3 - Coming Soon' : 'Palestra 03 - Em breve',
+      description: language === 'en-US' ? 'Technical slot - To be defined' : 'Slot Técnico — A definir',
+      type: 'talk',
+    },
+    {
+      id: 25,
+      day: 'day2',
+      time: '14:30 - 14:55',
+      title: language === 'en-US' ? 'Talk 4 - Coming Soon' : 'Palestra 04 - Em breve',
+      description: language === 'en-US' ? 'Technical slot - To be defined' : 'Slot Técnico — A definir',
+      type: 'talk',
+    },
+    {
+      id: 26,
+      day: 'day2',
+      time: '15:05 - 15:30',
+      title: language === 'en-US' ? 'Talk 5 - Coming Soon' : 'Palestra 05 - Em breve',
+      description: language === 'en-US' ? 'Technical slot - To be defined' : 'Slot Técnico — A definir',
+      type: 'talk',
+    },
+    {
+      id: 27,
+      day: 'day2',
+      time: '15:40 - 16:05',
+      title: language === 'en-US' ? 'Talk 6 - Coming Soon' : 'Palestra 06 - Em breve',
+      description: language === 'en-US' ? 'Technical slot - To be defined' : 'Slot Técnico — A definir',
+      type: 'talk',
+    },
+    {
+      id: 28,
+      day: 'day2',
+      time: '16:15 - 16:40',
+      title: language === 'en-US' ? 'Official Photo, Debian Cake & Coffee Break' : 'Foto Oficial, Bolo Debian & Coffee-break',
+      description: language === 'en-US' ? 'Event photo and celebration' : 'Registro do evento e celebração',
+      type: 'other',
+    },
+    {
+      id: 29,
+      day: 'day2',
+      time: '16:40 - 17:10',
+      title: language === 'en-US' ? 'Games & Interaction' : 'Games & Interação',
+      description: language === 'en-US' ? 'Interactive activities and giveaways' : 'Dinâmica com o público e sorteios',
+      type: 'other',
+    },
+    {
+      id: 30,
+      day: 'day2',
+      time: '17:10 - 17:50',
+      title: language === 'en-US' ? 'Round Table ²' : 'Mesa Redonda ²',
+      description: language === 'en-US' ? 'Debate and reading of the Cultural Poll' : 'Debate e leitura da Enquete Cultural',
+      type: 'other',
+    },
+    {
+      id: 31,
+      day: 'day2',
+      time: '17:50 - 18:05',
+      title: language === 'en-US' ? 'Closing Ceremony' : 'Encerramento',
+      description: language === 'en-US' ? 'Thank you and closing (End: 18:05)' : 'Agradecimentos e fechamento (Fim: 18:05)',
       type: 'other',
     },
   ];
@@ -185,7 +281,7 @@ export default function Agenda() {
   const [selectedType, setSelectedType] = useState<string>('all');
 
   // Block agenda page if page is disabled by admin (Shows "Programação em breve")
-  if (true /* !isPageActive */) {
+  if (false /* !isPageActive */) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col justify-between transition-colors duration-300">
         <Navigation />
@@ -391,8 +487,8 @@ export default function Agenda() {
                     </div>
 
                     {/* Dotted CTA submit area */}
-                    {(item.type === 'talk' || item.type === 'workshop') && (
-                      <div className={`flex flex-col gap-2.5 md:border-l md:border-gray-200 dark:md:border-slate-800 md:pl-5 w-full md:w-80 mt-3 md:mt-0 flex-shrink-0 bg-white dark:bg-slate-950 border border-dashed rounded-xl p-4 shadow-sm hover:shadow transition-all ${item.type === 'talk' ? 'border-red-200 dark:border-red-900/40 hover:border-red-400' : 'border-purple-200 dark:border-purple-900/40 hover:border-purple-400'
+                    {(item.type === 'talk' || item.type === 'workshop') && false && (
+                      <div className={`flex flex-col gap-2.5 md:border-l md:border-gray-200 dark:md:border-slate-800 md:pl-5 w-full md:w-80 mt-3 md:mt-0 flex-shrink-0 bg-white dark:bg-slate-955 border border-dashed rounded-xl p-4 shadow-sm hover:shadow transition-all ${item.type === 'talk' ? 'border-red-200 dark:border-red-900/40 hover:border-red-400' : 'border-purple-200 dark:border-purple-900/40 hover:border-purple-400'
                         }`}>
                         <div className="flex items-center gap-2">
                           <span className="text-base">{item.type === 'talk' ? <Mic className="w-4 h-4 text-red-600 dark:text-red-400" /> : <Laptop className="w-4 h-4 text-purple-600 dark:text-purple-400" />}</span>

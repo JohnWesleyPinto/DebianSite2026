@@ -444,6 +444,10 @@ export const appRouter = router({
           phone: z.string().min(10, "Celular inválido").max(20, "Celular inválido"),
           optInNetworking: z.boolean().default(false),
           optInNewsletter: z.boolean().default(false),
+          donationType: z.string().optional(),
+          emergencyPhone: z.string().optional(),
+          professionalStatus: z.string().optional(),
+          sigEventosRegistered: z.boolean().default(false),
         })
       )
       .mutation(async ({ input }) => {
@@ -466,6 +470,9 @@ export const appRouter = router({
               contato: input.company, // Use company/institution as contact field
               cidade: "João Pessoa",  // Default city for the event
               role: "PARTICIPANT",
+              emergencyPhone: input.emergencyPhone,
+              professionalStatus: input.professionalStatus,
+              sigaa: input.sigEventosRegistered,
               optInNetworking: input.optInNetworking,
               optInNewsletter: input.optInNewsletter,
             }),
@@ -499,7 +506,13 @@ export const appRouter = router({
         if (javaToken) {
           try {
             // Find event ID 1 (the main Debian Day event)
-            const eventRes = await fetch(`${JAVA_API}/events/1/register`, {
+            const queryParams = new URLSearchParams();
+            if (input.donationType) queryParams.append("donationType", input.donationType);
+            if (input.emergencyPhone) queryParams.append("emergencyPhone", input.emergencyPhone);
+            if (input.professionalStatus) queryParams.append("professionalStatus", input.professionalStatus);
+            if (input.sigEventosRegistered !== undefined) queryParams.append("sigaa", String(input.sigEventosRegistered));
+
+            const eventRes = await fetch(`${JAVA_API}/events/1/register?${queryParams.toString()}`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -540,6 +553,10 @@ export const appRouter = router({
             emailSent: false,
             optInNetworking: input.optInNetworking,
             optInNewsletter: input.optInNewsletter,
+            emergencyPhone: input.emergencyPhone ?? null,
+            professionalStatus: input.professionalStatus ?? null,
+            sigEventosRegistered: input.sigEventosRegistered ?? false,
+            donationType: input.donationType ?? null,
             createdAt: new Date(),
             updatedAt: new Date(),
           });

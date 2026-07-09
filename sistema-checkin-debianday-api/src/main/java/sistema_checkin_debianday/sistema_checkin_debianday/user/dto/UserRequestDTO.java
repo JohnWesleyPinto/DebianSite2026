@@ -14,6 +14,8 @@ public record UserRequestDTO(
         Integer idade,
         String escolaridade,
         String campus,
+        String emergencyPhone,
+        String professionalStatus,
         Boolean sigaa,
         Boolean lgpdAccepted,
         Boolean optInNetworking,

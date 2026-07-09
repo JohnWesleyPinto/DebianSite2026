@@ -57,8 +57,26 @@ export const useRegisterToEventMutation = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ eventId, donationType }: { eventId: number; donationType: string }) =>
-      eventService.registerUserToEvent(eventId, donationType),
+    mutationFn: ({
+      eventId,
+      donationType,
+      emergencyPhone,
+      professionalStatus,
+      sigaa
+    }: {
+      eventId: number
+      donationType: string
+      emergencyPhone?: string | null
+      professionalStatus?: string | null
+      sigaa?: boolean | null
+    }) =>
+      eventService.registerUserToEvent(
+        eventId,
+        donationType,
+        emergencyPhone,
+        professionalStatus,
+        sigaa
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tickets'] })
       queryClient.invalidateQueries({ queryKey: ['events'] })

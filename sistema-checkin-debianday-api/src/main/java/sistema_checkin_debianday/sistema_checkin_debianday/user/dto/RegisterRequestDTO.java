@@ -47,6 +47,9 @@ public record RegisterRequestDTO(
         @NotBlank(message = "O campus é obrigatório")
         String campus,
 
+        String emergencyPhone,
+        String professionalStatus,
+
         Boolean sigaa,
         Boolean optInNetworking,
         Boolean optInNewsletter

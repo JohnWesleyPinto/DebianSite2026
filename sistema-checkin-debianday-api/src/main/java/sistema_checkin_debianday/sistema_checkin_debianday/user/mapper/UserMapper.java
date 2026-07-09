@@ -28,6 +28,8 @@ public class UserMapper {
                 .idade(dto.idade())
                 .escolaridade(dto.escolaridade())
                 .campus(dto.campus())
+                .emergencyPhone(dto.emergencyPhone())
+                .professionalStatus(dto.professionalStatus())
                 .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
                 .lgpdAccepted(dto.lgpdAccepted() != null ? dto.lgpdAccepted() : false)
                 .optInNetworking(dto.optInNetworking() != null ? dto.optInNetworking() : false)
@@ -51,6 +53,8 @@ public class UserMapper {
                 entity.getIdade(),
                 entity.getEscolaridade(),
                 entity.getCampus(),
+                entity.getEmergencyPhone(),
+                entity.getProfessionalStatus(),
                 entity.isSigaa(),
                 entity.isLgpdAccepted(),
                 entity.isOptInNetworking(),
@@ -95,6 +99,12 @@ public class UserMapper {
         }
         if (dto.campus() != null) {
             entity.setCampus(dto.campus());
+        }
+        if (dto.emergencyPhone() != null) {
+            entity.setEmergencyPhone(dto.emergencyPhone());
+        }
+        if (dto.professionalStatus() != null) {
+            entity.setProfessionalStatus(dto.professionalStatus());
         }
         if (dto.sigaa() != null) {
             entity.setSigaa(dto.sigaa());
