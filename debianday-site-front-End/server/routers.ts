@@ -543,7 +543,7 @@ export const appRouter = router({
           const registration = await createRegistration({
             fullName: input.fullName,
             email: input.email,
-            company: input.company,
+            company: input.company ?? '',
             linuxLevel: input.linuxLevel,
             wantsShirt: input.wantsShirt,
             shirtSize: input.wantsShirt ? (input.shirtSize ?? null) : null,
