@@ -50,7 +50,7 @@ export default function EventDetails() {
                     {language === 'en-US' ? 'Venue' : 'Local'}
                   </h3>
                   <p className="text-gray-700 dark:text-slate-300">
-                    UNIESP Centro Universitário
+                    Uniesp JP
                     <br />
                     João Pessoa - Paraíba
                   </p>
@@ -76,7 +76,7 @@ export default function EventDetails() {
           {/* Map Embed */}
           <div className="rounded-lg overflow-hidden shadow-lg h-96 bg-gray-300 dark:bg-slate-800 border dark:border-slate-800">
             <iframe
-              src="https://maps.google.com/maps?q=-7.093602,-34.850138&hl=pt-br&z=16&output=embed"
+              src="https://maps.google.com/maps?cid=2679210824161031196&hl=pt-br&output=embed"
               width="100%"
               height="100%"
               style={{ border: 0, filter: 'contrast(1.1) opacity(0.9)' }}

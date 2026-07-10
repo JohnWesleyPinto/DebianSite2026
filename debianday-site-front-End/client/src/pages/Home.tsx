@@ -2,6 +2,7 @@ import Navigation from '@/components/Navigation';
 import HeroCarousel from '@/components/HeroCarousel';
 import SponsorCarousel from '@/components/SponsorCarousel';
 import AboutSection from '@/components/AboutSection';
+import CountdownSection from '@/components/CountdownSection';
 import EventDetails from '@/components/EventDetails';
 import ScheduleSection from '@/components/ScheduleSection';
 import SponsorsSection from '@/components/SponsorsSection';
@@ -53,6 +54,9 @@ export default function Home() {
         <div id="home" className="pt-16 md:pt-20">
           <HeroCarousel />
         </div>
+
+        {/* Countdown Section */}
+        <CountdownSection />
 
         {/* Sponsor Carousel */}
         <SponsorCarousel />

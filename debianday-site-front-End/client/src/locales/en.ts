@@ -34,7 +34,7 @@ export const en = {
     mediaKitTitle: "Want to Sponsor Debian Day JP 2026?",
     mediaKitDesc: "To prevent bots, attacks, and data leaks, we have removed our emails and direct contacts from this public page. Access our complete Media Kit to learn more about the sponsorship tiers, benefits, and submit your official support proposal.",
     mediaKitBtn: "Access Official Media Kit (PDF)",
-    apoioTitle: "Confirmed Support"
+    apoioTitle: "Support and Sponsors"
   },
   org: {
     title: "Organizing Committee",

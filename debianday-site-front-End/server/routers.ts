@@ -445,7 +445,7 @@ export const appRouter = router({
           optInNetworking: z.boolean().default(false),
           optInNewsletter: z.boolean().default(false),
           donationType: z.string().optional(),
-          emergencyPhone: z.string().optional(),
+          emergencyPhone: z.string().max(20, "Telefone de emergência muito longo").optional(),
           professionalStatus: z.string().optional(),
           sigEventosRegistered: z.boolean().default(false),
         })

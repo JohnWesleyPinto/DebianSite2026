@@ -60,7 +60,7 @@ public class Ticket {
      * Tipo de doação registrada no check-in: "FOOD" (2kg alimento) ou "PIX".
      * Null indica que a doação ainda não foi registrada.
      */
-    @Column(name = "donation_type", length = 10)
+    @Column(name = "donation_type", length = 25)
     private String donationType;
 
     // TODO:: adicionar HMAC-SHA256 para gerar o hash do ticket permitindo verificar

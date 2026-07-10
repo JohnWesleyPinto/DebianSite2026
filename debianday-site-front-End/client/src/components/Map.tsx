@@ -118,7 +118,7 @@ interface MapViewProps {
 
 export function MapView({
   className,
-  initialCenter = { lat: 37.7749, lng: -122.4194 },
+  initialCenter = { lat: -7.0780, lng: -34.8460 },
   initialZoom = 12,
   onMapReady,
 }: MapViewProps) {

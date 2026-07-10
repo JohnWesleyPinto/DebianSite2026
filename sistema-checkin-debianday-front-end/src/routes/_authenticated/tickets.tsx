@@ -78,6 +78,15 @@ function TicketQrImage({ ticketId }: { ticketId: number }) {
   )
 }
 
+const formatPhoneNumber = (value: string): string => {
+  const digits = value.replace(/\D/g, '')
+  if (digits.length === 0) return ''
+  if (digits.length <= 2) return `(${digits}`
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7, 11)}`
+}
+
 export const Route = createFileRoute('/_authenticated/tickets')({
   component: TicketsPage,
 })
@@ -769,7 +778,11 @@ function TicketsPage() {
                   type="text"
                   placeholder={language === 'en-US' ? '(83) 99999-9999' : '(83) 99999-9999'}
                   value={emergencyPhone}
-                  onChange={(e) => setEmergencyPhone(e.target.value)}
+                  onChange={(e) => {
+                    const formatted = formatPhoneNumber(e.target.value)
+                    setEmergencyPhone(formatted.slice(0, 15))
+                  }}
+                  maxLength={15}
                   className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground text-sm"
                 />
               </div>

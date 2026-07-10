@@ -34,7 +34,7 @@ export const pt = {
     mediaKitTitle: "Quer Patrocinar o Debian Day JP 2026?",
     mediaKitDesc: "Para evitar bots, ataques e vazamento de dados, removemos nossos e-mails e contatos diretos desta página pública. Acesse o nosso Media Kit completo para conhecer os detalhes das cotas de patrocínio, contrapartidas e formalizar sua proposta de apoio oficial.",
     mediaKitBtn: "Acessar Media Kit Oficial (PDF)",
-    apoioTitle: "Apoio Confirmado"
+    apoioTitle: "Apoio e Patrocinadores"
   },
   org: {
     title: "Comissão Organizadora",
