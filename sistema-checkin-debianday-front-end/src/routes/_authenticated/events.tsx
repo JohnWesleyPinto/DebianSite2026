@@ -132,7 +132,7 @@ function EventsPage() {
       <div className="flex h-[60vh] items-center justify-center">
         <div className="text-center space-y-4">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-red-500" />
-          <p className="text-slate-400">Carregando eventos...</p>
+          <p className="text-muted-foreground">Carregando eventos...</p>
         </div>
       </div>
     )
@@ -143,7 +143,7 @@ function EventsPage() {
       <div className="max-w-md mx-auto my-12 p-6 bg-red-950/20 border border-red-900/50 rounded-2xl text-center space-y-4">
         <AlertTriangle className="w-12 h-12 mx-auto text-red-500" />
         <h3 className="text-lg font-bold text-white font-mono">Erro ao carregar eventos</h3>
-        <p className="text-slate-400 text-sm">Não foi possível obter a lista de eventos. Por favor, recarregue a página.</p>
+        <p className="text-muted-foreground text-sm">Não foi possível obter a lista de eventos. Por favor, recarregue a página.</p>
       </div>
     )
   }
@@ -164,19 +164,19 @@ function EventsPage() {
     <div className="space-y-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">Eventos Disponíveis</h1>
-          <p className="text-slate-400 text-sm mt-1">Descubra e inscreva-se nos eventos do DebianDay</p>
+          <h1 className="text-3xl font-black tracking-tight text-foreground">Eventos Disponíveis</h1>
+          <p className="text-muted-foreground text-sm mt-1">Descubra e inscreva-se nos eventos do DebianDay</p>
         </div>
 
         {/* Search Input */}
         <div className="relative w-full md:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Buscar eventos..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-900/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-600 text-slate-200 placeholder-slate-550 transition text-sm"
+            className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground placeholder-muted-foreground/50 transition text-sm"
           />
         </div>
       </div>
@@ -206,14 +206,14 @@ function EventsPage() {
             return (
               <div
                 key={event.id}
-                className="relative bg-slate-900/40 backdrop-blur-xl border border-slate-800 rounded-3xl overflow-hidden hover:border-slate-700/80 transition-all duration-300 group shadow-lg flex flex-col justify-between"
+                className="relative bg-card border border-border rounded-3xl overflow-hidden hover:border-primary/40 transition-all duration-300 group shadow-lg flex flex-col justify-between"
               >
-                <div className="h-1.5 w-full bg-gradient-to-r from-red-650 via-orange-550 to-yellow-500" />
+                <div className="h-1.5 w-full bg-gradient-to-r from-primary via-orange-500 to-yellow-500" />
 
                 <div className="p-8 flex-1 flex flex-col justify-between space-y-6">
                   <div className="space-y-4">
                     <div className="flex justify-between items-start gap-4">
-                      <h3 className="text-xl font-bold text-white group-hover:text-red-400 transition">
+                      <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition">
                         {event.title}
                       </h3>
                       {isRegistered ? (
@@ -228,12 +228,12 @@ function EventsPage() {
                       )}
                     </div>
 
-                    <p className="text-slate-400 text-sm line-clamp-3 leading-relaxed">
+                    <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
                       {event.description}
                     </p>
                   </div>
 
-                  <div className="space-y-3 font-medium text-slate-350 text-sm pt-4 border-t border-slate-850">
+                  <div className="space-y-3 font-medium text-muted-foreground text-sm pt-4 border-t border-border">
                     <div className="flex items-center gap-3">
                       <Calendar className="w-4.5 h-4.5 text-red-500 shrink-0" />
                       <span>{formatEventDate(event.startDateTime, event.endDateTime)}</span>
@@ -245,14 +245,14 @@ function EventsPage() {
                   </div>
 
                   <div className="pt-6 flex gap-4 items-center justify-between">
-                    <span className="text-xs text-slate-500">
-                      Organizado por: <span className="font-semibold text-slate-450">{event.organizer.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      Organizado por: <span className="font-semibold text-foreground">{event.organizer.name}</span>
                     </span>
 
                     {isRegistered ? (
                       <Link
                         to="/tickets"
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-755 text-white text-sm font-semibold rounded-xl transition cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-secondary hover:bg-muted text-secondary-foreground text-sm font-semibold rounded-xl transition cursor-pointer"
                       >
                         <span>Ver Ingresso</span>
                         <ArrowRight className="w-4 h-4" />
@@ -280,13 +280,13 @@ function EventsPage() {
           })}
         </div>
       ) : (
-        <div className="max-w-2xl bg-slate-900/30 border border-slate-850 rounded-3xl p-12 text-center space-y-6">
+        <div className="max-w-2xl bg-card border border-border rounded-3xl p-12 text-center space-y-6">
           <div className="inline-flex p-4 bg-red-950/20 border border-red-900/30 text-red-500 rounded-2xl">
             <Sparkles className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl font-bold text-white">Nenhum evento encontrado</h2>
-            <p className="text-slate-400 text-sm max-w-md mx-auto">
+            <h2 className="text-xl font-bold text-foreground">Nenhum evento encontrado</h2>
+            <p className="text-muted-foreground text-sm max-w-md mx-auto">
               Não existem eventos publicados correspondentes aos critérios de busca no momento.
             </p>
           </div>
@@ -296,7 +296,7 @@ function EventsPage() {
       {/* Donation Modal */}
       {donationModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
           onClick={() => setDonationModalOpen(false)}
         >
           <div

@@ -55,6 +55,7 @@ import {
 import { eventService } from '@/features/events/services/event.service'
 import { ticketService } from '@/features/tickets/services/ticket.service'
 import { Combobox } from '@/components/ui/combobox'
+import { fetchBlob } from '@/lib/api'
 import { useLanguage } from '@/contexts/LanguageContext'
 import {
   Search,
@@ -66,6 +67,7 @@ import {
   Loader2,
   AlertTriangle,
   FileEdit,
+  FileText,
   QrCode,
   Users,
 } from 'lucide-react'
@@ -90,6 +92,7 @@ function AdminActivitiesPage() {
   // Feedback notifications
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [participantsPdfPendingId, setParticipantsPdfPendingId] = useState<number | null>(null)
 
   // Combobox states
   const [eventSearch, setEventSearch] = useState('')
@@ -183,6 +186,27 @@ function AdminActivitiesPage() {
   const selectedEventId = watchActivity('eventId')
   const selectedActivityId = watchReg('activityId')
   const selectedTicketId = watchReg('ticketId')
+
+  const openActivityParticipantsPdf = async (activityId: number) => {
+    const tab = window.open('', '_blank')
+    setParticipantsPdfPendingId(activityId)
+    setErrorMsg(null)
+    try {
+      const blob = await fetchBlob(`/activities/${activityId}/participants.pdf`)
+      const url = window.URL.createObjectURL(blob)
+      if (tab) {
+        tab.location.href = url
+      } else {
+        window.location.href = url
+      }
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 60_000)
+    } catch (err: any) {
+      tab?.close()
+      setErrorMsg(err.message || 'Falha ao abrir lista de participantes')
+    } finally {
+      setParticipantsPdfPendingId(null)
+    }
+  }
 
   // Activity actions
   const openCreateActivity = () => {
@@ -567,8 +591,20 @@ function AdminActivitiesPage() {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => downloadQr(activity.id)}
+	                            <button
+	                              onClick={() => openActivityParticipantsPdf(activity.id)}
+	                              disabled={participantsPdfPendingId !== null}
+	                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition disabled:opacity-50"
+	                              title="Abrir lista de inscritos em PDF"
+	                            >
+	                              {participantsPdfPendingId === activity.id ? (
+	                                <Loader2 className="w-4 h-4 animate-spin" />
+	                              ) : (
+	                                <FileText className="w-4 h-4" />
+	                              )}
+	                            </button>
+	                            <button
+	                              onClick={() => downloadQr(activity.id)}
                               disabled={downloadingQr}
                               className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
                               title="Baixar QR Code da atividade"

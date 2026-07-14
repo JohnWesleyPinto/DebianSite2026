@@ -1,4 +1,4 @@
-import { api } from '../../../lib/api'
+import { api, fetchBlob } from '../../../lib/api'
 import type { EventInput } from '../schemas/event.schema'
 import type { User } from '../../auth/store/authStore'
 
@@ -39,6 +39,10 @@ export const eventService = {
 
   delete: async (id: number): Promise<void> => {
     await api.delete(`/events/${id}`)
+  },
+
+  getParticipantsPdf: async (id: number): Promise<Blob> => {
+    return fetchBlob(`/events/${id}/participants.pdf`)
   },
 
   registerUserToEvent: async (

@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface ActivityRegistrationRepository extends JpaRepository<ActivityRegistration, Long> {
     Optional<ActivityRegistration> findByTicketIdAndActivityId(Long ticketId, Long activityId);
     java.util.List<ActivityRegistration> findByTicket_Participant_Id(Long participantId);
+    java.util.List<ActivityRegistration> findByActivityIdOrderByTicket_Participant_NameAsc(Long activityId);
 }

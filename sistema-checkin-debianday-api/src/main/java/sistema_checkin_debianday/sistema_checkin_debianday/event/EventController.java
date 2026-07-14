@@ -36,6 +36,17 @@ public class EventController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/{id}/participants.pdf")
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<byte[]> exportEventParticipantsPdf(@PathVariable Long id) {
+        byte[] pdfBytes = ticketService.exportEventParticipantsPdf(id);
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"event-" + id + "-participants.pdf\"")
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+    }
+
     @PostMapping
     @PreAuthorize("@sec.isStaff()")
     public ResponseEntity<EventResponseDTO> createEvent(@RequestBody EventRequestDTO dto) {

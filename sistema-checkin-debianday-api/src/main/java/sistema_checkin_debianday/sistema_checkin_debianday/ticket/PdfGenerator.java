@@ -1,29 +1,37 @@
 package sistema_checkin_debianday.sistema_checkin_debianday.ticket;
 
-import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Base64;
+import java.util.Locale;
 
 import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
 
-import com.lowagie.text.Document;
-import com.lowagie.text.DocumentException;
-import com.lowagie.text.Element;
-import com.lowagie.text.Font;
-import com.lowagie.text.FontFactory;
-import com.lowagie.text.Image;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.pdf.PdfWriter;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 
 @Service
 public class PdfGenerator {
 
-    private final QRCodeService qrCodeService;
+    private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd 'de' MMMM 'de' yyyy", PT_BR);
+    private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm",
+            PT_BR);
 
-    public PdfGenerator(QRCodeService qrCodeService) {
+    private final QRCodeService qrCodeService;
+    private final SpringTemplateEngine templateEngine;
+
+    public PdfGenerator(QRCodeService qrCodeService, SpringTemplateEngine templateEngine) {
         this.qrCodeService = qrCodeService;
+        this.templateEngine = templateEngine;
     }
 
     public byte[] generateTicketPdf(Ticket ticket) {
@@ -35,86 +43,90 @@ public class PdfGenerator {
         }
     }
 
-    public void generateTicketPdfStream(Ticket ticket, java.io.OutputStream out) {
+    public void generateTicketPdfStream(Ticket ticket, OutputStream out) {
         try {
-            Document document = new Document();
-            PdfWriter.getInstance(document, out);
-            document.open();
-
-            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22, new Color(30, 58, 138));
-            Font sectionFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, new Color(30, 58, 138));
-            Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 11, new Color(17, 24, 39));
-            Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, new Color(17, 24, 39));
-            Font codeFont = FontFactory.getFont(FontFactory.COURIER, 10, new Color(75, 85, 99));
-            Font tagFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, new Color(220, 38, 38));
-
-            Paragraph title = new Paragraph("INGRESSO OFICIAL DEBIAN DAY 2026", titleFont);
-            title.setAlignment(Element.ALIGN_CENTER);
-            title.setSpacingAfter(20);
-            document.add(title);
-
-            if (ticket.getTicketCategory() != null) {
-                document.add(new Paragraph("Categoria: " + ticket.getTicketCategory().getName(), boldFont));
-                if (ticket.getTicketCategory().getEvent() != null) {
-                    document.add(new Paragraph("Evento: " + ticket.getTicketCategory().getEvent().getTitle(), normalFont));
-                    document.add(new Paragraph("Local: " + ticket.getTicketCategory().getEvent().getLocation(), normalFont));
-                }
-            }
-            document.add(new Paragraph("Status: " + ticket.getStatus(), normalFont));
-            document.add(new Paragraph("Código do Ingresso: " + ticket.getTicketCode(), codeFont));
-
-            // Render Tags
-            String tags = "";
-            if (ticket.getParticipant() != null && ticket.getParticipant().isSigaa()) {
-                tags += "[CREDENCIADO SIGAA]  ";
-            }
-            if (ticket.isWantsShirt()) {
-                tags += "[CAMISA ADQUIRIDA (Tamanho: " + ticket.getShirtSize() + ")]";
-            }
-            if (!tags.isEmpty()) {
-                Paragraph tagsPara = new Paragraph("\nTags: " + tags, tagFont);
-                tagsPara.setSpacingAfter(15);
-                document.add(tagsPara);
-            } else {
-                document.add(new Paragraph("\n"));
-            }
-
-            // Render Participant Details
-            if (ticket.getParticipant() != null) {
-                Paragraph sect = new Paragraph("DADOS DO CADASTRADO", sectionFont);
-                sect.setSpacingAfter(8);
-                document.add(sect);
-
-                document.add(new Paragraph("Nome Completo: " + ticket.getParticipant().getName(), normalFont));
-                
-                if (ticket.getParticipant().isLgpdAccepted()) {
-                    document.add(new Paragraph("E-mail: " + ticket.getParticipant().getEmail(), normalFont));
-                    document.add(new Paragraph("Telefone: " + (ticket.getParticipant().getTelefone() != null ? ticket.getParticipant().getTelefone() : "Não informado"), normalFont));
-                } else {
-                    document.add(new Paragraph("E-mail: (Oculto - Consentimento LGPD não fornecido)", normalFont));
-                    document.add(new Paragraph("Telefone: (Oculto - Consentimento LGPD não fornecido)", normalFont));
-                }
-
-                document.add(new Paragraph("CPF: " + (ticket.getParticipant().getCpf() != null ? ticket.getParticipant().getCpf() : "Não informado"), normalFont));
-                document.add(new Paragraph("Contato de Emergência: " + (ticket.getParticipant().getContato() != null ? ticket.getParticipant().getContato() : "Não informado"), normalFont));
-                document.add(new Paragraph("Cidade: " + (ticket.getParticipant().getCidade() != null ? ticket.getParticipant().getCidade() : "Não informado"), normalFont));
-                document.add(new Paragraph("Idade: " + (ticket.getParticipant().getIdade() != null ? ticket.getParticipant().getIdade() + " anos" : "Não informado"), normalFont));
-                document.add(new Paragraph("Escolaridade: " + (ticket.getParticipant().getEscolaridade() != null ? ticket.getParticipant().getEscolaridade() : "Não informado"), normalFont));
-                document.add(new Paragraph("Campus: " + (ticket.getParticipant().getCampus() != null ? ticket.getParticipant().getCampus() : "Não informado"), normalFont));
-            }
-
-            String qrContent = ticket.getQrCodePayload() != null ? ticket.getQrCodePayload() : ticket.getTicketCode();
-            if (qrContent != null && !qrContent.isEmpty()) {
-                byte[] qrCodeBytes = qrCodeService.generateQRCode(qrContent, 180, 180);
-                Image qrCodeImage = Image.getInstance(qrCodeBytes);
-                qrCodeImage.setAlignment(Element.ALIGN_CENTER);
-                qrCodeImage.setSpacingBefore(20);
-                document.add(qrCodeImage);
-            }
-
-            document.close();
-        } catch (DocumentException | IOException | com.google.zxing.WriterException e) {
+            String html = templateEngine.process("tickets/ticket", buildContext(ticket));
+            new PdfRendererBuilder()
+                    .useFastMode()
+                    .withHtmlContent(html, null)
+                    .toStream(out)
+                    .run();
+        } catch (Exception e) {
             throw new RuntimeException("Erro ao gerar o PDF do Ticket", e);
         }
+    }
+
+    private Context buildContext(Ticket ticket) throws Exception {
+        Context context = new Context(PT_BR);
+        User participant = ticket.getParticipant();
+        Event event = ticket.getTicketCategory() != null ? ticket.getTicketCategory().getEvent() : null;
+        String qrContent = ticket.getQrCodePayload() != null ? ticket.getQrCodePayload() : ticket.getTicketCode();
+        byte[] qrCodeBytes = qrCodeService.generateQRCode(qrContent != null ? qrContent : "N/A", 320, 320);
+
+        context.setVariable("ticket", ticket);
+        context.setVariable("participant", participant);
+        context.setVariable("event", event);
+        context.setVariable("category", ticket.getTicketCategory());
+        context.setVariable("qrCodeDataUri",
+                "data:image/png;base64," + Base64.getEncoder().encodeToString(qrCodeBytes));
+        context.setVariable("eventDate", formatEventDate(event));
+        context.setVariable("purchasedAt", formatDateTime(ticket.getPurchasedAt()));
+        context.setVariable("checkedInAt", formatDateTime(ticket.getCheckedInAt()));
+        context.setVariable("statusLabel", statusLabel(ticket.getStatus()));
+        context.setVariable("donationLabel", donationLabel(ticket.getDonationType()));
+        context.setVariable("email", visibleContact(participant, participant != null ? participant.getEmail() : null));
+        context.setVariable("phone",
+                visibleContact(participant, participant != null ? participant.getTelefone() : null));
+        return context;
+    }
+
+    private String visibleContact(User participant, String value) {
+        if (participant == null || !participant.isLgpdAccepted()) {
+            return "Oculto - consentimento LGPD não fornecido";
+        }
+        return value != null && !value.isBlank() ? value : "Não informado";
+    }
+
+    private String formatEventDate(Event event) {
+        if (event == null || event.getStartDateTime() == null) {
+            return "Data não informada";
+        }
+        LocalDateTime start = event.getStartDateTime();
+        LocalDateTime end = event.getEndDateTime();
+        if (end == null || start.toLocalDate().equals(end.toLocalDate())) {
+            return start.format(DATE_FORMAT);
+        }
+        if (start.getMonth().equals(end.getMonth()) && start.getYear() == end.getYear()) {
+            return start.getDayOfMonth() + " e " + end.getDayOfMonth() + " de "
+                    + start.format(DateTimeFormatter.ofPattern("MMMM 'de' yyyy", PT_BR));
+        }
+        return start.format(DATE_FORMAT) + " a " + end.format(DATE_FORMAT);
+    }
+
+    private String formatDateTime(LocalDateTime value) {
+        return value != null ? value.format(DATE_TIME_FORMAT) : "Não registrado";
+    }
+
+    private String statusLabel(TicketStatus status) {
+        if (status == null) {
+            return "Não informado";
+        }
+        return switch (status) {
+            case ISSUED -> "Ativo";
+            case USED -> "Credenciado";
+            case USED_OUT -> "Saída registrada";
+            case CANCELLED -> "Cancelado";
+            case REFUNDED -> "Reembolsado";
+        };
+    }
+
+    private String donationLabel(String donationType) {
+        if ("FOOD".equalsIgnoreCase(donationType)) {
+            return "2kg de alimento";
+        }
+        if ("PIX".equalsIgnoreCase(donationType)) {
+            return "PIX solidário";
+        }
+        return "Pendente no credenciamento";
     }
 }

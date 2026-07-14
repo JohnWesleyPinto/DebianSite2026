@@ -10,5 +10,6 @@ import java.util.Optional;
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Optional<Ticket> findByTicketCode(String ticketCode);
     List<Ticket> findByParticipantId(Long participantId);
+    List<Ticket> findByTicketCategory_Event_IdOrderByParticipant_NameAsc(Long eventId);
     boolean existsByParticipantIdAndTicketCategory_Event_Id(Long participantId, Long eventId);
 }

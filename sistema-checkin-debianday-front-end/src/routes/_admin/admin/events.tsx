@@ -13,6 +13,7 @@ import {
   useDeleteEventMutation,
 } from '@/features/events/hooks/useEvents'
 import { userService } from '@/features/auth/services/user.service'
+import { eventService } from '@/features/events/services/event.service'
 import { Combobox } from '@/components/ui/combobox'
 import { useLanguage } from '@/contexts/LanguageContext'
 import {
@@ -26,6 +27,7 @@ import {
   Loader2,
   AlertTriangle,
   FileEdit,
+  FileText,
 } from 'lucide-react'
 
 // Schema local para validação dos campos divididos de data e hora do evento
@@ -62,6 +64,10 @@ export const Route = createFileRoute('/_admin/admin/events')({
   component: AdminEventsPage,
 })
 
+const fieldClass = 'w-full bg-background border border-border rounded-xl px-4 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary transition-all text-sm font-medium'
+const labelClass = 'text-xs font-mono font-bold tracking-widest text-muted-foreground uppercase'
+const errorClass = 'text-xs text-destructive font-medium'
+
 function AdminEventsPage() {
   const { user: currentUser } = useAuth()
   const { language } = useLanguage()
@@ -70,6 +76,7 @@ function AdminEventsPage() {
   const [editingEventId, setEditingEventId] = useState<number | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [participantsPdfPendingId, setParticipantsPdfPendingId] = useState<number | null>(null)
 
   // Combobox state for organizer search
   const [organizerSearch, setOrganizerSearch] = useState('')
@@ -246,38 +253,71 @@ function AdminEventsPage() {
     })
   }
 
+  const getStatusLabel = (status: string) => {
+    const labels: Record<string, { pt: string; en: string }> = {
+      DRAFT: { pt: 'Rascunho', en: 'Draft' },
+      PUBLISHED: { pt: 'Publicado', en: 'Published' },
+      COMPLETED: { pt: 'Finalizado', en: 'Completed' },
+      CANCELLED: { pt: 'Cancelado', en: 'Cancelled' },
+    }
+    const label = labels[status]
+    if (!label) return status
+    return language === 'en-US' ? label.en : label.pt
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'PUBLISHED':
         return (
-          <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            {language === 'en-US' ? 'PUBLISHED' : 'PUBLICADO'}
+          <span className="bg-primary/10 text-primary border border-primary/20 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
+            {getStatusLabel(status)}
           </span>
         )
       case 'DRAFT':
         return (
-          <span className="bg-slate-500/20 text-slate-400 border border-slate-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            {language === 'en-US' ? 'DRAFT' : 'RASCUNHO'}
+          <span className="bg-secondary text-secondary-foreground border border-border px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
+            {getStatusLabel(status)}
           </span>
         )
       case 'CANCELLED':
         return (
-          <span className="bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            {language === 'en-US' ? 'CANCELLED' : 'CANCELADO'}
+          <span className="bg-destructive/10 text-destructive border border-destructive/25 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
+            {getStatusLabel(status)}
           </span>
         )
       case 'COMPLETED':
         return (
-          <span className="bg-purple-500/20 text-purple-400 border border-purple-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
-            {language === 'en-US' ? 'COMPLETED' : 'FINALIZADO'}
+          <span className="bg-muted text-foreground border border-border px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
+            {getStatusLabel(status)}
           </span>
         )
       default:
         return (
-          <span className="bg-slate-500/20 text-slate-400 border border-slate-500/30 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
+          <span className="bg-muted text-muted-foreground border border-border px-2.5 py-0.5 rounded-full text-xs font-bold font-mono">
             {status}
           </span>
         )
+    }
+  }
+
+  const openParticipantsPdf = async (eventId: number) => {
+    const tab = window.open('', '_blank')
+    setParticipantsPdfPendingId(eventId)
+    setErrorMsg(null)
+    try {
+      const blob = await eventService.getParticipantsPdf(eventId)
+      const url = window.URL.createObjectURL(blob)
+      if (tab) {
+        tab.location.href = url
+      } else {
+        window.location.href = url
+      }
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 60_000)
+    } catch (err: any) {
+      tab?.close()
+      setErrorMsg(err.message || 'Falha ao abrir lista de participantes')
+    } finally {
+      setParticipantsPdfPendingId(null)
     }
   }
 
@@ -288,13 +328,13 @@ function AdminEventsPage() {
       {/* Top Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">{language === 'en-US' ? 'Events' : 'Eventos'}</h1>
-          <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Manage events registered in the system' : 'Gerencie os eventos cadastrados no sistema'}</p>
+          <h1 className="text-3xl font-black tracking-tight text-foreground">{language === 'en-US' ? 'Events' : 'Eventos'}</h1>
+          <p className="text-muted-foreground text-sm mt-1">{language === 'en-US' ? 'Manage events registered in the system' : 'Gerencie os eventos cadastrados no sistema'}</p>
         </div>
 
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-primary/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{language === 'en-US' ? 'Create Event' : 'Criar Evento'}</span>
@@ -303,27 +343,27 @@ function AdminEventsPage() {
 
       {/* Alert Feedbacks */}
       {successMsg && (
-        <div className="p-4 bg-emerald-950/20 border border-emerald-900/50 rounded-xl text-emerald-400 text-sm flex items-center gap-2">
+        <div className="p-4 bg-primary/10 border border-primary/20 rounded-xl text-primary text-sm flex items-center gap-2">
           <span>{successMsg}</span>
         </div>
       )}
       {errorMsg && (
-        <div className="p-4 bg-red-950/20 border border-red-900/50 rounded-xl text-red-400 text-sm flex items-start gap-2">
+        <div className="p-4 bg-destructive/10 border border-destructive/25 rounded-xl text-destructive text-sm flex items-start gap-2">
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-4 bg-slate-900/40 p-4 border border-slate-800 rounded-2xl">
+      <div className="flex flex-col sm:flex-row gap-4 bg-card p-4 border border-border rounded-2xl">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={language === 'en-US' ? 'Search events by title, description or location...' : 'Buscar eventos por título, descrição ou local...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+            className="w-full bg-background border border-border rounded-xl pl-10 pr-4 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary transition-all text-sm font-medium"
           />
         </div>
       </div>
@@ -331,14 +371,14 @@ function AdminEventsPage() {
       {/* Events List / Table */}
       {isLoading ? (
         <div className="flex h-40 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : events && events.length > 0 ? (
-        <div className="bg-slate-900/20 border border-slate-850 rounded-3xl overflow-hidden shadow-xl">
+        <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-850 bg-slate-900/40 text-[10px] font-black text-slate-400 tracking-wider uppercase">
+                <tr className="border-b border-border bg-secondary text-[10px] font-black text-muted-foreground tracking-wider uppercase">
                   <th className="px-6 py-4">{language === 'en-US' ? 'Event' : 'Evento'}</th>
                   <th className="px-6 py-4">{language === 'en-US' ? 'Organizer' : 'Organizador'}</th>
                   <th className="px-6 py-4">{language === 'en-US' ? 'Location' : 'Local'}</th>
@@ -347,40 +387,52 @@ function AdminEventsPage() {
                   <th className="px-6 py-4 text-right">{language === 'en-US' ? 'Actions' : 'Ações'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-850/60">
+              <tbody className="divide-y divide-border">
                 {events.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-900/20 transition-all group">
+                  <tr key={event.id} className="hover:bg-muted/50 transition-all group">
                     <td className="px-6 py-4">
-                      <div className="font-bold text-white text-sm">{event.title}</div>
-                      <div className="text-slate-400 text-xs mt-0.5 line-clamp-1 max-w-xs">
+                      <div className="font-bold text-foreground text-sm">{event.title}</div>
+                      <div className="text-muted-foreground text-xs mt-0.5 line-clamp-1 max-w-xs">
                         {event.description}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-sm font-medium">
+                    <td className="px-6 py-4 text-foreground text-sm font-medium">
                       {event.organizer.name}
                     </td>
-                    <td className="px-6 py-4 text-slate-300 text-sm">
+                    <td className="px-6 py-4 text-foreground text-sm">
                       <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                         <span className="truncate max-w-[150px]">{event.location}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-xs font-semibold text-slate-400 space-y-1">
+                    <td className="px-6 py-4 text-xs font-semibold text-muted-foreground space-y-1">
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span>Início: {formatDate(event.startDateTime)}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                         <span>Fim: {formatDate(event.endDateTime)}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4">{getStatusBadge(event.status)}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => openEditModal(event)}
-                          className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
+	                        <button
+	                          onClick={() => openParticipantsPdf(event.id)}
+	                          disabled={participantsPdfPendingId !== null}
+	                          className="p-2 text-muted-foreground hover:text-foreground bg-secondary hover:bg-muted rounded-lg transition disabled:opacity-50"
+	                          title="Abrir lista de inscritos em PDF"
+	                        >
+	                          {participantsPdfPendingId === event.id ? (
+	                            <Loader2 className="w-4 h-4 animate-spin" />
+	                          ) : (
+	                            <FileText className="w-4 h-4" />
+	                          )}
+	                        </button>
+	                        <button
+	                          onClick={() => openEditModal(event)}
+                          className="p-2 text-muted-foreground hover:text-foreground bg-secondary hover:bg-muted rounded-lg transition"
                           title="Editar evento"
                         >
                           <Edit className="w-4 h-4" />
@@ -390,8 +442,8 @@ function AdminEventsPage() {
                           disabled={isStaffOnly}
                           className={`p-2 rounded-lg transition ${
                             isStaffOnly
-                              ? 'text-slate-600 bg-slate-900/10 cursor-not-allowed'
-                              : 'text-red-400 hover:text-white bg-red-950/20 hover:bg-red-900'
+                              ? 'text-muted-foreground/50 bg-muted/40 cursor-not-allowed'
+                              : 'text-destructive hover:text-destructive bg-destructive/10 hover:bg-destructive/15'
                           }`}
                           title={isStaffOnly ? 'Apenas administradores podem excluir' : 'Excluir evento'}
                         >
@@ -406,26 +458,26 @@ function AdminEventsPage() {
           </div>
         </div>
       ) : (
-        <div className="text-center py-12 border border-dashed border-slate-800 rounded-3xl bg-slate-900/10">
-          <p className="text-slate-400 text-sm">Nenhum evento encontrado.</p>
+        <div className="text-center py-12 border border-dashed border-border rounded-3xl bg-card">
+          <p className="text-muted-foreground text-sm">Nenhum evento encontrado.</p>
         </div>
       )}
 
       {/* Creation/Editing Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg bg-card border border-border rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-slate-850">
+            <div className="flex items-center justify-between px-6 py-5 border-b border-border">
               <div className="flex items-center gap-2">
-                <FileEdit className="w-5 h-5 text-red-500" />
-                <h3 className="text-lg font-bold text-white">
+                <FileEdit className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-bold text-foreground">
                   {editingEventId !== null ? 'Editar Evento' : 'Novo Evento'}
                 </h3>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="text-slate-400 hover:text-white transition cursor-pointer"
+                className="text-muted-foreground hover:text-foreground transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -434,54 +486,54 @@ function AdminEventsPage() {
             {/* Form */}
             <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-5">
               <div className="space-y-1">
-                <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                <label className={labelClass}>
                   Título
                 </label>
                 <input
                   type="text"
                   {...register('title')}
                   placeholder="Ex: DebianDay PB 2026"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  className={fieldClass}
                 />
                 {errors.title && (
-                  <p className="text-xs text-red-500 font-medium">{errors.title.message}</p>
+                  <p className={errorClass}>{errors.title.message}</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                <label className={labelClass}>
                   Descrição
                 </label>
                 <textarea
                   {...register('description')}
                   placeholder="Encontro anual da comunidade Debian..."
                   rows={3}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  className={fieldClass}
                 />
                 {errors.description && (
-                  <p className="text-xs text-red-500 font-medium">{errors.description.message}</p>
+                  <p className={errorClass}>{errors.description.message}</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                <label className={labelClass}>
                   Localização
                 </label>
                 <input
                   type="text"
                   {...register('location')}
                   placeholder="Ex: UFPB - Campus I, João Pessoa"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  className={fieldClass}
                 />
                 {errors.location && (
-                  <p className="text-xs text-red-500 font-medium">{errors.location.message}</p>
+                  <p className={errorClass}>{errors.location.message}</p>
                 )}
               </div>
 
               {/* Data e Hora de Início */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                  <label className={labelClass}>
                     Data de Início
                   </label>
                   <input
@@ -505,15 +557,15 @@ function AdminEventsPage() {
                         e.target.value = formatted
                       }
                     })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                    className={fieldClass}
                   />
                   {errors.startDate && (
-                    <p className="text-xs text-red-500 font-medium">{errors.startDate.message}</p>
+                    <p className={errorClass}>{errors.startDate.message}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                  <label className={labelClass}>
                     Horário de Início
                   </label>
                   <input
@@ -534,10 +586,10 @@ function AdminEventsPage() {
                         e.target.value = formatted
                       }
                     })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                    className={fieldClass}
                   />
                   {errors.startTime && (
-                    <p className="text-xs text-red-500 font-medium">{errors.startTime.message}</p>
+                    <p className={errorClass}>{errors.startTime.message}</p>
                   )}
                 </div>
               </div>
@@ -545,7 +597,7 @@ function AdminEventsPage() {
               {/* Data e Hora de Término */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                  <label className={labelClass}>
                     Data de Término
                   </label>
                   <input
@@ -569,15 +621,15 @@ function AdminEventsPage() {
                         e.target.value = formatted
                       }
                     })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                    className={fieldClass}
                   />
                   {errors.endDate && (
-                    <p className="text-xs text-red-500 font-medium">{errors.endDate.message}</p>
+                    <p className={errorClass}>{errors.endDate.message}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                  <label className={labelClass}>
                     Horário de Término
                   </label>
                   <input
@@ -598,10 +650,10 @@ function AdminEventsPage() {
                         e.target.value = formatted
                       }
                     })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                    className={fieldClass}
                   />
                   {errors.endTime && (
-                    <p className="text-xs text-red-500 font-medium">{errors.endTime.message}</p>
+                    <p className={errorClass}>{errors.endTime.message}</p>
                   )}
                 </div>
               </div>
@@ -619,36 +671,36 @@ function AdminEventsPage() {
               />
 
               <div className="space-y-1">
-                <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                <label className={labelClass}>
                   Status
                 </label>
                 <select
                   {...register('status')}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  className={fieldClass}
                 >
-                  <option value="DRAFT">Rascunho</option>
-                  <option value="PUBLISHED">Publicado</option>
-                  <option value="COMPLETED">Finalizado</option>
-                  <option value="CANCELLED">Cancelado</option>
+                  <option value="DRAFT">{getStatusLabel('DRAFT')}</option>
+                  <option value="PUBLISHED">{getStatusLabel('PUBLISHED')}</option>
+                  <option value="COMPLETED">{getStatusLabel('COMPLETED')}</option>
+                  <option value="CANCELLED">{getStatusLabel('CANCELLED')}</option>
                 </select>
                 {errors.status && (
-                  <p className="text-xs text-red-500 font-medium">{errors.status.message}</p>
+                  <p className={errorClass}>{errors.status.message}</p>
                 )}
               </div>
 
               {/* Actions */}
-              <div className="flex gap-3 justify-end pt-4 border-t border-slate-850">
+              <div className="flex gap-3 justify-end pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-5 py-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-750 text-white font-bold text-sm rounded-xl transition cursor-pointer"
+                  className="px-5 py-3 bg-secondary hover:bg-muted text-secondary-foreground font-bold text-sm rounded-xl transition cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {(createMutation.isPending || updateMutation.isPending) && (
                     <Loader2 className="w-4 h-4 animate-spin" />

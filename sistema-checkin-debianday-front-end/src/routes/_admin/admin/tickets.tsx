@@ -60,6 +60,8 @@ function AdminTicketsPage() {
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [pdfPendingId, setPdfPendingId] = useState<number | null>(null)
+  const [qrPendingId, setQrPendingId] = useState<number | null>(null)
 
   const [eventSearch, setEventSearch] = useState('')
   const { data: eventsList, isLoading: loadingEvents } = useQuery({
@@ -100,8 +102,8 @@ function AdminTicketsPage() {
   const createTicketMutation = useCreateTicketMutation()
   const updateTicketMutation = useUpdateTicketMutation()
   const deleteTicketMutation = useDeleteTicketMutation()
-  const { mutate: downloadPdf, isPending: downloadingPdf } = useDownloadTicketPdf()
-  const { mutate: downloadQr, isPending: downloadingQr } = useDownloadTicketQrCode()
+  const { mutate: downloadPdf } = useDownloadTicketPdf()
+  const { mutate: downloadQr } = useDownloadTicketQrCode()
 
   const createCatMutation = useCreateCategoryMutation()
   const updateCatMutation = useUpdateCategoryMutation()
@@ -139,6 +141,26 @@ function AdminTicketsPage() {
   const selectedTicketCategoryId = watchTicket('ticketCategoryId')
   const selectedParticipantId = watchTicket('participantId')
   const selectedEventId = watchCat('eventId')
+
+  const handleDownloadPdf = (ticketId: number) => {
+    setErrorMsg(null)
+    setPdfPendingId(ticketId)
+    downloadPdf(ticketId, {
+      onSuccess: () => setSuccessMsg('PDF baixado com sucesso.'),
+      onError: (err: any) => setErrorMsg(err.message || 'Falha ao baixar PDF.'),
+      onSettled: () => setPdfPendingId(null),
+    })
+  }
+
+  const handleDownloadQr = (ticketId: number) => {
+    setErrorMsg(null)
+    setQrPendingId(ticketId)
+    downloadQr(ticketId, {
+      onSuccess: () => setSuccessMsg('QR Code baixado com sucesso.'),
+      onError: (err: any) => setErrorMsg(err.message || 'Falha ao baixar QR Code.'),
+      onSettled: () => setQrPendingId(null),
+    })
+  }
 
   const openCreateTicket = () => {
     setEditingTicketId(null)
@@ -482,20 +504,30 @@ function AdminTicketsPage() {
                         <td className="px-6 py-4 text-right">
                           <div className="flex justify-end gap-2">
                             <button
-                              onClick={() => downloadPdf(ticket.id)}
-                              disabled={downloadingPdf}
-                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
+                              type="button"
+                              onClick={() => handleDownloadPdf(ticket.id)}
+                              disabled={pdfPendingId !== null}
+                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition disabled:opacity-50 disabled:cursor-wait"
                               title="Baixar PDF do Ingresso"
                             >
-                              <FileText className="w-4 h-4" />
+                              {pdfPendingId === ticket.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <FileText className="w-4 h-4" />
+                              )}
                             </button>
                             <button
-                              onClick={() => downloadQr(ticket.id)}
-                              disabled={downloadingQr}
-                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
+                              type="button"
+                              onClick={() => handleDownloadQr(ticket.id)}
+                              disabled={qrPendingId !== null}
+                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition disabled:opacity-50 disabled:cursor-wait"
                               title="Baixar QR Code"
                             >
-                              <QrCode className="w-4 h-4" />
+                              {qrPendingId === ticket.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <QrCode className="w-4 h-4" />
+                              )}
                             </button>
                             {ticket.wantsShirt && (
                               <button

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.export.ParticipantListPdfExporter;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketCategoryRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketCategoryResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketRequestDTO;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.time.LocalDateTime;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
@@ -30,6 +32,7 @@ public class TicketService {
     private final TicketMapper ticketMapper;
     private final TicketCategoryMapper ticketCategoryMapper;
     private final PdfGenerator pdfGenerator;
+    private final ParticipantListPdfExporter participantListPdfExporter;
     private final QRCodeService qrCodeService;
     private final UserRepository userRepository;
 
@@ -64,6 +67,22 @@ public class TicketService {
 
     public Optional<TicketResponseDTO> findTicketById(Long id) {
         return ticketRepository.findById(id).map(ticketMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] exportEventParticipantsPdf(Long eventId) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
+        List<ParticipantListPdfExporter.ParticipantRow> rows = ticketRepository
+                .findByTicketCategory_Event_IdOrderByParticipant_NameAsc(eventId)
+                .stream()
+                .map(this::toParticipantRow)
+                .collect(Collectors.toList());
+
+        return participantListPdfExporter.export(
+                "Lista de inscritos do evento",
+                event.getTitle() + " - " + event.getLocation(),
+                rows);
     }
 
     @Transactional
@@ -187,6 +206,28 @@ public class TicketService {
         }
     }
 
+    private ParticipantListPdfExporter.ParticipantRow toParticipantRow(Ticket ticket) {
+        User participant = ticket.getParticipant();
+        return new ParticipantListPdfExporter.ParticipantRow(
+                ParticipantListPdfExporter.value(ticket.getTicketCode()),
+                ParticipantListPdfExporter.value(participant != null ? participant.getName() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCpf() : null),
+                participant != null && participant.getIdade() != null ? participant.getIdade() + " anos" : "Não informado",
+                ParticipantListPdfExporter.value(participant != null ? participant.getEmail() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getTelefone() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getContato() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCidade() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getEscolaridade() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCampus() : null),
+                participant != null ? ParticipantListPdfExporter.yesNo(participant.isSigaa()) : "Não informado",
+                ParticipantListPdfExporter.value(ticket.getTicketCategory() != null ? ticket.getTicketCategory().getName() : null),
+                ParticipantListPdfExporter.value(ticket.getStatus()),
+                ticket.isWantsShirt() ? ParticipantListPdfExporter.value(ticket.getShirtSize()) : "Não",
+                ParticipantListPdfExporter.value(ticket.getDonationType()),
+                ParticipantListPdfExporter.dateTime(ticket.getPurchasedAt()),
+                ParticipantListPdfExporter.dateTime(ticket.getCheckedInAt()));
+    }
+
     @Transactional
     public TicketResponseDTO registerUserToEvent(Long eventId, User user) {
         return registerUserToEvent(eventId, user, null, null, null, null);
@@ -205,9 +246,13 @@ public class TicketService {
             String emergencyPhone,
             String professionalStatus,
             Boolean sigaa) {
-        // 1. Verify if event exists
-        eventRepository.findById(eventId)
+        // 1. Verify if event exists and registration is open
+        Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
+        LocalDateTime now = LocalDateTime.now();
+        if (now.isBefore(event.getStartDateTime().minusMinutes(30)) || now.isAfter(event.getEndDateTime())) {
+            throw new RuntimeException("Inscrições disponíveis apenas de 30 minutos antes do início até o fim do evento");
+        }
 
         // 2. Check if user is already registered for this event
         boolean alreadyRegistered = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(user.getId(), eventId);

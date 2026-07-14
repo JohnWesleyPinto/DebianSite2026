@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -85,7 +86,7 @@ public class CheckInIntegrationTest {
                                 .name("Operator User")
                                 .email("operator_" + testTimestamp + "@example.com")
                                 .passwordHash("hashedpassword")
-                                .role(UserRole.ORGANIZER)
+                                .role(UserRole.ADMIN)
                                 .contato("Operator Contato")
                                 .telefone("83911112222")
                                 .cpf(operatorUserCpf)
@@ -170,6 +171,47 @@ public class CheckInIntegrationTest {
 
                 Ticket updatedTicket = ticketRepository.findById(testTicket.getId()).orElseThrow();
                 assertEquals(TicketStatus.USED, updatedTicket.getStatus());
+        }
+
+        @Test
+        void deleteCheckOut_RecomputesTicketStatus() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("""
+                                                {
+                                                    "ticketId": %d,
+                                                    "type": "CHECK_IN"
+                                                }
+                                                """, testTicket.getId())))
+                                .andExpect(status().isCreated());
+
+                String checkoutResponse = mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("""
+                                                {
+                                                    "ticketId": %d,
+                                                    "type": "CHECK_OUT"
+                                                }
+                                                """, testTicket.getId())))
+                                .andExpect(status().isCreated())
+                                .andReturn()
+                                .getResponse()
+                                .getContentAsString();
+
+                Number checkoutId = com.jayway.jsonpath.JsonPath.read(checkoutResponse, "$.id");
+
+                mockMvc.perform(delete("/api/checkins/" + checkoutId.longValue())
+                                .header("Authorization", "Bearer " + operatorToken))
+                                .andExpect(status().isNoContent());
+
+                Ticket updatedTicket = ticketRepository.findById(testTicket.getId()).orElseThrow();
+                assertEquals(TicketStatus.USED, updatedTicket.getStatus());
+                assertNotNull(updatedTicket.getCheckedInAt());
+                assertNull(updatedTicket.getCheckedOutAt());
         }
 
         @Test

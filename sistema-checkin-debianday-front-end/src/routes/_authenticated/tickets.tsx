@@ -55,16 +55,16 @@ function TicketQrImage({ ticketId }: { ticketId: number }) {
 
   if (loading) {
     return (
-      <div className="w-24 h-24 flex items-center justify-center bg-muted border border-border rounded-2xl">
-        <Loader2 className="w-5 h-5 animate-spin text-primary" />
+      <div className="size-32 flex items-center justify-center bg-white border border-border rounded-2xl shadow-sm">
+        <Loader2 className="size-5 animate-spin text-primary" />
       </div>
     )
   }
 
   if (error || !imgUrl) {
     return (
-      <div className="w-24 h-24 flex items-center justify-center bg-muted border border-border rounded-2xl text-muted-foreground">
-        <QrCode className="w-6 h-6" />
+      <div className="size-32 flex items-center justify-center bg-white border border-border rounded-2xl text-muted-foreground shadow-sm">
+        <QrCode className="size-7" />
       </div>
     )
   }
@@ -73,7 +73,7 @@ function TicketQrImage({ ticketId }: { ticketId: number }) {
     <img
       src={imgUrl}
       alt="QR Code do Ingresso"
-      className="w-24 h-24 rounded-2xl border border-border bg-white p-1"
+      className="size-32 rounded-2xl border border-border bg-white p-2 shadow-sm"
     />
   )
 }
@@ -267,19 +267,22 @@ function TicketsPage() {
       </div>
 
       {myTickets.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
           {myTickets.map((ticket) => (
             <div
               key={ticket.id}
-              className="relative bg-card border border-border rounded-3xl overflow-hidden hover:border-primary/20 transition-all duration-300 group shadow-md"
+              className="relative bg-card border border-border rounded-3xl overflow-hidden shadow-lg shadow-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-xl"
             >
-              <div className="h-1.5 w-full bg-primary" />
+              <div className="absolute left-0 top-0 h-full w-2 bg-primary" />
+              <div className="absolute -right-4 top-28 size-8 rounded-full border border-border bg-background" />
+              <div className="absolute -right-4 bottom-28 size-8 rounded-full border border-border bg-background" />
 
-              <div className="p-8 space-y-6">
-                <div className="flex justify-between items-start flex-wrap gap-2">
-                  <div>
-                    <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase">{t('tickets.category')}</span>
-                    <h3 className="text-xl font-bold text-foreground mt-0.5">{ticket.ticketCategory.name}</h3>
+              <div className="p-6 pl-8 md:p-8 md:pl-10 space-y-6">
+                <div className="flex justify-between items-start flex-wrap gap-4">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-black text-primary tracking-widest uppercase">Debian Day PB 2026</span>
+                    <h3 className="text-2xl font-black text-foreground mt-1 leading-tight">{ticket.ticketCategory.name}</h3>
+                    <span className="mt-1 block text-[10px] font-black text-muted-foreground tracking-widest uppercase">{t('tickets.category')}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 items-center justify-end">
                     {getStatusBadge(ticket.status)}
@@ -296,20 +299,20 @@ function TicketsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-                  <div className="space-y-3 font-medium text-foreground/80 text-sm">
+                <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_160px] md:items-center rounded-2xl border border-dashed border-border bg-secondary/30 p-4">
+                  <div className="flex flex-col gap-3 font-medium text-foreground/80 text-sm">
                     <div className="flex items-center gap-3">
-                      <Calendar className="w-5 h-5 text-primary shrink-0" />
+                      <Calendar className="size-5 text-primary shrink-0" />
                       <span>{formatEventDate(ticket.ticketCategory.event.startDateTime, ticket.ticketCategory.event.endDateTime)}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <MapPin className="w-5 h-5 text-primary shrink-0" />
+                      <MapPin className="size-5 text-primary shrink-0" />
                       <span>{ticket.ticketCategory.event.location}</span>
                     </div>
                   </div>
 
                   {ticket.status !== 'CANCELLED' && (
-                    <div className="shrink-0 flex justify-center w-full sm:w-auto">
+                    <div className="shrink-0 flex justify-center rounded-2xl bg-white p-3 shadow-sm">
                       <TicketQrImage ticketId={ticket.id} />
                     </div>
                   )}
@@ -318,54 +321,55 @@ function TicketsPage() {
                 {/* Dados do Participante */}
                 <div className="pt-6 border-t border-border space-y-3">
                   <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase block">{language === 'en-US' ? 'ATTENDEE DETAILS' : 'DADOS DO PARTICIPANTE'}</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/80 font-medium">
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-foreground/80 font-medium">
+                    <div className="min-w-0 rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">{language === 'en-US' ? 'Name:' : 'Nome:'}</span>
-                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.name}</span>
+                      <span className="block font-bold text-foreground truncate">{ticket.participant.name}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                    <div className="min-w-0 rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">Email:</span>
-                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.email || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground truncate">{ticket.participant.email || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                    <div className="rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">CPF:</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.cpf || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground">{ticket.participant.cpf || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                    <div className="rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">{language === 'en-US' ? 'Phone:' : 'Telefone:'}</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.telefone || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground">{ticket.participant.telefone || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                    <div className="min-w-0 rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">{t('tickets.emergencyContact')}</span>
-                      <span className="font-bold text-foreground text-right truncate max-w-[200px]">{ticket.participant.contato || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground truncate">{ticket.participant.contato || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                    <div className="rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">{t('tickets.city')}</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.cidade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground">{ticket.participant.cidade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                    <div className="rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">{t('tickets.age')}</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.idade ? `${ticket.participant.idade} ${language === 'en-US' ? 'years' : 'anos'}` : (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground">{ticket.participant.idade ? `${ticket.participant.idade} ${language === 'en-US' ? 'years' : 'anos'}` : (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/50 sm:border-none">
+                    <div className="rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">{t('tickets.education')}</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.escolaridade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground">{ticket.participant.escolaridade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
-                    <div className="flex justify-between py-1 sm:col-span-2">
+                    <div className="rounded-xl bg-secondary/35 p-3 sm:col-span-2">
                       <span className="text-muted-foreground">{t('tickets.campus')}</span>
-                      <span className="font-bold text-foreground text-right">{ticket.participant.campus || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground">{ticket.participant.campus || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Banner Lembrete Alimento Solidário */}
-                <div className="p-4 bg-amber-50 border border-amber-200/60 rounded-2xl flex flex-col items-center gap-1.5 shadow-sm text-center">
-                  <span className="text-amber-850 font-bold text-xs flex items-center gap-1.5 justify-center">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" /> {t('tickets.solidaryBannerTitle')}
-                  </span>
-                  <p className="text-amber-800 text-xs leading-relaxed max-w-md">
-                    {t('tickets.solidaryBannerDesc')}
-                  </p>
+                <div className="p-4 bg-amber-50 border border-amber-200/60 rounded-2xl flex items-start gap-3 shadow-sm">
+                  <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="text-amber-900 font-bold text-xs block">{t('tickets.solidaryBannerTitle')}</span>
+                    <p className="text-amber-800 text-xs leading-relaxed">
+                      {t('tickets.solidaryBannerDesc')}
+                    </p>
+                  </div>
                 </div>
 
                 {/* Seção Adquirir Camisa Oficial */}
@@ -374,7 +378,7 @@ function TicketsPage() {
                     <img
                       src="/shirt-mockup.webp"
                       alt="Camisa Oficial"
-                      className="w-16 h-16 rounded-xl object-cover border border-border shrink-0 bg-white"
+                      className="size-16 rounded-xl object-cover border border-border shrink-0 bg-white"
                     />
                     <div className="flex-1 space-y-1">
                       <span className="font-bold text-xs text-emerald-800 block">{t('tickets.shirtAcquired')}</span>
@@ -391,7 +395,7 @@ function TicketsPage() {
                             alert('Erro ao carregar o comprovante.')
                           }
                         }}
-                        className="text-[11px] font-bold text-emerald-600 hover:text-emerald-850 hover:underline mt-1.5 block cursor-pointer"
+                        className="text-[11px] font-bold text-emerald-700 hover:underline mt-1.5 block cursor-pointer"
                       >
                         {t('tickets.shirtVerComprovante')}
                       </button>
@@ -402,7 +406,7 @@ function TicketsPage() {
                     <img
                       src="/shirt-mockup.webp"
                       alt="Camisa Oficial Debian Day PB 2026"
-                      className="w-16 h-16 rounded-xl object-cover cursor-pointer hover:scale-105 transition-all border border-border shrink-0 bg-white"
+                      className="size-16 rounded-xl object-cover cursor-pointer hover:scale-105 transition-all border border-border shrink-0 bg-white"
                       onClick={() => {
                         setShirtModalTicketId(ticket.id)
                         setShirtModalOpen(true)
@@ -421,22 +425,22 @@ function TicketsPage() {
                   </div>
                 )}
 
-                <div className="pt-6 border-t border-border flex flex-col sm:flex-row gap-4 items-center justify-between">
-                  <div>
+                <div className="pt-6 border-t border-dashed border-border flex flex-col sm:flex-row gap-4 items-center justify-between">
+                  <div className="min-w-0">
                     <span className="text-[10px] font-black text-muted-foreground tracking-widest uppercase">CÓDIGO DO INGRESSO</span>
-                    <p className="text-sm font-mono text-foreground/80 font-bold tracking-wider">{ticket.ticketCode}</p>
+                    <p className="truncate text-sm font-mono text-foreground/80 font-bold tracking-wider">{ticket.ticketCode}</p>
                   </div>
 
                   <div className="flex gap-2 w-full sm:w-auto">
                     <button
                       onClick={() => handleDownloadPdf(ticket.id)}
                       disabled={pdfPendingId !== null}
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-secondary hover:bg-primary/10 hover:text-primary active:bg-primary/25 border border-border text-secondary-foreground text-sm font-semibold rounded-xl transition cursor-pointer disabled:opacity-50"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-background hover:bg-primary/10 hover:text-primary active:bg-primary/25 border border-border text-secondary-foreground text-sm font-semibold rounded-xl transition cursor-pointer disabled:opacity-50"
                     >
                       {pdfPendingId === ticket.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
-                        <FileText className="w-4 h-4" />
+                        <FileText className="size-4" />
                       )}
                       <span>PDF</span>
                     </button>
@@ -444,12 +448,12 @@ function TicketsPage() {
                     <button
                       onClick={() => handleDownloadQr(ticket.id)}
                       disabled={qrPendingId !== null}
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-secondary hover:bg-primary/10 hover:text-primary active:bg-primary/25 border border-border text-secondary-foreground text-sm font-semibold rounded-xl transition cursor-pointer disabled:opacity-50"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/95 active:bg-primary/90 border border-primary text-primary-foreground text-sm font-semibold rounded-xl transition cursor-pointer disabled:opacity-50"
                     >
                       {qrPendingId === ticket.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
-                        <QrCode className="w-4 h-4" />
+                        <QrCode className="size-4" />
                       )}
                       <span>QR Code</span>
                     </button>

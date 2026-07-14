@@ -13,8 +13,10 @@ declare module 'axios' {
   }
 }
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -145,7 +147,6 @@ api.interceptors.response.use(
 )
 
 export async function fetchBlob(path: string): Promise<Blob> {
-  const baseURL = import.meta.env.VITE_API_URL || '/api'
   const token = useAuthStore.getState().accessToken
 
   const headers: HeadersInit = {}
@@ -153,7 +154,7 @@ export async function fetchBlob(path: string): Promise<Blob> {
     headers['Authorization'] = `Bearer ${token}`
   }
 
-  const response = await fetch(`${baseURL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'GET',
     headers,
   })

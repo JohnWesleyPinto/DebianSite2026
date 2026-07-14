@@ -10,6 +10,9 @@ import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.Activity
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.mapper.ActivityMapper;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.mapper.ActivityRegistrationMapper;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.export.ParticipantListPdfExporter;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.Ticket;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,9 +27,23 @@ public class ActivityService {
     private final ActivityMapper activityMapper;
     private final ActivityRegistrationMapper activityRegistrationMapper;
     private final sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService qrCodeService;
+    private final ParticipantListPdfExporter participantListPdfExporter;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
+
+    public byte[] generateQrCodeActivity(Long id) {
+        Activity activity = activityRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
+
+        String qrContent = frontendUrl + "/atividades/" + activity.getId() + "/registrar-presenca";
+
+        try {
+            return qrCodeService.generateQRCode(qrContent, 300, 300);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao gerar o QR Code da Atividade", e);
+        }
+    }
 
     public void generateQrCodeActivityStream(Long id, java.io.OutputStream outputStream) {
         Activity activity = activityRepository.findById(id)
@@ -65,6 +82,22 @@ public class ActivityService {
         return activityRepository.findById(id).map(activityMapper::toDto);
     }
 
+    @Transactional(readOnly = true)
+    public byte[] exportActivityParticipantsPdf(Long activityId) {
+        Activity activity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
+        List<ParticipantListPdfExporter.ParticipantRow> rows = activityRegistrationRepository
+                .findByActivityIdOrderByTicket_Participant_NameAsc(activityId)
+                .stream()
+                .map(this::toParticipantRow)
+                .collect(Collectors.toList());
+
+        return participantListPdfExporter.export(
+                "Lista de inscritos da atividade",
+                activity.getTitle() + " - " + activity.getLocation(),
+                rows);
+    }
+
     @Transactional
     public ActivityResponseDTO saveActivity(ActivityRequestDTO dto) {
         Activity activity = activityMapper.toEntity(dto);
@@ -92,6 +125,29 @@ public class ActivityService {
         return activityRegistrationRepository.findAll().stream()
                 .map(activityRegistrationMapper::toDto)
                 .collect(Collectors.toList());
+    }
+
+    private ParticipantListPdfExporter.ParticipantRow toParticipantRow(ActivityRegistration registration) {
+        Ticket ticket = registration.getTicket();
+        User participant = ticket != null ? ticket.getParticipant() : null;
+        return new ParticipantListPdfExporter.ParticipantRow(
+                ParticipantListPdfExporter.value(ticket != null ? ticket.getTicketCode() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getName() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCpf() : null),
+                participant != null && participant.getIdade() != null ? participant.getIdade() + " anos" : "Não informado",
+                ParticipantListPdfExporter.value(participant != null ? participant.getEmail() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getTelefone() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getContato() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCidade() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getEscolaridade() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCampus() : null),
+                participant != null ? ParticipantListPdfExporter.yesNo(participant.isSigaa()) : "Não informado",
+                ParticipantListPdfExporter.value(ticket != null && ticket.getTicketCategory() != null ? ticket.getTicketCategory().getName() : null),
+                ParticipantListPdfExporter.value(ticket != null ? ticket.getStatus() : null),
+                ticket != null && ticket.isWantsShirt() ? ParticipantListPdfExporter.value(ticket.getShirtSize()) : "Não",
+                ParticipantListPdfExporter.value(ticket != null ? ticket.getDonationType() : null),
+                ParticipantListPdfExporter.dateTime(registration.getRegisteredAt()),
+                ParticipantListPdfExporter.dateTime(registration.getCheckedInAt()));
     }
 
     public List<ActivityRegistrationResponseDTO> findRegistrationsByParticipantId(Long participantId) {
