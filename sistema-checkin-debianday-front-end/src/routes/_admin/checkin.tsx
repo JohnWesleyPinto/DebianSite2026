@@ -34,12 +34,13 @@ function CheckInPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { language } = useLanguage()
+  const isStaff = ['ADMIN', 'ORGANIZER', 'SUPPORT', 'CREDENCIADOR'].includes(user?.role || '')
 
   useEffect(() => {
-    if (user && user.role === 'PARTICIPANT') {
+    if (user && !isStaff) {
       navigate({ to: '/tickets' })
     }
-  }, [user, navigate])
+  }, [user, isStaff, navigate])
 
   const [checkInType, setCheckInType] = useState<'CHECK_IN' | 'CHECK_OUT'>('CHECK_IN')
   const [selectedActivityId, setSelectedActivityId] = useState<string>('')
@@ -261,7 +262,7 @@ function CheckInPage() {
     })
   }
 
-  if (user && user.role === 'PARTICIPANT') {
+  if (user && !isStaff) {
     return null
   }
 

@@ -9,7 +9,7 @@ import { registerSchema } from '../../../features/auth/schemas/auth.schema'
 import { z } from 'zod'
 
 const adminRegisterSchema = registerSchema.extend({
-  role: z.enum(['PARTICIPANT', 'CREDENCIADOR', 'SUPPORT', 'ORGANIZER', 'ADMIN']),
+  role: z.enum(['PARTICIPANT', 'PALESTRANTE', 'CREDENCIADOR', 'SUPPORT', 'ORGANIZER', 'ADMIN']),
 })
 import { useLanguage } from '@/contexts/LanguageContext'
 import {
@@ -142,6 +142,8 @@ function AdminUsersPage() {
         return 'bg-red-500/20 text-red-400 border-red-500/30'
       case 'ORGANIZER':
         return 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+      case 'PALESTRANTE':
+        return 'bg-amber-500/20 text-amber-400 border-amber-500/30'
       case 'SUPPORT':
         return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
       case 'CREDENCIADOR':
@@ -207,6 +209,7 @@ function AdminUsersPage() {
         >
           <option value="ALL">{language === 'en-US' ? 'All roles' : 'Todos os papéis'}</option>
           <option value="PARTICIPANT">{language === 'en-US' ? 'Participants' : 'Participantes'}</option>
+          <option value="PALESTRANTE">{language === 'en-US' ? 'Speakers' : 'Palestrantes'}</option>
           <option value="ORGANIZER">{language === 'en-US' ? 'Organizers' : 'Organizadores'}</option>
           <option value="SUPPORT">{language === 'en-US' ? 'Support' : 'Suporte'}</option>
           <option value="CREDENCIADOR">{language === 'en-US' ? 'Credential Staff' : 'Credenciadores'}</option>
@@ -401,6 +404,7 @@ function AdminUsersPage() {
                       {...register('role')}
                     >
                       <option value="PARTICIPANT">Participante (Geral)</option>
+                      <option value="PALESTRANTE">Palestrante</option>
                       <option value="CREDENCIADOR">Credenciador (Staff portaria)</option>
                       <option value="SUPPORT">Suporte (Staff geral)</option>
                       <option value="ORGANIZER">Organizador (Staff pleno)</option>

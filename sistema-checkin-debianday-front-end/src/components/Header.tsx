@@ -28,7 +28,7 @@ export const Header: React.FC = () => {
     window.location.href = import.meta.env.VITE_LANDING_URL || 'http://localhost:5000'
   }
 
-  const isStaff = user?.role && user.role !== 'PARTICIPANT'
+  const isStaff = ['ADMIN', 'ORGANIZER', 'SUPPORT', 'CREDENCIADOR'].includes(user?.role || '')
 
   const isAdminContext = location.pathname.startsWith('/admin') || location.pathname === '/checkin'
 
@@ -69,6 +69,8 @@ export const Header: React.FC = () => {
         return 'bg-primary/10 text-primary border-primary/25'
       case 'ORGANIZER':
         return 'bg-purple-100 text-purple-700 border-purple-200'
+      case 'PALESTRANTE':
+        return 'bg-amber-100 text-amber-700 border-amber-200'
       case 'SUPPORT':
         return 'bg-blue-100 text-blue-700 border-blue-200'
       case 'CREDENCIADOR':

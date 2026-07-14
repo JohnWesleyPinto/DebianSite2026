@@ -11,15 +11,17 @@ function AdminLayout() {
   const { isAuthenticated, isLoading, user } = useAuth()
   const navigate = useNavigate()
 
+  const isStaff = ['ADMIN', 'ORGANIZER', 'SUPPORT', 'CREDENCIADOR'].includes(user?.role || '')
+
   useEffect(() => {
     if (!isLoading) {
       if (!isAuthenticated) {
         navigate({ to: '/login' })
-      } else if (user?.role === 'PARTICIPANT') {
+      } else if (!isStaff) {
         navigate({ to: '/tickets' })
       }
     }
-  }, [isLoading, isAuthenticated, user, navigate])
+  }, [isLoading, isAuthenticated, isStaff, navigate])
 
   if (isLoading) {
     return (
@@ -32,7 +34,7 @@ function AdminLayout() {
     )
   }
 
-  if (!isAuthenticated || user?.role === 'PARTICIPANT') return null
+  if (!isAuthenticated || !isStaff) return null
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
