@@ -246,13 +246,9 @@ public class TicketService {
             String emergencyPhone,
             String professionalStatus,
             Boolean sigaa) {
-        // 1. Verify if event exists and registration is open
+        // 1. Verify if event exists
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
-        LocalDateTime now = LocalDateTime.now();
-        if (now.isBefore(event.getStartDateTime().minusMinutes(30)) || now.isAfter(event.getEndDateTime())) {
-            throw new RuntimeException("Inscrições disponíveis apenas de 30 minutos antes do início até o fim do evento");
-        }
 
         // 2. Check if user is already registered for this event
         boolean alreadyRegistered = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(user.getId(), eventId);

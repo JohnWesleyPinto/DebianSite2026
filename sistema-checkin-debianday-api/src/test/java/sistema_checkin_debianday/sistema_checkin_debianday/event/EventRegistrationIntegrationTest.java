@@ -151,7 +151,7 @@ public class EventRegistrationIntegrationTest {
         }
 
         @Test
-        void registerToEvent_BeforeWindow_ReturnsBadRequest() throws Exception {
+        void registerToEvent_BeforeEventStart_ReturnsCreated() throws Exception {
                 String token = jwtUtil.generateToken(testUser.getEmail());
                 testEvent.setStartDateTime(LocalDateTime.now().plusHours(2));
                 testEvent.setEndDateTime(LocalDateTime.now().plusHours(4));
@@ -159,8 +159,7 @@ public class EventRegistrationIntegrationTest {
 
                 mockMvc.perform(post("/api/events/" + testEvent.getId() + "/register")
                                 .header("Authorization", "Bearer " + token))
-                                .andExpect(status().isBadRequest())
-                                .andExpect(jsonPath("$.error").value("Inscrições disponíveis apenas de 30 minutos antes do início até o fim do evento"));
+                                .andExpect(status().isCreated());
         }
 
         @Test
