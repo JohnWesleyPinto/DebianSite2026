@@ -5,11 +5,35 @@ import { userService } from '../../../features/auth/services/user.service'
 import { useAuth } from '../../../features/auth/context/AuthContext'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { registerSchema } from '../../../features/auth/schemas/auth.schema'
 import { z } from 'zod'
 
-const adminRegisterSchema = registerSchema.extend({
+const onlyDigits = (value: string) => value.replace(/\D/g, '')
+
+const formatPhoneNumber = (value: string): string => {
+  const digits = onlyDigits(value).slice(0, 11)
+  if (digits.length <= 2) return digits ? `(${digits}` : ''
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+}
+
+const formatCpf = (value: string): string => {
+  const digits = onlyDigits(value).slice(0, 11)
+  if (digits.length <= 3) return digits
+  if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`
+  if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`
+}
+
+const adminRegisterSchema = z.object({
+  name: z.string().min(1, 'O nome é obrigatório').max(100, 'O nome deve ter no máximo 100 caracteres'),
+  email: z.string().min(1, 'O e-mail é obrigatório').email('E-mail inválido').max(100, 'O e-mail deve ter no máximo 100 caracteres'),
+  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
   role: z.enum(['PARTICIPANT', 'PALESTRANTE', 'CREDENCIADOR', 'SUPPORT', 'ORGANIZER', 'ADMIN']),
+  contato: z.string().max(100, 'O contato deve ter no máximo 100 caracteres').optional().or(z.literal('')),
+  telefone: z.string().max(15, 'O telefone deve ter no máximo 15 caracteres').optional().or(z.literal('')),
+  cpf: z.string().max(14, 'O CPF deve ter no máximo 14 caracteres').optional().or(z.literal('')),
+  cidade: z.string().max(100, 'A cidade deve ter no máximo 100 caracteres').optional().or(z.literal('')),
 })
 import { useLanguage } from '@/contexts/LanguageContext'
 import {
@@ -98,7 +122,11 @@ function AdminUsersPage() {
   const onSubmit = (data: any) => {
     setErrorMsg(null)
     setSuccessMsg(null)
-    createUser(data)
+    createUser({
+      ...data,
+      telefone: data.telefone ? onlyDigits(data.telefone) : undefined,
+      cpf: data.cpf ? onlyDigits(data.cpf) : undefined,
+    })
   }
 
   const handleDelete = (userId: number, name: string) => {
@@ -360,7 +388,11 @@ function AdminUsersPage() {
                     <input
                       placeholder="Apenas números"
                       className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-red-655 text-slate-200"
-                      {...register('cpf')}
+                      {...register('cpf', {
+                        onChange: (e) => {
+                          e.target.value = formatCpf(e.target.value)
+                        },
+                      })}
                     />
                   </div>
                   {errors.cpf && <span className="text-xs text-red-400 block mt-1">{errors.cpf.message}</span>}
@@ -374,7 +406,11 @@ function AdminUsersPage() {
                     <input
                       placeholder="Telefone contato"
                       className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-red-655 text-slate-200"
-                      {...register('telefone')}
+                      {...register('telefone', {
+                        onChange: (e) => {
+                          e.target.value = formatPhoneNumber(e.target.value)
+                        },
+                      })}
                     />
                   </div>
                   {errors.telefone && <span className="text-xs text-red-400 block mt-1">{errors.telefone.message}</span>}

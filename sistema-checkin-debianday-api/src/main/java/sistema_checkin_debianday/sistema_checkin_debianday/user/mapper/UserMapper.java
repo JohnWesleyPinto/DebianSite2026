@@ -45,6 +45,7 @@ public class UserMapper {
                 entity.getId(),
                 entity.getName(),
                 entity.getEmail(),
+                entity.getRole(),
                 entity.getCreatedAt(),
                 entity.getContato(),
                 entity.getTelefone(),
