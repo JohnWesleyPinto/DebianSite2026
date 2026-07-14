@@ -37,7 +37,9 @@ function ActivitiesPage() {
     )
   }
 
-  const myTickets = tickets?.filter(t => t.participant.id === user?.id && t.status === 'ISSUED') || []
+  const myTickets = tickets?.filter(t =>
+    t.participant.id === user?.id && !['CANCELLED', 'REFUNDED'].includes(t.status)
+  ) || []
   const hasTicket = myTickets.length > 0
   const myTicket = myTickets[0]
 
@@ -158,7 +160,7 @@ function ActivitiesPage() {
           <div className="space-y-2">
             <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Ingresso Requerido</h4>
             <p className="text-muted-foreground text-sm">
-              Você precisa possuir um ingresso ativo para se inscrever nas atividades do evento.
+              Você precisa possuir um ingresso válido para se inscrever nas atividades do evento.
               Por favor, garanta o seu ingresso na aba correspondente antes de continuar.
             </p>
             <Link
