@@ -27,7 +27,6 @@ import { eventService } from '@/features/events/services/event.service'
 import { userService } from '@/features/auth/services/user.service'
 import { ticketService } from '@/features/tickets/services/ticket.service'
 import { Combobox } from '@/components/ui/combobox'
-import { fetchBlob } from '@/lib/api'
 import {
   Search,
   Plus,
@@ -38,7 +37,6 @@ import {
   AlertTriangle,
   QrCode,
   FileText,
-  DollarSign,
   Ticket,
 } from 'lucide-react'
 
@@ -529,23 +527,6 @@ function AdminTicketsPage() {
                                 <QrCode className="w-4 h-4" />
                               )}
                             </button>
-                            {ticket.wantsShirt && (
-                              <button
-                                onClick={async () => {
-                                  try {
-                                    const blob = await fetchBlob(`/tickets/${ticket.id}/receipt`)
-                                    const url = URL.createObjectURL(blob)
-                                    window.open(url, '_blank')
-                                  } catch (err) {
-                                    alert('Erro ao carregar o comprovante.')
-                                  }
-                                }}
-                                className="p-2 text-emerald-400 hover:text-white bg-emerald-950/20 hover:bg-emerald-900 border border-emerald-500/20 rounded-lg transition"
-                                title="Visualizar Comprovante do PIX"
-                              >
-                                <DollarSign className="w-4 h-4" />
-                              </button>
-                            )}
                             <button
                               onClick={() => openEditTicket(ticket)}
                               className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"

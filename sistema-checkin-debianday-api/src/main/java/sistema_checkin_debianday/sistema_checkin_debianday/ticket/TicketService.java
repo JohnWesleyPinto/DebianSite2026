@@ -51,7 +51,8 @@ public class TicketService {
                     .filter(t -> t.getTicketCode().toLowerCase().contains(cleanSearch)
                             || t.getParticipant().getName().toLowerCase().contains(cleanSearch)
                             || t.getParticipant().getEmail().toLowerCase().contains(cleanSearch)
-                            || (t.getParticipant().getCpf() != null && t.getParticipant().getCpf().contains(cleanSearch)))
+                            || (t.getParticipant().getCpf() != null
+                                    && t.getParticipant().getCpf().contains(cleanSearch)))
                     .collect(Collectors.toList());
         }
         return tickets.stream()
@@ -229,7 +230,8 @@ public class TicketService {
                 ParticipantListPdfExporter.value(participant != null ? participant.getName() : null),
                 ParticipantListPdfExporter.value(participant != null ? participant.getCpf() : null),
                 participant != null ? ParticipantListPdfExporter.yesNo(participant.isSigaa()) : "Não informado",
-                ParticipantListPdfExporter.value(ticket.getTicketCategory() != null ? ticket.getTicketCategory().getName() : null),
+                ParticipantListPdfExporter
+                        .value(ticket.getTicketCategory() != null ? ticket.getTicketCategory().getName() : null),
                 ParticipantListPdfExporter.value(ticket.getStatus()),
                 ticket.isWantsShirt() ? ParticipantListPdfExporter.value(ticket.getShirtSize()) : "Não",
                 ParticipantListPdfExporter.value(ticket.getDonationType()));
@@ -254,17 +256,13 @@ public class TicketService {
             String professionalStatus,
             String company,
             Boolean sigaa) {
-        // 1. Verify if event exists
-        Event event = eventRepository.findByIdAndDeletedAtIsNull(eventId)
-                .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
 
-        // 2. Check if user is already registered for this event
-        boolean alreadyRegistered = ticketRepository.existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(user.getId(), eventId);
+        boolean alreadyRegistered = ticketRepository
+                .existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(user.getId(), eventId);
         if (alreadyRegistered) {
             throw new RuntimeException("Usuário já está inscrito neste evento");
         }
 
-        // Update user profile fields if provided
         boolean userUpdated = false;
         if (emergencyPhone != null && !emergencyPhone.isBlank()) {
             user.setEmergencyPhone(emergencyPhone);
@@ -299,8 +297,8 @@ public class TicketService {
                 .filter(c -> {
                     String name = c.getName().toLowerCase();
                     return name.contains("padrão") || name.contains("padrao") ||
-                           name.contains("standard") || name.contains("gratuito") ||
-                           name.contains("free") || name.contains("geral");
+                            name.contains("standard") || name.contains("gratuito") ||
+                            name.contains("free") || name.contains("geral");
                 })
                 .findFirst()
                 .orElseGet(() -> categories.stream()
@@ -322,7 +320,7 @@ public class TicketService {
                 .build();
 
         Ticket savedTicket = ticketRepository.save(ticket);
-        
+
         // Generate QR code payload
         String qrCodeText = frontendUrl + "/confirmar/presenca/entrada/" + savedTicket.getId();
         savedTicket.setQrCodePayload(qrCodeText);
@@ -332,34 +330,15 @@ public class TicketService {
     }
 
     @Transactional
-    public TicketResponseDTO orderShirt(Long id, String shirtSize, org.springframework.web.multipart.MultipartFile receipt) {
+    public TicketResponseDTO orderShirt(Long id, String shirtSize) {
         Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
 
-        String filename = "ticket-" + id + "-receipt";
-        String originalFilename = receipt.getOriginalFilename();
-        if (originalFilename != null && originalFilename.contains(".")) {
-            filename += originalFilename.substring(originalFilename.lastIndexOf("."));
-        } else {
-            filename += ".png";
-        }
-
-        try {
-            java.nio.file.Path uploadDir = java.nio.file.Paths.get("uploads");
-            if (!java.nio.file.Files.exists(uploadDir)) {
-                java.nio.file.Files.createDirectories(uploadDir);
-            }
-            java.nio.file.Path filePath = uploadDir.resolve(filename);
-            java.nio.file.Files.copy(receipt.getInputStream(), filePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            
-            ticket.setWantsShirt(true);
-            ticket.setShirtSize(shirtSize);
-            ticket.setShirtReceiptUrl("/uploads/" + filename);
-            Ticket saved = ticketRepository.save(ticket);
-            return ticketMapper.toDto(saved);
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao salvar comprovante de pagamento: " + e.getMessage(), e);
-        }
+        ticket.setWantsShirt(true);
+        ticket.setShirtSize(shirtSize);
+        ticket.setShirtReceiptUrl(null);
+        Ticket saved = ticketRepository.save(ticket);
+        return ticketMapper.toDto(saved);
     }
 
     public java.util.Optional<byte[]> getShirtReceipt(Long id) {

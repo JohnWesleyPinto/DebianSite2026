@@ -13,6 +13,7 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventStatus;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.EducationLevel;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
 
@@ -57,7 +58,7 @@ class PdfGeneratorTest {
                 .cpf("12345678901")
                 .cidade("João Pessoa")
                 .idade(28)
-                .escolaridade("Superior completo")
+                .escolaridade(EducationLevel.SUPERIOR_COMPLETO)
                 .college("UFPB")
                 .sigaa(true)
                 .lgpdAccepted(true)

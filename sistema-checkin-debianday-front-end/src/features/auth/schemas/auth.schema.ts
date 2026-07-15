@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { educationLevelValues } from '../education'
 
 export const loginSchema = z.object({
   email: z.string().min(1, 'O e-mail é obrigatório').email('E-mail inválido'),
@@ -38,7 +39,7 @@ export const registerSchema = z.object({
     .min(1, 'A cidade é obrigatória')
     .max(100, 'A cidade deve ter no máximo 100 caracteres'),
   idade: z.number(),
-  escolaridade: z.string(),
+  escolaridade: z.enum(educationLevelValues),
   college: z.string(),
   company: z.string().optional().or(z.literal('')),
   sigaa: z.boolean().default(false),

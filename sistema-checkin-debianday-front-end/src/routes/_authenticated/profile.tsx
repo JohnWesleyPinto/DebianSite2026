@@ -7,6 +7,7 @@ import { useAuth } from '../../features/auth/context/AuthContext'
 import { userService } from '../../features/auth/services/user.service'
 import { useMutation } from '@tanstack/react-query'
 import { User, Phone, MapPin, CreditCard, Lock, Mail, Loader2, CheckCircle2, AlertCircle, Cake, GraduationCap, Building2 } from 'lucide-react'
+import { educationLevelValues, educationOptions } from '../../features/auth/education'
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '')
 
@@ -67,7 +68,7 @@ const profileSchema = z.object({
     (val) => val === '' ? undefined : val,
     z.coerce.number().int('A idade deve ser um número inteiro').min(0, 'A idade não pode ser negativa').max(120, 'A idade deve ter no máximo 120 anos').optional(),
   ),
-  escolaridade: z.string().max(100, 'A escolaridade deve ter no máximo 100 caracteres').optional().or(z.literal('')),
+  escolaridade: z.enum(educationLevelValues).optional().or(z.literal('')),
   college: z.string().max(100, 'A instituição de ensino deve ter no máximo 100 caracteres').optional().or(z.literal('')),
   company: z.string().max(100, 'A empresa deve ter no máximo 100 caracteres').optional().or(z.literal('')),
 })
@@ -110,7 +111,7 @@ function ProfilePage() {
         cpf: onlyDigits(data.cpf || ''),
         cidade: data.cidade,
         idade: data.idade,
-        escolaridade: data.escolaridade,
+        escolaridade: data.escolaridade || undefined,
         college: data.college,
         company: data.company,
       }
@@ -260,11 +261,17 @@ function ProfilePage() {
               <label className={labelClass}>Escolaridade</label>
               <div className="relative">
                 <GraduationCap className={iconClass} />
-                <input
-                  placeholder="Ex.: Ensino superior"
+                <select
                   className={fieldClass}
                   {...register('escolaridade')}
-                />
+                >
+                  <option value="">Selecione a escolaridade</option>
+                  {educationOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               {errors.escolaridade && <span className="text-xs text-destructive block mt-1">{errors.escolaridade.message}</span>}
             </div>

@@ -253,7 +253,7 @@ public class AuthorizationIntegrationTest {
                     "cidade": "João Pessoa",
                     "lgpdAccepted": true,
                     "idade": 30,
-                    "escolaridade": "Superior",
+                    "escolaridade": "SUPERIOR_COMPLETO",
                     "college": "IFPB"
                 }
                 """.formatted(email, cpf);

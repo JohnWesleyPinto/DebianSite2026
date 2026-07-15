@@ -298,7 +298,7 @@ public class CheckInIntegrationTest {
                                     "cidade": "João Pessoa",
                                     "lgpdAccepted": true,
                                     "idade": 30,
-                                    "escolaridade": "Superior",
+                                    "escolaridade": "SUPERIOR_COMPLETO",
                                     "college": "IFPB"
                                 }
                                 """, email, freshUserCpf);
@@ -330,7 +330,7 @@ public class CheckInIntegrationTest {
                                     "cidade": "João Pessoa",
                                     "lgpdAccepted": true,
                                     "idade": 30,
-                                    "escolaridade": "Superior",
+                                    "escolaridade": "SUPERIOR_COMPLETO",
                                     "college": "IFPB"
                                 }
                                 """, testTimestamp, formattedCpf);

@@ -31,9 +31,10 @@ export interface MetricsResponse {
 }
 
 export const metricsService = {
-  get: async (from?: string, to?: string): Promise<MetricsResponse> => {
+  get: async (eventId?: number, from?: string, to?: string): Promise<MetricsResponse> => {
     const response = await api.get<MetricsResponse>('/metrics', {
       params: {
+        ...(eventId ? { eventId } : {}),
         ...(from ? { from } : {}),
         ...(to ? { to } : {}),
       },

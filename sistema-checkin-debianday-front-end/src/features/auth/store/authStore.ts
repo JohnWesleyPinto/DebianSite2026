@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { EducationLevel } from '../education'
 
 export interface User {
   id: number
@@ -13,7 +14,7 @@ export interface User {
   cpf: string
   cidade: string
   idade?: number
-  escolaridade?: string
+  escolaridade?: EducationLevel
   college?: string
   company?: string
   sigaa?: boolean

@@ -130,9 +130,8 @@ public class TicketController {
     @PreAuthorize("@sec.canAccessTicket(#id)")
     public ResponseEntity<TicketResponseDTO> orderShirt(
             @PathVariable Long id,
-            @RequestParam("shirtSize") String shirtSize,
-            @RequestParam("receipt") org.springframework.web.multipart.MultipartFile receipt) {
-        TicketResponseDTO updated = ticketService.orderShirt(id, shirtSize, receipt);
+            @RequestParam("shirtSize") String shirtSize) {
+        TicketResponseDTO updated = ticketService.orderShirt(id, shirtSize);
         return ResponseEntity.ok(updated);
     }
 

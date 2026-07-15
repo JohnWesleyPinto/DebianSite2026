@@ -2,7 +2,9 @@ package sistema_checkin_debianday.sistema_checkin_debianday.user.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.EducationLevel;
 
 public record RegisterRequestDTO(
         @NotBlank(message = "O nome é obrigatório")
@@ -41,8 +43,8 @@ public record RegisterRequestDTO(
         @jakarta.validation.constraints.NotNull(message = "A idade é obrigatória")
         Integer idade,
 
-        @NotBlank(message = "A escolaridade é obrigatória")
-        String escolaridade,
+        @NotNull(message = "A escolaridade é obrigatória")
+        EducationLevel escolaridade,
 
         @NotBlank(message = "A instituição de ensino é obrigatória")
         String college,

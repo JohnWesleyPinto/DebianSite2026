@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { type RegisterInput } from '../features/auth/schemas/auth.schema'
+import { educationLevelValues, educationOptions } from '../features/auth/education'
 import { useRegister } from '../features/auth/hooks/useAuthActions'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { User, Mail, Lock, Phone, MapPin, ShieldAlert, CreditCard, Loader2, GraduationCap, Building2 } from 'lucide-react'
@@ -56,10 +57,9 @@ const registerFormSchema = z.object({
     .string()
     .min(1, 'A cidade é obrigatória')
     .max(100, 'A cidade deve ter no máximo 100 caracteres'),
-  escolaridade: z
-    .string()
-    .min(1, 'A escolaridade é obrigatória')
-    .max(100, 'A escolaridade deve ter no máximo 100 caracteres'),
+  escolaridade: z.enum(educationLevelValues).or(z.literal('')).refine((value) => value !== '', {
+    message: 'A escolaridade é obrigatória',
+  }),
   college: z
     .string()
     .min(1, 'A instituição de ensino é obrigatória')
@@ -155,7 +155,7 @@ function RegisterComponent() {
       cpf: onlyDigits(data.cpf),
       cidade: data.cidade,
       idade: calculatedAge,
-      escolaridade: data.escolaridade,
+      escolaridade: data.escolaridade as RegisterInput['escolaridade'],
       college: data.college,
       company: '',
       sigaa: false,
@@ -286,11 +286,17 @@ function RegisterComponent() {
               </label>
               <div className="relative">
                 <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
-                <input
-                  placeholder={language === 'en-US' ? 'Higher education' : 'Ex.: Ensino superior'}
-                  className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground placeholder-muted-foreground/50 transition"
+                <select
+                  className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground transition"
                   {...formRegister('escolaridade')}
-                />
+                >
+                  <option value="">{language === 'en-US' ? 'Select education' : 'Selecione a escolaridade'}</option>
+                  {educationOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               {errors.escolaridade && <span className="text-xs text-primary block mt-1">{errors.escolaridade.message}</span>}
             </div>

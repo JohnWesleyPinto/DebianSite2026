@@ -105,11 +105,9 @@ export const ticketService = {
   orderShirt: async (
     id: number,
     shirtSize: string,
-    receiptFile: File,
   ): Promise<TicketResponse> => {
     const formData = new FormData()
     formData.append('shirtSize', shirtSize)
-    formData.append('receipt', receiptFile)
     const response = await api.post<TicketResponse>(`/tickets/${id}/shirt`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',

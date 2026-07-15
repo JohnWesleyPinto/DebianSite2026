@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { userService } from '../../../features/auth/services/user.service'
 import { useAuth } from '../../../features/auth/context/AuthContext'
+import { educationLabel } from '../../../features/auth/education'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -270,7 +271,7 @@ function AdminUsersPage() {
                   {u.cidade && <p><span className="font-bold text-slate-400">Cidade:</span> {u.cidade}</p>}
                   {u.college && <p><span className="font-bold text-slate-400">Instituição:</span> {u.college}</p>}
                   {u.idade && <p><span className="font-bold text-slate-400">Idade:</span> {u.idade} anos</p>}
-                  {u.escolaridade && <p><span className="font-bold text-slate-400">Escolaridade:</span> {u.escolaridade}</p>}
+                  {u.escolaridade && <p><span className="font-bold text-slate-400">Escolaridade:</span> {educationLabel(u.escolaridade)}</p>}
                   <p className="flex flex-wrap items-center gap-1.5 pt-1.5">
                     <span className="font-bold text-slate-400">LGPD:</span>
                     {u.lgpdAccepted ? (

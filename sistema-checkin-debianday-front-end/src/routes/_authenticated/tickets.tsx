@@ -10,6 +10,7 @@ import {
   useRegisterToEventMutation,
 } from '../../features/events/hooks/useEvents'
 import { useAuth } from '../../features/auth/context/AuthContext'
+import { educationLabel } from '../../features/auth/education'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2, X, Wheat } from 'lucide-react'
 import { useState, useEffect } from 'react'
@@ -122,10 +123,7 @@ function TicketsPage() {
   // Shirt Modal States
   const [shirtModalOpen, setShirtModalOpen] = useState(false)
   const [shirtModalTicketId, setShirtModalTicketId] = useState<number | null>(null)
-  const [shirtStep, setShirtStep] = useState<'details' | 'payment'>('details')
   const [selectedSize, setSelectedSize] = useState<string>('')
-  const [receiptFile, setReceiptFile] = useState<File | null>(null)
-  const [receiptPreview, setReceiptPreview] = useState<string | null>(null)
 
   const handleDownloadPdf = (ticketId: number) => {
     setPdfPendingId(ticketId)
@@ -355,7 +353,7 @@ function TicketsPage() {
                     </div>
                     <div className="rounded-xl bg-secondary/35 p-3">
                       <span className="text-muted-foreground">{t('tickets.education')}</span>
-                      <span className="block font-bold text-foreground">{ticket.participant.escolaridade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="block font-bold text-foreground">{educationLabel(ticket.participant.escolaridade) || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="rounded-xl bg-secondary/35 p-3 sm:col-span-2">
                       <span className="text-muted-foreground">{t('tickets.college')}</span>
@@ -388,20 +386,6 @@ function TicketsPage() {
                       <p className="text-emerald-700 text-[11px] leading-normal">
                         {t('tickets.shirtTamanho')} <strong>{ticket.shirtSize}</strong>. {t('tickets.shirtRetire')}
                       </p>
-                      <button
-                        onClick={async () => {
-                          try {
-                            const blob = await fetchBlob(`/tickets/${ticket.id}/receipt`)
-                            const url = URL.createObjectURL(blob)
-                            window.open(url, '_blank')
-                          } catch (err) {
-                            alert('Erro ao carregar o comprovante.')
-                          }
-                        }}
-                        className="text-[11px] font-bold text-emerald-700 hover:underline mt-1.5 block cursor-pointer"
-                      >
-                        {t('tickets.shirtVerComprovante')}
-                      </button>
                     </div>
                   </div>
                 ) : (
@@ -413,10 +397,7 @@ function TicketsPage() {
                       onClick={() => {
                         setShirtModalTicketId(ticket.id)
                         setShirtModalOpen(true)
-                        setShirtStep('details')
                         setSelectedSize('')
-                        setReceiptFile(null)
-                        setReceiptPreview(null)
                       }}
                     />
                     <div className="flex-1 text-center sm:text-left space-y-1">
@@ -539,191 +520,74 @@ function TicketsPage() {
               <X className="w-5 h-5" />
             </button>
 
-            {shirtStep === 'details' ? (
-              <div className="space-y-6">
-                <div className="text-center">
-                  <h3 className="font-bold text-lg text-foreground">Camisa Oficial Debian Day PB 2026</h3>
-                  <p className="text-xs text-muted-foreground mt-1">Selecione seu tamanho ideal consultando a tabela de medidas abaixo</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                  <div className="flex flex-col items-center gap-2">
-                    <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Visual da Camisa</span>
-                    <img
-                      src="/shirt-mockup.webp"
-                      alt="Mockup Camisa"
-                      className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white p-2"
-                    />
-                  </div>
-                  <div className="flex flex-col items-center gap-2">
-                    <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Tabela de Medidas</span>
-                    <img
-                      src="/medidas-camisas.png"
-                      alt="Tabela de Medidas"
-                      className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <label className="text-sm font-semibold text-foreground block text-center">Escolha seu tamanho:</label>
-                  <div className="flex justify-center gap-2.5 flex-wrap">
-                    {['P', 'M', 'G', 'GG', 'XGG', 'XXGG'].map((size) => (
-                      <button
-                        key={size}
-                        onClick={() => setSelectedSize(size)}
-                        className={`px-4 py-2 text-sm font-bold rounded-xl border transition-all cursor-pointer ${
-                          selectedSize === size
-                            ? 'bg-primary border-primary text-primary-foreground shadow-md'
-                            : 'bg-background border-border text-foreground hover:border-primary/50'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => setShirtStep('payment')}
-                  disabled={!selectedSize}
-                  className="w-full py-3 bg-primary hover:bg-primary/95 text-primary-foreground font-bold rounded-xl transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center mt-2 shadow-md"
-                >
-                  Avançar para o Pagamento (Tamanho: {selectedSize || 'Nenhum'})
-                </button>
+            <div className="space-y-6">
+              <div className="text-center">
+                <h3 className="font-bold text-lg text-foreground">Camisa Oficial Debian Day PB 2026</h3>
+                <p className="text-xs text-muted-foreground mt-1">Informe seu tamanho apenas para demonstrar interesse. Nenhum pagamento será solicitado agora.</p>
               </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="text-center">
-                  <h3 className="font-bold text-lg text-foreground">Pagamento via PIX</h3>
-                  <p className="text-xs text-muted-foreground mt-1">Efetue o pagamento de R$ 40,00 e envie o comprovante</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <div className="flex flex-col items-center gap-2">
+                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Visual da Camisa</span>
+                  <img
+                    src="/shirt-mockup.webp"
+                    alt="Mockup Camisa"
+                    className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white p-2"
+                  />
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center border border-border p-6 rounded-2xl bg-secondary/15">
-                  <div className="flex flex-col items-center gap-3">
-                    <span className="text-xs font-semibold text-muted-foreground">QR Code PIX</span>
-                    {/* Simulated Pix QR Code Box */}
-                    <div className="w-40 h-40 bg-white border border-border rounded-2xl p-2 flex items-center justify-center relative group">
-                      <QrCode className="w-32 h-32 text-slate-800" />
-                      <div className="absolute inset-0 bg-slate-900/5 backdrop-blur-[0.5px] rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase block">Chave PIX (E-mail)</span>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          readOnly
-                          value="debiandaypb@ufpb.br"
-                          className="flex-1 bg-background border border-border rounded-xl px-3 py-2 text-xs font-mono text-foreground focus:outline-none"
-                        />
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText('debiandaypb@ufpb.br')
-                            alert('Chave PIX copiada!')
-                          }}
-                          className="px-3 py-2 bg-secondary border border-border text-foreground hover:bg-muted text-xs font-bold rounded-xl transition cursor-pointer"
-                        >
-                          Copiar
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase block">Valor</span>
-                      <p className="text-xl font-mono font-bold text-foreground">R$ 40,00</p>
-                    </div>
-                  </div>
+                <div className="flex flex-col items-center gap-2">
+                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Tabela de Medidas</span>
+                  <img
+                    src="/medidas-camisas.png"
+                    alt="Tabela de Medidas"
+                    className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white"
+                  />
                 </div>
+              </div>
 
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest block">Anexar Comprovante de Pagamento</label>
-                  <div className="border-2 border-dashed border-border rounded-2xl p-6 text-center hover:border-primary/50 transition relative">
-                    <input
-                      type="file"
-                      accept="image/*,application/pdf"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0]
-                        if (file) {
-                          setReceiptFile(file)
-                          if (file.type.startsWith('image/')) {
-                            setReceiptPreview(URL.createObjectURL(file))
-                          } else {
-                            setReceiptPreview(null)
-                          }
-                        }
-                      }}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                    />
-                    {receiptFile ? (
-                      <div className="space-y-3 relative z-20">
-                        {receiptPreview && (
-                          <img
-                            src={receiptPreview}
-                            alt="Preview do comprovante"
-                            className="max-h-24 mx-auto rounded-lg object-contain border border-border"
-                          />
-                        )}
-                        <p className="text-xs font-semibold text-foreground truncate max-w-xs mx-auto">
-                          {receiptFile.name}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setReceiptFile(null)
-                            setReceiptPreview(null)
-                          }}
-                          className="text-xs font-bold text-primary hover:underline"
-                        >
-                          Remover arquivo
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="space-y-2 text-muted-foreground">
-                        <FileText className="w-8 h-8 mx-auto opacity-50" />
-                        <p className="text-xs font-semibold">Clique ou arraste o comprovante aqui</p>
-                        <p className="text-[10px] opacity-75">Formatos suportados: PNG, JPG, PDF (Max. 5MB)</p>
-                      </div>
-                    )}
-                  </div>
+              <div className="space-y-3">
+                <label className="text-sm font-semibold text-foreground block text-center">Escolha seu tamanho:</label>
+                <div className="flex justify-center gap-2.5 flex-wrap">
+                  {['P', 'M', 'G', 'GG', 'XGG', 'XXGG'].map((size) => (
+                    <button
+                      key={size}
+                      onClick={() => setSelectedSize(size)}
+                      className={`px-4 py-2 text-sm font-bold rounded-xl border transition-all cursor-pointer ${
+                        selectedSize === size
+                          ? 'bg-primary border-primary text-primary-foreground shadow-md'
+                          : 'bg-background border-border text-foreground hover:border-primary/50'
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
                 </div>
+              </div>
 
-                <div className="flex gap-4">
-                  <button
-                    onClick={() => setShirtStep('details')}
-                    className="flex-1 py-3 bg-secondary border border-border text-foreground hover:bg-muted font-bold rounded-xl transition cursor-pointer text-center"
-                  >
-                    Voltar
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (shirtModalTicketId && selectedSize && receiptFile) {
-                        orderShirt(
-                          { id: shirtModalTicketId, shirtSize: selectedSize, receiptFile },
-                          {
-                            onSuccess: () => {
-                              setShirtModalOpen(false)
-                              alert('Comprovante enviado com sucesso! Sua tag de camisa aparecerá no ingresso após a confirmação.')
-                            },
-                            onError: (err: any) => {
-                              alert('Erro ao enviar comprovante: ' + (err.response?.data?.error || err.message))
-                            },
-                          }
-                        )
+              <button
+                onClick={() => {
+                  if (shirtModalTicketId && selectedSize) {
+                    orderShirt(
+                      { id: shirtModalTicketId, shirtSize: selectedSize },
+                      {
+                        onSuccess: () => {
+                          setShirtModalOpen(false)
+                          alert('Interesse na camisa registrado com sucesso.')
+                        },
+                        onError: (err: any) => {
+                          alert('Erro ao registrar interesse: ' + (err.response?.data?.error || err.message))
+                        },
                       }
-                    }}
-                    disabled={!receiptFile || orderingShirt}
-                    className="flex-1 py-3 bg-primary hover:bg-primary/95 disabled:bg-primary/50 text-primary-foreground font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
-                  >
-                    {orderingShirt && <Loader2 className="w-4 h-4 animate-spin" />}
-                    <span>Confirmar Pagamento</span>
-                  </button>
-                </div>
-              </div>
-            )}
+                    )
+                  }
+                }}
+                disabled={!selectedSize || orderingShirt}
+                className="w-full py-3 bg-primary hover:bg-primary/95 text-primary-foreground font-bold rounded-xl transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 text-center mt-2 shadow-md"
+              >
+                {orderingShirt && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Registrar interesse (Tamanho: {selectedSize || 'Nenhum'})</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

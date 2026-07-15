@@ -108,7 +108,7 @@ public class V3__SeedDevTestData extends BaseJavaMigration {
                 RETURNING id
                 """,
                 name, email, passwordHash, role, phone, phone, cpf, "Joao Pessoa - PB", 25,
-                "Ensino superior", "College Dev", phone, "Estudante universitario",
+                "SUPERIOR_COMPLETO", "College Dev", phone, "Estudante universitario",
                 false, true, true, true, true, now);
     }
 
