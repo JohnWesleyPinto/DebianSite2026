@@ -20,14 +20,7 @@ class ParticipantListPdfExporterTest {
                 "Lista de inscritos do evento",
                 "Debian Day 2026",
                 List.of(new ParticipantListPdfExporter.ParticipantRow(
-                        "TICKET-1",
-                        "Ada Lovelace",
-                        "12345678901",
-                        "Sim",
-                        "Entrada Solidária",
-                        "ISSUED",
-                        "GG",
-                        "FOOD")));
+                        "Ada Lovelace")));
 
         assertThat(pdf).startsWith("%PDF".getBytes());
         try (PDDocument document = PDDocument.load(pdf)) {
@@ -36,8 +29,13 @@ class ParticipantListPdfExporterTest {
                     .contains("Lista de inscritos do evento")
                     .contains("Debian Day 2026")
                     .contains("Ada Lovelace")
-                    .contains("12345678901")
-                    .contains("Entrada Solidária");
+                    .doesNotContain("CPF")
+                    .doesNotContain("Ticket")
+                    .doesNotContain("SIGAA")
+                    .doesNotContain("Status")
+                    .doesNotContain("Camisa")
+                    .doesNotContain("Doação")
+                    .doesNotContain("Categoria");
         }
     }
 

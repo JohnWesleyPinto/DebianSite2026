@@ -68,7 +68,7 @@ function AdminMetricsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <MetricCard icon={Ticket} label="Inscritos no filtro" value={data?.totalRegistrations ?? 0} />
+        <MetricCard icon={Ticket} label="Inscritos no total" value={data?.totalRegistrations ?? 0} />
         <MetricCard icon={CalendarDays} label="Inscritos no período" value={data?.periodRegistrations ?? 0} />
         <MetricCard icon={Shirt} label="Interessados em camisa" value={data?.shirtInterests.length ?? 0} />
       </div>

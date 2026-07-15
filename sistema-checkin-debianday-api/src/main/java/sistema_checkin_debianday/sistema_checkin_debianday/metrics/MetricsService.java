@@ -16,11 +16,12 @@ public class MetricsService {
     public MetricsResponse getMetrics(Long eventId, LocalDate from, LocalDate to) {
         LocalDateTime fromDateTime = from != null ? from.atStartOfDay() : null;
         LocalDateTime toDateTime = to != null ? to.plusDays(1).atStartOfDay() : null;
-        long registrations = countPeriod(eventId, fromDateTime, toDateTime);
+        long totalRegistrations = metricsRepository.countTickets(eventId);
+        long periodRegistrations = countPeriod(eventId, fromDateTime, toDateTime);
 
         return new MetricsResponse(
-                registrations,
-                registrations,
+                totalRegistrations,
+                periodRegistrations,
                 metricsRepository.eventVacancies(eventId),
                 metricsRepository.activityVacancies(eventId),
                 metricsRepository.shirtInterests(eventId));

@@ -64,6 +64,11 @@ const registerFormSchema = z.object({
     .string()
     .min(1, 'A instituição de ensino é obrigatória')
     .max(100, 'A instituição de ensino deve ter no máximo 100 caracteres'),
+  company: z
+    .string()
+    .max(100, 'A empresa deve ter no máximo 100 caracteres')
+    .optional()
+    .or(z.literal('')),
   dataNascimento: z
     .string()
     .min(1, 'A data de nascimento é obrigatória')
@@ -105,6 +110,7 @@ function RegisterComponent() {
       cidade: '',
       escolaridade: '',
       college: '',
+      company: '',
       dataNascimento: '',
       lgpdAccepted: false,
       optInNetworking: false,
@@ -157,7 +163,7 @@ function RegisterComponent() {
       idade: calculatedAge,
       escolaridade: data.escolaridade as RegisterInput['escolaridade'],
       college: data.college,
-      company: '',
+      company: data.company || '',
       sigaa: false,
       lgpdAccepted: data.lgpdAccepted,
       optInNetworking: data.optInNetworking,
@@ -314,6 +320,24 @@ function RegisterComponent() {
                 />
               </div>
               {errors.college && <span className="text-xs text-primary block mt-1">{errors.college.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                {language === 'en-US' ? 'Company' : 'Empresa'}{' '}
+                <span className="text-muted-foreground/60 normal-case font-normal">
+                  {language === 'en-US' ? '(Optional)' : '(Opcional)'}
+                </span>
+              </label>
+              <div className="relative">
+                <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
+                <input
+                  placeholder={language === 'en-US' ? 'Where you work' : 'Onde você trabalha'}
+                  className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground placeholder-muted-foreground/50 transition"
+                  {...formRegister('company')}
+                />
+              </div>
+              {errors.company && <span className="text-xs text-primary block mt-1">{errors.company.message}</span>}
             </div>
 
             <div className="space-y-1">

@@ -135,14 +135,7 @@ public class ActivityService {
         Ticket ticket = registration.getTicket();
         User participant = ticket != null ? ticket.getParticipant() : null;
         return new ParticipantListPdfExporter.ParticipantRow(
-                ParticipantListPdfExporter.value(ticket != null ? ticket.getTicketCode() : null),
-                ParticipantListPdfExporter.value(participant != null ? participant.getName() : null),
-                ParticipantListPdfExporter.value(participant != null ? participant.getCpf() : null),
-                participant != null ? ParticipantListPdfExporter.yesNo(participant.isSigaa()) : "Não informado",
-                ParticipantListPdfExporter.value(ticket != null && ticket.getTicketCategory() != null ? ticket.getTicketCategory().getName() : null),
-                ParticipantListPdfExporter.value(ticket != null ? ticket.getStatus() : null),
-                ticket != null && ticket.isWantsShirt() ? ParticipantListPdfExporter.value(ticket.getShirtSize()) : "Não",
-                ParticipantListPdfExporter.value(ticket != null ? ticket.getDonationType() : null));
+                ParticipantListPdfExporter.value(participant != null ? participant.getName() : null));
     }
 
     public List<ActivityRegistrationResponseDTO> findRegistrationsByParticipantId(Long participantId) {
