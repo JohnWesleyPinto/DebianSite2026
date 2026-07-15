@@ -66,7 +66,18 @@
             background: #fafafa;
         }
 
-        .w-name { width: 100%; }
+        .w-present { width: 7%; text-align: center; }
+        .w-name { width: 24%; }
+        .w-cpf { width: 12%; }
+        .w-ticket { width: 17%; }
+        .w-small { width: 8%; }
+        .w-category { width: 10%; }
+        .checkbox {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border: 1px solid #333333;
+        }
     </style>
 </head>
 <body>
@@ -84,12 +95,28 @@
 <table>
     <thead>
     <tr>
+        <th class="w-present">Presente</th>
         <th class="w-name">Nome</th>
+        <th class="w-cpf">CPF</th>
+        <th class="w-ticket">Ticket</th>
+        <th class="w-small">SIGAA</th>
+        <th class="w-small">Status</th>
+        <th class="w-small">Camisa</th>
+        <th class="w-small">Doação</th>
+        <th class="w-category">Categoria</th>
     </tr>
     </thead>
     <tbody>
     <tr th:each="row : ${rows}">
+        <td class="w-present"><span class="checkbox"></span></td>
         <td th:text="${row.participantName}">Nome</td>
+        <td th:text="${row.cpf}">CPF</td>
+        <td th:text="${row.ticketCode}">Ticket</td>
+        <td th:text="${row.sigaa}">SIGAA</td>
+        <td th:text="${row.ticketStatus}">Status</td>
+        <td th:text="${row.shirt}">Camisa</td>
+        <td th:text="${row.donationType}">Doação</td>
+        <td th:text="${row.ticketCategory}">Categoria</td>
     </tr>
     </tbody>
 </table>

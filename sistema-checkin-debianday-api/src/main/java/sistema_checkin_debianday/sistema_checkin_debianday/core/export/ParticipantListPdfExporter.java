@@ -46,7 +46,14 @@ public class ParticipantListPdfExporter {
     }
 
     public record ParticipantRow(
-            String participantName
+            String participantName,
+            String cpf,
+            String ticketCode,
+            String sigaa,
+            String ticketStatus,
+            String shirt,
+            String donationType,
+            String ticketCategory
     ) {}
 
     public static String value(Object value) {

@@ -226,7 +226,17 @@ public class TicketService {
     private ParticipantListPdfExporter.ParticipantRow toParticipantRow(Ticket ticket) {
         User participant = ticket.getParticipant();
         return new ParticipantListPdfExporter.ParticipantRow(
-                ParticipantListPdfExporter.value(participant != null ? participant.getName() : null));
+                ParticipantListPdfExporter.value(participant != null ? participant.getName() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCpf() : null),
+                ParticipantListPdfExporter.value(ticket.getTicketCode()),
+                participant != null ? ParticipantListPdfExporter.yesNo(participant.isSigaa()) : "Não informado",
+                ParticipantListPdfExporter.value(ticket.getStatus()),
+                ticket.isWantsShirt()
+                        ? ParticipantListPdfExporter.value(ticket.getShirtSize())
+                        : "Não",
+                ParticipantListPdfExporter.value(ticket.getDonationType()),
+                ParticipantListPdfExporter.value(
+                        ticket.getTicketCategory() != null ? ticket.getTicketCategory().getName() : null));
     }
 
     @Transactional
