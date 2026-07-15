@@ -115,6 +115,7 @@ function TicketsPage() {
   // Custom Registration Fields
   const [emergencyPhone, setEmergencyPhone] = useState('')
   const [professionalStatus, setProfessionalStatus] = useState('')
+  const [company, setCompany] = useState('')
   const [sigEventosChecked, setSigEventosChecked] = useState(false)
   const [modalFormError, setModalFormError] = useState<string | null>(null)
 
@@ -146,6 +147,7 @@ function TicketsPage() {
     setTermsAccepted(false)
     setEmergencyPhone('')
     setProfessionalStatus('')
+    setCompany('')
     setSigEventosChecked(false)
     setModalFormError(null)
     setDonationModalOpen(true)
@@ -174,6 +176,7 @@ function TicketsPage() {
         donationType: 'FOOD_OR_PIX',
         emergencyPhone,
         professionalStatus,
+        company,
         sigaa: sigEventosChecked,
       },
       {
@@ -355,8 +358,8 @@ function TicketsPage() {
                       <span className="block font-bold text-foreground">{ticket.participant.escolaridade || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                     <div className="rounded-xl bg-secondary/35 p-3 sm:col-span-2">
-                      <span className="text-muted-foreground">{t('tickets.campus')}</span>
-                      <span className="block font-bold text-foreground">{ticket.participant.campus || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
+                      <span className="text-muted-foreground">{t('tickets.college')}</span>
+                      <span className="block font-bold text-foreground">{ticket.participant.college || (language === 'en-US' ? 'Not informed' : 'Não informado')}</span>
                     </div>
                   </div>
                 </div>
@@ -833,6 +836,20 @@ function TicketsPage() {
                     Servidor Público
                   </option>
                 </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  {language === 'en-US' ? 'Company' : 'Empresa onde trabalha'}
+                </label>
+                <input
+                  type="text"
+                  placeholder={language === 'en-US' ? 'Company name' : 'Nome da empresa'}
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value.slice(0, 100))}
+                  maxLength={100}
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground text-sm"
+                />
               </div>
 
               {/* Academic/sigEventos Checkbox */}

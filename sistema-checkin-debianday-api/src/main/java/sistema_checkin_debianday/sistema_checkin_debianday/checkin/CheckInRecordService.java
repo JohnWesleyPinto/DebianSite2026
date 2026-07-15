@@ -82,17 +82,17 @@ public class CheckInRecordService {
         User operator = authenticatedUser;
 
         if (request.ticketId() != null) {
-            ticket = ticketRepository.findById(request.ticketId())
+            ticket = ticketRepository.findByIdAndDeletedAtIsNull(request.ticketId())
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
         } else if (request.cpf() != null && !request.cpf().isBlank()) {
             String cleanedCpf = request.cpf().replaceAll("\\D", "");
             User participant = userRepository.findByCpf(cleanedCpf)
                     .orElseThrow(() -> new RuntimeException("Usuário com este CPF não cadastrado"));
-            ticket = ticketRepository.findByParticipantId(participant.getId()).stream()
+            ticket = ticketRepository.findByParticipantIdAndDeletedAtIsNull(participant.getId()).stream()
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
         } else if (request.scannedByUserId() != null) {
-            ticket = ticketRepository.findByParticipantId(request.scannedByUserId()).stream()
+            ticket = ticketRepository.findByParticipantIdAndDeletedAtIsNull(request.scannedByUserId()).stream()
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
         }
@@ -153,13 +153,13 @@ public class CheckInRecordService {
     }
 
     private Activity getActivity(Long activityId) {
-        return activityRepository.findById(activityId)
+        return activityRepository.findByIdAndDeletedAtIsNull(activityId)
                 .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
     }
 
     private void processActivityCheckIn(Ticket ticket, Activity activity, CheckInType type) {
         ActivityRegistration registration = activityRegistrationRepository
-                .findByTicketIdAndActivityId(ticket.getId(), activity.getId())
+                .findByTicketIdAndActivityIdAndDeletedAtIsNull(ticket.getId(), activity.getId())
                 .orElseGet(() -> ActivityRegistration.builder()
                         .ticket(ticket)
                         .activity(activity)
@@ -186,7 +186,7 @@ public class CheckInRecordService {
     }
 
     private void refreshTicketEventStatus(Long ticketId) {
-        Ticket ticket = ticketRepository.findById(ticketId)
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
         List<CheckInRecord> records = checkInRecordRepository
                 .findByTicketIdAndActivityIsNullAndSuccessTrueOrderByTimestampAsc(ticketId);

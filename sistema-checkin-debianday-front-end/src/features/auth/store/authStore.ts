@@ -14,7 +14,8 @@ export interface User {
   cidade: string
   idade?: number
   escolaridade?: string
-  campus?: string
+  college?: string
+  company?: string
   sigaa?: boolean
   lgpdAccepted?: boolean
 }

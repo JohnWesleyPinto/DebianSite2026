@@ -3,6 +3,7 @@ package sistema_checkin_debianday.sistema_checkin_debianday.user;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -55,7 +56,10 @@ public class User implements UserDetails {
     private String escolaridade;
 
     @Column(length = 100)
-    private String campus;
+    private String college;
+
+    @Column(length = 100)
+    private String company;
 
     @Column(name = "emergency_phone", length = 20)
     private String emergencyPhone;
@@ -86,6 +90,10 @@ public class User implements UserDetails {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

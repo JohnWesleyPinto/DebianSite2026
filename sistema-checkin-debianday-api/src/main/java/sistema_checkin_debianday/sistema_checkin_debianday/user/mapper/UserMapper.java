@@ -27,7 +27,8 @@ public class UserMapper {
                 .cidade(dto.cidade())
                 .idade(dto.idade())
                 .escolaridade(dto.escolaridade())
-                .campus(dto.campus())
+                .college(dto.college())
+                .company(dto.company())
                 .emergencyPhone(dto.emergencyPhone())
                 .professionalStatus(dto.professionalStatus())
                 .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
@@ -53,7 +54,8 @@ public class UserMapper {
                 entity.getCidade(),
                 entity.getIdade(),
                 entity.getEscolaridade(),
-                entity.getCampus(),
+                entity.getCollege(),
+                entity.getCompany(),
                 entity.getEmergencyPhone(),
                 entity.getProfessionalStatus(),
                 entity.isSigaa(),
@@ -98,8 +100,11 @@ public class UserMapper {
         if (dto.escolaridade() != null) {
             entity.setEscolaridade(dto.escolaridade());
         }
-        if (dto.campus() != null) {
-            entity.setCampus(dto.campus());
+        if (dto.college() != null) {
+            entity.setCollege(dto.college());
+        }
+        if (dto.company() != null) {
+            entity.setCompany(dto.company());
         }
         if (dto.emergencyPhone() != null) {
             entity.setEmergencyPhone(dto.emergencyPhone());

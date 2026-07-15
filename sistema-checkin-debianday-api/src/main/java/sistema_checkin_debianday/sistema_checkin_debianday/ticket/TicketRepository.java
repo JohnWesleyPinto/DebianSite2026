@@ -9,7 +9,9 @@ import java.util.Optional;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Optional<Ticket> findByTicketCode(String ticketCode);
-    List<Ticket> findByParticipantId(Long participantId);
-    List<Ticket> findByTicketCategory_Event_IdOrderByParticipant_NameAsc(Long eventId);
-    boolean existsByParticipantIdAndTicketCategory_Event_Id(Long participantId, Long eventId);
+    Optional<Ticket> findByIdAndDeletedAtIsNull(Long id);
+    List<Ticket> findByDeletedAtIsNull();
+    List<Ticket> findByParticipantIdAndDeletedAtIsNull(Long participantId);
+    List<Ticket> findByTicketCategory_Event_IdAndDeletedAtIsNullOrderByParticipant_NameAsc(Long eventId);
+    boolean existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(Long participantId, Long eventId);
 }

@@ -522,7 +522,7 @@ function AdminEventsPage() {
                 <input
                   type="text"
                   {...register('location')}
-                  placeholder="Ex: UFPB - Campus I, João Pessoa"
+                  placeholder="Ex: UFPB, João Pessoa"
                   className={fieldClass}
                 />
                 {errors.location && (

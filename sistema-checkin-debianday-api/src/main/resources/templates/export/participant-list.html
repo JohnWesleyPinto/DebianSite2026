@@ -66,18 +66,11 @@
             background: #fafafa;
         }
 
-        .w-ticket { width: 7%; }
-        .w-name { width: 12%; }
-        .w-cpf { width: 7%; }
-        .w-age { width: 4%; }
-        .w-email { width: 12%; }
-        .w-phone { width: 8%; }
-        .w-emergency { width: 9%; }
-        .w-city { width: 7%; }
-        .w-education { width: 8%; }
-        .w-campus { width: 7%; }
-        .w-small { width: 5%; }
-        .w-status { width: 7%; }
+        .w-ticket { width: 18%; }
+        .w-name { width: 22%; }
+        .w-cpf { width: 14%; }
+        .w-small { width: 8%; }
+        .w-status { width: 14%; }
     </style>
 </head>
 <body>
@@ -98,20 +91,11 @@
         <th class="w-ticket">Ticket</th>
         <th class="w-name">Nome</th>
         <th class="w-cpf">CPF</th>
-        <th class="w-age">Idade</th>
-        <th class="w-email">E-mail</th>
-        <th class="w-phone">Telefone</th>
-        <th class="w-emergency">Emergência</th>
-        <th class="w-city">Cidade</th>
-        <th class="w-education">Escolaridade</th>
-        <th class="w-campus">Campus</th>
         <th class="w-small">SIGAA</th>
         <th class="w-status">Categoria</th>
         <th class="w-status">Status</th>
         <th class="w-small">Camisa</th>
         <th class="w-status">Doação</th>
-        <th class="w-status">Inscrição</th>
-        <th class="w-status">Check-in</th>
     </tr>
     </thead>
     <tbody>
@@ -119,20 +103,11 @@
         <td th:text="${row.ticketCode}">Ticket</td>
         <td th:text="${row.participantName}">Nome</td>
         <td th:text="${row.cpf}">CPF</td>
-        <td th:text="${row.age}">Idade</td>
-        <td th:text="${row.email}">E-mail</td>
-        <td th:text="${row.phone}">Telefone</td>
-        <td th:text="${row.emergencyContact}">Emergência</td>
-        <td th:text="${row.city}">Cidade</td>
-        <td th:text="${row.education}">Escolaridade</td>
-        <td th:text="${row.campus}">Campus</td>
         <td th:text="${row.sigaa}">SIGAA</td>
         <td th:text="${row.ticketCategory}">Categoria</td>
         <td th:text="${row.ticketStatus}">Status</td>
         <td th:text="${row.shirt}">Camisa</td>
         <td th:text="${row.donation}">Doação</td>
-        <td th:text="${row.registeredAt}">Inscrição</td>
-        <td th:text="${row.checkedInAt}">Check-in</td>
     </tr>
     </tbody>
 </table>

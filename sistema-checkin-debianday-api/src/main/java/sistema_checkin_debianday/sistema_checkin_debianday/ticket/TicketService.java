@@ -44,7 +44,7 @@ public class TicketService {
     }
 
     public List<TicketResponseDTO> findAllTickets(String search) {
-        List<Ticket> tickets = ticketRepository.findAll();
+        List<Ticket> tickets = ticketRepository.findByDeletedAtIsNull();
         if (search != null && !search.isBlank()) {
             String cleanSearch = search.toLowerCase().trim();
             tickets = tickets.stream()
@@ -60,21 +60,21 @@ public class TicketService {
     }
 
     public List<TicketResponseDTO> findTicketsByParticipantId(Long participantId) {
-        return ticketRepository.findByParticipantId(participantId).stream()
+        return ticketRepository.findByParticipantIdAndDeletedAtIsNull(participantId).stream()
                 .map(ticketMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     public Optional<TicketResponseDTO> findTicketById(Long id) {
-        return ticketRepository.findById(id).map(ticketMapper::toDto);
+        return ticketRepository.findByIdAndDeletedAtIsNull(id).map(ticketMapper::toDto);
     }
 
     @Transactional(readOnly = true)
     public byte[] exportEventParticipantsPdf(Long eventId) {
-        Event event = eventRepository.findById(eventId)
+        Event event = eventRepository.findByIdAndDeletedAtIsNull(eventId)
                 .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
         List<ParticipantListPdfExporter.ParticipantRow> rows = ticketRepository
-                .findByTicketCategory_Event_IdOrderByParticipant_NameAsc(eventId)
+                .findByTicketCategory_Event_IdAndDeletedAtIsNullOrderByParticipant_NameAsc(eventId)
                 .stream()
                 .map(this::toParticipantRow)
                 .collect(Collectors.toList());
@@ -99,12 +99,20 @@ public class TicketService {
 
     @Transactional
     public void deleteTicketById(Long id) {
-        ticketRepository.deleteById(id);
+        ticketRepository.findByIdAndDeletedAtIsNull(id).ifPresent(ticket -> {
+            TicketCategory category = ticket.getTicketCategory();
+            if (category != null && category.getSoldQuantity() > 0) {
+                category.setSoldQuantity(category.getSoldQuantity() - 1);
+                ticketCategoryRepository.save(category);
+            }
+            ticket.setDeletedAt(LocalDateTime.now());
+            ticketRepository.save(ticket);
+        });
     }
 
     @Transactional
     public TicketResponseDTO updateTicket(Long id, TicketRequestDTO dto) {
-        return ticketRepository.findById(id)
+        return ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .map(existingTicket -> {
                     ticketMapper.updateEntityFromDto(dto, existingTicket);
                     Ticket savedTicket = ticketRepository.save(existingTicket);
@@ -118,7 +126,7 @@ public class TicketService {
     }
 
     public List<TicketCategoryResponseDTO> findAllCategories(String search) {
-        List<TicketCategory> categories = ticketCategoryRepository.findAll();
+        List<TicketCategory> categories = ticketCategoryRepository.findByDeletedAtIsNull();
         if (search != null && !search.isBlank()) {
             String cleanSearch = search.toLowerCase().trim();
             categories = categories.stream()
@@ -132,7 +140,9 @@ public class TicketService {
     }
 
     public Optional<TicketCategoryResponseDTO> findCategoryById(Long id) {
-        return ticketCategoryRepository.findById(id).map(ticketCategoryMapper::toDto);
+        return ticketCategoryRepository.findById(id)
+                .filter(c -> c.getDeletedAt() == null)
+                .map(ticketCategoryMapper::toDto);
     }
 
     @Transactional
@@ -144,12 +154,18 @@ public class TicketService {
 
     @Transactional
     public void deleteCategoryById(Long id) {
-        ticketCategoryRepository.deleteById(id);
+        ticketCategoryRepository.findById(id)
+                .filter(c -> c.getDeletedAt() == null)
+                .ifPresent(category -> {
+                    category.setDeletedAt(LocalDateTime.now());
+                    ticketCategoryRepository.save(category);
+                });
     }
 
     @Transactional
     public TicketCategoryResponseDTO updateCategory(Long id, TicketCategoryRequestDTO dto) {
         return ticketCategoryRepository.findById(id)
+                .filter(c -> c.getDeletedAt() == null)
                 .map(existingCategory -> {
                     ticketCategoryMapper.updateEntityFromDto(dto, existingCategory);
                     TicketCategory savedCategory = ticketCategoryRepository.save(existingCategory);
@@ -160,7 +176,7 @@ public class TicketService {
 
     @Transactional
     public byte[] downloadTicketPdf(Long id) {
-        Ticket ticket = ticketRepository.findById(id)
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
 
         ticket.setStatus(TicketStatus.ISSUED);
@@ -171,7 +187,7 @@ public class TicketService {
 
     @Transactional
     public void downloadTicketPdfStream(Long id, java.io.OutputStream outputStream) {
-        Ticket ticket = ticketRepository.findById(id)
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
 
         ticket.setStatus(TicketStatus.ISSUED);
@@ -181,7 +197,7 @@ public class TicketService {
     }
 
     public byte[] generateQrCodeTicket(Long id) {
-        Ticket ticket = ticketRepository.findById(id)
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
 
         String qrContent = ticket.getQrCodePayload() != null ? ticket.getQrCodePayload() : ticket.getTicketCode();
@@ -194,7 +210,7 @@ public class TicketService {
     }
 
     public void generateQrCodeTicketStream(Long id, java.io.OutputStream outputStream) {
-        Ticket ticket = ticketRepository.findById(id)
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
 
         String qrContent = ticket.getQrCodePayload() != null ? ticket.getQrCodePayload() : ticket.getTicketCode();
@@ -212,30 +228,21 @@ public class TicketService {
                 ParticipantListPdfExporter.value(ticket.getTicketCode()),
                 ParticipantListPdfExporter.value(participant != null ? participant.getName() : null),
                 ParticipantListPdfExporter.value(participant != null ? participant.getCpf() : null),
-                participant != null && participant.getIdade() != null ? participant.getIdade() + " anos" : "Não informado",
-                ParticipantListPdfExporter.value(participant != null ? participant.getEmail() : null),
-                ParticipantListPdfExporter.value(participant != null ? participant.getTelefone() : null),
-                ParticipantListPdfExporter.value(participant != null ? participant.getContato() : null),
-                ParticipantListPdfExporter.value(participant != null ? participant.getCidade() : null),
-                ParticipantListPdfExporter.value(participant != null ? participant.getEscolaridade() : null),
-                ParticipantListPdfExporter.value(participant != null ? participant.getCampus() : null),
                 participant != null ? ParticipantListPdfExporter.yesNo(participant.isSigaa()) : "Não informado",
                 ParticipantListPdfExporter.value(ticket.getTicketCategory() != null ? ticket.getTicketCategory().getName() : null),
                 ParticipantListPdfExporter.value(ticket.getStatus()),
                 ticket.isWantsShirt() ? ParticipantListPdfExporter.value(ticket.getShirtSize()) : "Não",
-                ParticipantListPdfExporter.value(ticket.getDonationType()),
-                ParticipantListPdfExporter.dateTime(ticket.getPurchasedAt()),
-                ParticipantListPdfExporter.dateTime(ticket.getCheckedInAt()));
+                ParticipantListPdfExporter.value(ticket.getDonationType()));
     }
 
     @Transactional
     public TicketResponseDTO registerUserToEvent(Long eventId, User user) {
-        return registerUserToEvent(eventId, user, null, null, null, null);
+        return registerUserToEvent(eventId, user, null, null, null, null, null);
     }
 
     @Transactional
     public TicketResponseDTO registerUserToEvent(Long eventId, User user, String donationType) {
-        return registerUserToEvent(eventId, user, donationType, null, null, null);
+        return registerUserToEvent(eventId, user, donationType, null, null, null, null);
     }
 
     @Transactional
@@ -245,13 +252,14 @@ public class TicketService {
             String donationType,
             String emergencyPhone,
             String professionalStatus,
+            String company,
             Boolean sigaa) {
         // 1. Verify if event exists
-        Event event = eventRepository.findById(eventId)
+        Event event = eventRepository.findByIdAndDeletedAtIsNull(eventId)
                 .orElseThrow(() -> new RuntimeException("Evento não encontrado"));
 
         // 2. Check if user is already registered for this event
-        boolean alreadyRegistered = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(user.getId(), eventId);
+        boolean alreadyRegistered = ticketRepository.existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(user.getId(), eventId);
         if (alreadyRegistered) {
             throw new RuntimeException("Usuário já está inscrito neste evento");
         }
@@ -266,6 +274,10 @@ public class TicketService {
             user.setProfessionalStatus(professionalStatus);
             userUpdated = true;
         }
+        if (company != null && !company.isBlank()) {
+            user.setCompany(company);
+            userUpdated = true;
+        }
         if (sigaa != null) {
             user.setSigaa(sigaa);
             userUpdated = true;
@@ -275,7 +287,7 @@ public class TicketService {
         }
 
         // 3. Find ticket categories for the event
-        List<TicketCategory> categories = ticketCategoryRepository.findByEventId(eventId);
+        List<TicketCategory> categories = ticketCategoryRepository.findByEventIdAndDeletedAtIsNull(eventId);
         if (categories.isEmpty()) {
             throw new RuntimeException("Nenhuma categoria de ingresso disponível para este evento");
         }
@@ -321,7 +333,7 @@ public class TicketService {
 
     @Transactional
     public TicketResponseDTO orderShirt(Long id, String shirtSize, org.springframework.web.multipart.MultipartFile receipt) {
-        Ticket ticket = ticketRepository.findById(id)
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
 
         String filename = "ticket-" + id + "-receipt";
@@ -351,7 +363,7 @@ public class TicketService {
     }
 
     public java.util.Optional<byte[]> getShirtReceipt(Long id) {
-        Ticket ticket = ticketRepository.findById(id).orElse(null);
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id).orElse(null);
         if (ticket == null || ticket.getShirtReceiptUrl() == null) {
             return java.util.Optional.empty();
         }

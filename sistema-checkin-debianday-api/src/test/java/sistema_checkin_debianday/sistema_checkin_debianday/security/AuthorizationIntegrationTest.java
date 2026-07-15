@@ -254,7 +254,7 @@ public class AuthorizationIntegrationTest {
                     "lgpdAccepted": true,
                     "idade": 30,
                     "escolaridade": "Superior",
-                    "campus": "IFPB"
+                    "college": "IFPB"
                 }
                 """.formatted(email, cpf);
 

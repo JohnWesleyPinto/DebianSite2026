@@ -28,6 +28,7 @@ public class TicketMapper {
         TicketCategory category = null;
         if (dto.ticketCategoryId() != null) {
             category = ticketCategoryRepository.findById(dto.ticketCategoryId())
+                    .filter(c -> c.getDeletedAt() == null)
                     .orElseThrow(() -> new IllegalArgumentException("Ticket Category not found"));
         }
 
@@ -77,6 +78,7 @@ public class TicketMapper {
         }
         if (dto.ticketCategoryId() != null) {
             TicketCategory category = ticketCategoryRepository.findById(dto.ticketCategoryId())
+                    .filter(c -> c.getDeletedAt() == null)
                     .orElseThrow(() -> new IllegalArgumentException("Ticket Category not found"));
             entity.setTicketCategory(category);
         }

@@ -108,7 +108,7 @@ public class EventRegistrationIntegrationTest {
                                 .andExpect(jsonPath("$.participant.email").value(testUser.getEmail()));
 
                 // Verify ticket exists
-                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(testUser.getId(),
+                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(testUser.getId(),
                                 testEvent.getId());
                 assertTrue(exists);
 
@@ -129,7 +129,7 @@ public class EventRegistrationIntegrationTest {
                                 .andExpect(jsonPath("$.participant.email").value(testUser.getEmail()));
 
                 // Verify ticket exists
-                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(testUser.getId(),
+                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(testUser.getId(),
                                 testEvent.getId());
                 assertTrue(exists);
         }

@@ -49,20 +49,11 @@ public class ParticipantListPdfExporter {
             String ticketCode,
             String participantName,
             String cpf,
-            String age,
-            String email,
-            String phone,
-            String emergencyContact,
-            String city,
-            String education,
-            String campus,
             String sigaa,
             String ticketCategory,
             String ticketStatus,
             String shirt,
-            String donation,
-            String registeredAt,
-            String checkedInAt
+            String donation
     ) {}
 
     public static String value(Object value) {

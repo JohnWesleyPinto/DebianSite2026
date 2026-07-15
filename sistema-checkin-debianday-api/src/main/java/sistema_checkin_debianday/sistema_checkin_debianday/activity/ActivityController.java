@@ -120,7 +120,7 @@ public class ActivityController {
     }
 
     @DeleteMapping("/registrations/{id}")
-    @PreAuthorize("@sec.isAdmin()")
+    @PreAuthorize("@sec.canAccessActivityRegistration(#id)")
     public ResponseEntity<Void> deleteRegistration(@PathVariable Long id) {
         if (activityService.findRegistrationById(id).isPresent()) {
             activityService.deleteRegistrationById(id);

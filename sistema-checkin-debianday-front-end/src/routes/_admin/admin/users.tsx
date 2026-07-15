@@ -268,7 +268,7 @@ function AdminUsersPage() {
                   {u.cpf && <p><span className="font-bold text-slate-400">CPF:</span> {u.cpf}</p>}
                   {u.telefone && <p><span className="font-bold text-slate-400">Fone:</span> {u.telefone}</p>}
                   {u.cidade && <p><span className="font-bold text-slate-400">Cidade:</span> {u.cidade}</p>}
-                  {u.campus && <p><span className="font-bold text-slate-400">Campus:</span> {u.campus}</p>}
+                  {u.college && <p><span className="font-bold text-slate-400">Instituição:</span> {u.college}</p>}
                   {u.idade && <p><span className="font-bold text-slate-400">Idade:</span> {u.idade} anos</p>}
                   {u.escolaridade && <p><span className="font-bold text-slate-400">Escolaridade:</span> {u.escolaridade}</p>}
                   <p className="flex flex-wrap items-center gap-1.5 pt-1.5">

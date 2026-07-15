@@ -68,7 +68,8 @@ const profileSchema = z.object({
     z.coerce.number().int('A idade deve ser um número inteiro').min(0, 'A idade não pode ser negativa').max(120, 'A idade deve ter no máximo 120 anos').optional(),
   ),
   escolaridade: z.string().max(100, 'A escolaridade deve ter no máximo 100 caracteres').optional().or(z.literal('')),
-  campus: z.string().max(100, 'O campus deve ter no máximo 100 caracteres').optional().or(z.literal('')),
+  college: z.string().max(100, 'A instituição de ensino deve ter no máximo 100 caracteres').optional().or(z.literal('')),
+  company: z.string().max(100, 'A empresa deve ter no máximo 100 caracteres').optional().or(z.literal('')),
 })
 
 type ProfileInput = z.infer<typeof profileSchema>
@@ -94,7 +95,8 @@ function ProfilePage() {
       password: '',
       idade: user?.idade,
       escolaridade: user?.escolaridade || '',
-      campus: user?.campus || '',
+      college: user?.college || '',
+      company: user?.company || '',
     },
   })
 
@@ -109,7 +111,8 @@ function ProfilePage() {
         cidade: data.cidade,
         idade: data.idade,
         escolaridade: data.escolaridade,
-        campus: data.campus,
+        college: data.college,
+        company: data.company,
       }
       if (data.password && data.password.trim() !== '') {
         payload.passwordHash = data.password
@@ -267,16 +270,29 @@ function ProfilePage() {
             </div>
 
             <div className="space-y-1">
-              <label className={labelClass}>Campus</label>
+              <label className={labelClass}>Local de Formação</label>
               <div className="relative">
                 <Building2 className={iconClass} />
                 <input
-                  placeholder="Ex.: Campus I"
+                  placeholder="Ex.: UFPB"
                   className={fieldClass}
-                  {...register('campus')}
+                  {...register('college')}
                 />
               </div>
-              {errors.campus && <span className="text-xs text-destructive block mt-1">{errors.campus.message}</span>}
+              {errors.college && <span className="text-xs text-destructive block mt-1">{errors.college.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className={labelClass}>Empresa</label>
+              <div className="relative">
+                <Building2 className={iconClass} />
+                <input
+                  placeholder="Ex.: Debian Paraíba"
+                  className={fieldClass}
+                  {...register('company')}
+                />
+              </div>
+              {errors.company && <span className="text-xs text-destructive block mt-1">{errors.company.message}</span>}
             </div>
 
             <div className="space-y-1">

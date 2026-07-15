@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { type RegisterInput } from '../features/auth/schemas/auth.schema'
 import { useRegister } from '../features/auth/hooks/useAuthActions'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { User, Mail, Lock, Phone, MapPin, ShieldAlert, CreditCard, Loader2 } from 'lucide-react'
+import { User, Mail, Lock, Phone, MapPin, ShieldAlert, CreditCard, Loader2, GraduationCap, Building2 } from 'lucide-react'
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '')
 
@@ -56,6 +56,14 @@ const registerFormSchema = z.object({
     .string()
     .min(1, 'A cidade é obrigatória')
     .max(100, 'A cidade deve ter no máximo 100 caracteres'),
+  escolaridade: z
+    .string()
+    .min(1, 'A escolaridade é obrigatória')
+    .max(100, 'A escolaridade deve ter no máximo 100 caracteres'),
+  college: z
+    .string()
+    .min(1, 'A instituição de ensino é obrigatória')
+    .max(100, 'A instituição de ensino deve ter no máximo 100 caracteres'),
   dataNascimento: z
     .string()
     .min(1, 'A data de nascimento é obrigatória')
@@ -95,6 +103,8 @@ function RegisterComponent() {
       telefone: '',
       cpf: '',
       cidade: '',
+      escolaridade: '',
+      college: '',
       dataNascimento: '',
       lgpdAccepted: false,
       optInNetworking: false,
@@ -145,8 +155,9 @@ function RegisterComponent() {
       cpf: onlyDigits(data.cpf),
       cidade: data.cidade,
       idade: calculatedAge,
-      escolaridade: 'Não informado',
-      campus: 'Não informado',
+      escolaridade: data.escolaridade,
+      college: data.college,
+      company: '',
       sigaa: false,
       lgpdAccepted: data.lgpdAccepted,
       optInNetworking: data.optInNetworking,
@@ -267,6 +278,36 @@ function RegisterComponent() {
                 />
               </div>
               {errors.cidade && <span className="text-xs text-primary block mt-1">{errors.cidade.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                {language === 'en-US' ? 'Education' : 'Escolaridade'} <span className="text-primary">*</span>
+              </label>
+              <div className="relative">
+                <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
+                <input
+                  placeholder={language === 'en-US' ? 'Higher education' : 'Ex.: Ensino superior'}
+                  className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground placeholder-muted-foreground/50 transition"
+                  {...formRegister('escolaridade')}
+                />
+              </div>
+              {errors.escolaridade && <span className="text-xs text-primary block mt-1">{errors.escolaridade.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                {language === 'en-US' ? 'Educational Institution' : 'Instituição de ensino'} <span className="text-primary">*</span>
+              </label>
+              <div className="relative">
+                <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
+                <input
+                  placeholder={language === 'en-US' ? 'University or school' : 'Ex.: UFPB'}
+                  className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground placeholder-muted-foreground/50 transition"
+                  {...formRegister('college')}
+                />
+              </div>
+              {errors.college && <span className="text-xs text-primary block mt-1">{errors.college.message}</span>}
             </div>
 
             <div className="space-y-1">

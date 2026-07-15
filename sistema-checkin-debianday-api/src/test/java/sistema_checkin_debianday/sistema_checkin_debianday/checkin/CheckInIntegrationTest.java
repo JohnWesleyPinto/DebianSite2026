@@ -299,7 +299,7 @@ public class CheckInIntegrationTest {
                                     "lgpdAccepted": true,
                                     "idade": 30,
                                     "escolaridade": "Superior",
-                                    "campus": "IFPB"
+                                    "college": "IFPB"
                                 }
                                 """, email, freshUserCpf);
 
@@ -331,7 +331,7 @@ public class CheckInIntegrationTest {
                                     "lgpdAccepted": true,
                                     "idade": 30,
                                     "escolaridade": "Superior",
-                                    "campus": "IFPB"
+                                    "college": "IFPB"
                                 }
                                 """, testTimestamp, formattedCpf);
 

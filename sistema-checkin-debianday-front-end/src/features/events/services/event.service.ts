@@ -50,12 +50,14 @@ export const eventService = {
     donationType?: string | null,
     emergencyPhone?: string | null,
     professionalStatus?: string | null,
+    company?: string | null,
     sigaa?: boolean | null
   ): Promise<any> => {
     const params: any = {}
     if (donationType) params.donationType = donationType
     if (emergencyPhone) params.emergencyPhone = emergencyPhone
     if (professionalStatus) params.professionalStatus = professionalStatus
+    if (company) params.company = company
     if (sigaa !== undefined && sigaa !== null) params.sigaa = sigaa
 
     const response = await api.post<any>(`/events/${id}/register`, null, {

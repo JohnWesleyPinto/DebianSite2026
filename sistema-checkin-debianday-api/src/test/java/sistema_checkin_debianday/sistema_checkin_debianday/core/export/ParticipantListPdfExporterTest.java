@@ -23,20 +23,11 @@ class ParticipantListPdfExporterTest {
                         "TICKET-1",
                         "Ada Lovelace",
                         "12345678901",
-                        "28 anos",
-                        "ada@example.com",
-                        "(83) 99999-0000",
-                        "Charles Babbage",
-                        "João Pessoa",
-                        "Superior completo",
-                        "UFPB",
                         "Sim",
                         "Entrada Solidária",
                         "ISSUED",
                         "GG",
-                        "FOOD",
-                        "14/08/2026 09:00",
-                        "Não registrado")));
+                        "FOOD")));
 
         assertThat(pdf).startsWith("%PDF".getBytes());
         try (PDDocument document = PDDocument.load(pdf)) {
@@ -46,8 +37,6 @@ class ParticipantListPdfExporterTest {
                     .contains("Debian Day 2026")
                     .contains("Ada Lovelace")
                     .contains("12345678901")
-                    .contains("28 anos")
-                    .contains("ada@example.com")
                     .contains("Entrada Solidária");
         }
     }

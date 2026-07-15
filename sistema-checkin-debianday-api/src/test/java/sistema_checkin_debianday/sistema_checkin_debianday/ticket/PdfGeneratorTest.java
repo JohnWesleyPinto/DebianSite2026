@@ -58,7 +58,7 @@ class PdfGeneratorTest {
                 .cidade("João Pessoa")
                 .idade(28)
                 .escolaridade("Superior completo")
-                .campus("UFPB")
+                .college("UFPB")
                 .sigaa(true)
                 .lgpdAccepted(true)
                 .build();

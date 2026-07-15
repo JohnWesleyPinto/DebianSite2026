@@ -15,6 +15,7 @@ import {
   UserPlus,
   Users,
   Clock,
+  BarChart3,
 } from 'lucide-react'
 
 export const Header: React.FC = () => {
@@ -43,6 +44,7 @@ export const Header: React.FC = () => {
         { to: '/admin/tickets', label: t('sidebar.manageTickets'), icon: Ticket },
         { to: '/admin/users', label: t('sidebar.manageUsers'), icon: Users },
         { to: '/admin/checkins', label: t('sidebar.checkins'), icon: Clock },
+        { to: '/admin/metrics', label: language === 'en-US' ? 'Metrics' : 'Métricas', icon: BarChart3 },
         { to: '/tickets', label: t('sidebar.participantArea'), icon: UserIcon },
       ]
     } else {

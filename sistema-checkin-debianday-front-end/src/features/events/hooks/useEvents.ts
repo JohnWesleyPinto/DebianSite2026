@@ -62,12 +62,14 @@ export const useRegisterToEventMutation = () => {
       donationType,
       emergencyPhone,
       professionalStatus,
+      company,
       sigaa
     }: {
       eventId: number
       donationType: string
       emergencyPhone?: string | null
       professionalStatus?: string | null
+      company?: string | null
       sigaa?: boolean | null
     }) =>
       eventService.registerUserToEvent(
@@ -75,6 +77,7 @@ export const useRegisterToEventMutation = () => {
         donationType,
         emergencyPhone,
         professionalStatus,
+        company,
         sigaa
       ),
     onSuccess: () => {

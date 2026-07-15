@@ -44,8 +44,11 @@ public record RegisterRequestDTO(
         @NotBlank(message = "A escolaridade é obrigatória")
         String escolaridade,
 
-        @NotBlank(message = "O campus é obrigatório")
-        String campus,
+        @NotBlank(message = "A instituição de ensino é obrigatória")
+        String college,
+
+        @Size(max = 100, message = "A empresa deve ter no máximo 100 caracteres")
+        String company,
 
         String emergencyPhone,
         String professionalStatus,

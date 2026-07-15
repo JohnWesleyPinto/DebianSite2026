@@ -3,6 +3,7 @@ package sistema_checkin_debianday.sistema_checkin_debianday.ticket;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
 
 import java.math.BigDecimal;
@@ -39,4 +40,11 @@ public class TicketCategory {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 }
