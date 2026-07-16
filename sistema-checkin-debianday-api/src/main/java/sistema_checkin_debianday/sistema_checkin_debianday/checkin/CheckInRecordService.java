@@ -3,6 +3,7 @@ package sistema_checkin_debianday.sistema_checkin_debianday.checkin;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.CpfValidator;
 import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.checkin.mapper.CheckInRecordMapper;
@@ -85,7 +86,10 @@ public class CheckInRecordService {
             ticket = ticketRepository.findByIdAndDeletedAtIsNull(request.ticketId())
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
         } else if (request.cpf() != null && !request.cpf().isBlank()) {
-            String cleanedCpf = request.cpf().replaceAll("\\D", "");
+            if (!CpfValidator.isValid(request.cpf())) {
+                throw new RuntimeException("CPF inválido");
+            }
+            String cleanedCpf = CpfValidator.clean(request.cpf());
             User participant = userRepository.findByCpf(cleanedCpf)
                     .orElseThrow(() -> new RuntimeException("Usuário com este CPF não cadastrado"));
             ticket = ticketRepository.findByParticipantIdAndDeletedAtIsNull(participant.getId()).stream()

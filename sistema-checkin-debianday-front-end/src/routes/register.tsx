@@ -7,6 +7,7 @@ import { type RegisterInput } from '../features/auth/schemas/auth.schema'
 import { educationLevelValues, educationOptions } from '../features/auth/education'
 import { useRegister } from '../features/auth/hooks/useAuthActions'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { isValidCpf } from '@/lib/cpf'
 import { User, Mail, Lock, Phone, MapPin, ShieldAlert, CreditCard, Loader2, GraduationCap, Building2 } from 'lucide-react'
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '')
@@ -52,7 +53,8 @@ const registerFormSchema = z.object({
   cpf: z
     .string()
     .min(11, 'O CPF deve ter pelo menos 11 dígitos')
-    .max(14, 'O CPF deve ter no máximo 14 caracteres'),
+    .max(14, 'O CPF deve ter no máximo 14 caracteres')
+    .refine(isValidCpf, 'CPF inválido'),
   cidade: z
     .string()
     .min(1, 'A cidade é obrigatória')

@@ -67,8 +67,8 @@ public class CheckInIntegrationTest {
 
                 testTimestamp = System.currentTimeMillis() % 10000000;
                 long base = testTimestamp * 10;
-                String testUserCpf = String.format("%011d", base + 1);
-                String operatorUserCpf = String.format("%011d", base + 2);
+                String testUserCpf = validCpf(base + 1);
+                String operatorUserCpf = validCpf(base + 2);
 
                 testUser = User.builder()
                                 .name("Participant User")
@@ -220,7 +220,7 @@ public class CheckInIntegrationTest {
 
                 String requestBody = """
                                 {
-                                    "cpf": "99999999999",
+                                    "cpf": "70000000078",
                                     "type": "CHECK_IN"
                                 }
                                 """;
@@ -237,7 +237,7 @@ public class CheckInIntegrationTest {
         void checkInViaCpf_TicketNotFound_ThrowsError() throws Exception {
                 String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
                 long base = testTimestamp * 10;
-                String noTicketUserCpf = String.format("%011d", base + 3);
+                String noTicketUserCpf = validCpf(base + 3);
 
                 User noTicketUser = User.builder()
                                 .name("No Ticket User")
@@ -285,7 +285,7 @@ public class CheckInIntegrationTest {
         @Test
         void userRegistration_Success_WithOptionalCpf() throws Exception {
                 long base = testTimestamp * 10;
-                String freshUserCpf = String.format("%011d", base + 4);
+                String freshUserCpf = validCpf(base + 4);
                 String email = "validuser_" + testTimestamp + "@example.com";
                 String registerBody = String.format("""
                                 {
@@ -424,5 +424,20 @@ public class CheckInIntegrationTest {
                                 .andExpect(jsonPath("$.type").value("CHECK_OUT"));
                 assertEquals(TicketStatus.USED_OUT,
                                 ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+        }
+
+        private static String validCpf(long seed) {
+                String base = String.format("%09d", Math.floorMod(seed, 900_000_000L) + 100_000_000L);
+                String first = base + checkDigit(base);
+                return first + checkDigit(first);
+        }
+
+        private static int checkDigit(String cpf) {
+                int sum = 0;
+                for (int i = 0; i < cpf.length(); i++) {
+                        sum += Character.getNumericValue(cpf.charAt(i)) * (cpf.length() + 1 - i);
+                }
+                int digit = (sum * 10) % 11;
+                return digit == 10 || digit == 11 ? 0 : digit;
         }
 }

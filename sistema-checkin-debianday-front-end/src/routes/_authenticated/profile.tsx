@@ -8,6 +8,7 @@ import { userService } from '../../features/auth/services/user.service'
 import { useMutation } from '@tanstack/react-query'
 import { User, Phone, MapPin, CreditCard, Lock, Mail, Loader2, CheckCircle2, AlertCircle, Cake, GraduationCap, Building2 } from 'lucide-react'
 import { educationLevelValues, educationOptions } from '../../features/auth/education'
+import { isValidCpf } from '@/lib/cpf'
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '')
 
@@ -52,6 +53,7 @@ const profileSchema = z.object({
   cpf: z
     .string()
     .max(14, 'O CPF deve ter no máximo 14 caracteres')
+    .refine((value) => !value || isValidCpf(value), 'CPF inválido')
     .optional()
     .or(z.literal('')),
   cidade: z

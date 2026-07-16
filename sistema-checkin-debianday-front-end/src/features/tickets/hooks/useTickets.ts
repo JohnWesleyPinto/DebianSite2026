@@ -56,6 +56,19 @@ export const useDeleteTicketMutation = () => {
   })
 }
 
+export const useUnsubscribeFromEventMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: number) => ticketService.unsubscribeFromEvent(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+      queryClient.invalidateQueries({ queryKey: ['activity-registrations'] })
+    },
+  })
+}
+
 export const useCategoriesQuery = (search?: string) => {
   return useQuery<TicketCategoryResponse[]>({
     queryKey: ['ticket-categories', search],

@@ -2,6 +2,7 @@ package sistema_checkin_debianday.sistema_checkin_debianday.user;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.CpfValidator;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.UserRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.UserResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.mapper.UserMapper;
@@ -66,6 +67,9 @@ public class UserService implements UserDetailsService {
     public UserResponseDTO save(UserRequestDTO dto) {
         User user = userMapper.toEntity(dto);
         if (user.getCpf() != null) {
+            if (!CpfValidator.isValid(user.getCpf())) {
+                throw new RuntimeException("CPF inválido");
+            }
             if (userRepository.findByCpf(user.getCpf()).isPresent()) {
                 throw new RuntimeException("CPF já cadastrado");
             }
@@ -82,7 +86,10 @@ public class UserService implements UserDetailsService {
         return userRepository.findById(id)
                 .map(existingUser -> {
                     if (dto.cpf() != null) {
-                        String cleanedCpf = dto.cpf().isBlank() ? null : dto.cpf().replaceAll("\\D", "");
+                        String cleanedCpf = dto.cpf().isBlank() ? null : CpfValidator.clean(dto.cpf());
+                        if (cleanedCpf != null && !CpfValidator.isValid(cleanedCpf)) {
+                            throw new RuntimeException("CPF inválido");
+                        }
                         if (cleanedCpf != null && !cleanedCpf.equals(existingUser.getCpf())) {
                             if (userRepository.findByCpf(cleanedCpf).isPresent()) {
                                 throw new RuntimeException("CPF já cadastrado");

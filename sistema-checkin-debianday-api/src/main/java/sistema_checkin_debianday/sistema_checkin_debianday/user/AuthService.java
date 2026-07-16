@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.CpfValidator;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.JwtUtil;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.LoginResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.RegisterRequestDTO;
@@ -41,7 +42,11 @@ public class AuthService {
             throw new RuntimeException("E-mail já cadastrado");
         }
 
-        String cleanedCpf = dto.cpf().replaceAll("\\D", "");
+        if (!CpfValidator.isValid(dto.cpf())) {
+            throw new RuntimeException("CPF inválido");
+        }
+
+        String cleanedCpf = CpfValidator.clean(dto.cpf());
         if (userRepository.findByCpf(cleanedCpf).isPresent()) {
             throw new RuntimeException("CPF já cadastrado");
         }

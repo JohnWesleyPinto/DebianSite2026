@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isValidCpf } from '@/lib/cpf'
 import { educationLevelValues } from '../education'
 
 export const loginSchema = z.object({
@@ -33,7 +34,8 @@ export const registerSchema = z.object({
   cpf: z
     .string()
     .min(11, 'O CPF deve ter pelo menos 11 dígitos')
-    .max(14, 'O CPF deve ter no máximo 14 caracteres'),
+    .max(14, 'O CPF deve ter no máximo 14 caracteres')
+    .refine(isValidCpf, 'CPF inválido'),
   cidade: z
     .string()
     .min(1, 'A cidade é obrigatória')

@@ -23,7 +23,7 @@ public class V2__SeedInitialUsers extends BaseJavaMigration {
                 "ADMIN",
                 "Contato Admin",
                 "83999999999",
-                "00000000000",
+                "10000000019",
                 "Joao Pessoa",
                 now
         );
@@ -36,7 +36,7 @@ public class V2__SeedInitialUsers extends BaseJavaMigration {
                 "ORGANIZER",
                 "Contato Organizador",
                 "83888888888",
-                "11111111111",
+                "20000000027",
                 "Campina Grande",
                 now
         );
@@ -49,7 +49,7 @@ public class V2__SeedInitialUsers extends BaseJavaMigration {
                 "PARTICIPANT",
                 "Contato Participante",
                 "83777777777",
-                "22222222222",
+                "30000000035",
                 "Patos",
                 now
         );

@@ -9,6 +9,17 @@ import { useTicketsQuery } from '../../features/tickets/hooks/useTickets'
 import { useAuth } from '../../features/auth/context/AuthContext'
 import { MapPin, User, CheckCircle, Users, Loader2, AlertCircle } from 'lucide-react'
 import { useState } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 
 export const Route = createFileRoute('/_authenticated/activities')({
   component: ActivitiesPage,
@@ -247,18 +258,36 @@ function ActivitiesPage() {
                           </div>
 
                           {myReg ? (
-                            <button
-                              onClick={() => handleLeaveActivity(myReg.id, activity.id)}
-                              disabled={isPending}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-100 hover:bg-destructive/10 border border-emerald-200 hover:border-destructive/25 text-emerald-800 hover:text-destructive text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer disabled:opacity-50"
-                            >
-                              {isPending ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <CheckCircle className="w-3.5 h-3.5 shrink-0" />
-                              )}
-                              <span className="group-hover:hidden">Inscrito</span>
-                            </button>
+                            <AlertDialog>
+                              <AlertDialogTrigger
+                                disabled={isPending}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-100 hover:bg-destructive/10 border border-emerald-200 hover:border-destructive/25 text-emerald-800 hover:text-destructive text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer disabled:opacity-50"
+                              >
+                                {isPending ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                                )}
+                                <span>Inscrito</span>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Remover inscrição?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Você deixará de participar da atividade "{activity.title}". A vaga será liberada para outra pessoa.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Voltar</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleLeaveActivity(myReg.id, activity.id)}
+                                    disabled={isPending}
+                                  >
+                                    Confirmar remoção
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
                           ) : (
                             <button
                               onClick={() => handleJoinActivity(activity.id)}

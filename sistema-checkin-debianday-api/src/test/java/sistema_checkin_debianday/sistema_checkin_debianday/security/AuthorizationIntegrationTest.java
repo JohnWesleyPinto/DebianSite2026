@@ -61,7 +61,7 @@ public class AuthorizationIntegrationTest {
                 .passwordHash("hashedpassword")
                 .role(UserRole.PARTICIPANT)
                 .selfRegistered(true)
-                .cpf("9999999" + (timestamp % 10000))
+                .cpf(validCpf(timestamp + 1))
                 .build();
         selfRegisteredParticipant = userRepository.save(selfRegisteredParticipant);
 
@@ -71,7 +71,7 @@ public class AuthorizationIntegrationTest {
                 .passwordHash("hashedpassword")
                 .role(UserRole.PARTICIPANT)
                 .selfRegistered(false)
-                .cpf("8888888" + (timestamp % 10000))
+                .cpf(validCpf(timestamp + 2))
                 .build();
         adminCreatedParticipant = userRepository.save(adminCreatedParticipant);
 
@@ -81,7 +81,7 @@ public class AuthorizationIntegrationTest {
                 .passwordHash("hashedpassword")
                 .role(UserRole.ORGANIZER)
                 .selfRegistered(false)
-                .cpf("7777777" + (timestamp % 10000))
+                .cpf(validCpf(timestamp + 3))
                 .build();
         organizerUser = userRepository.save(organizerUser);
 
@@ -91,7 +91,7 @@ public class AuthorizationIntegrationTest {
                 .passwordHash("hashedpassword")
                 .role(UserRole.ADMIN)
                 .selfRegistered(false)
-                .cpf("6666666" + (timestamp % 10000))
+                .cpf(validCpf(timestamp + 4))
                 .build();
         adminUser = userRepository.save(adminUser);
 
@@ -240,7 +240,7 @@ public class AuthorizationIntegrationTest {
     void selfRegistrationViaAuthRegister_AlwaysForcesParticipantAndSelfRegisteredTrue() throws Exception {
         long timestamp = System.currentTimeMillis() % 10000000;
         String email = "candidate_" + timestamp + "@example.com";
-        String cpf = "222" + String.format("%08d", timestamp);
+        String cpf = validCpf(timestamp + 5);
         String body = """
                 {
                     "name": "Candidate User",
@@ -274,7 +274,7 @@ public class AuthorizationIntegrationTest {
         String token = jwtUtil.generateToken(adminUser.getEmail());
         long timestamp = System.currentTimeMillis() % 10000000;
         String email = "newadmin_" + timestamp + "@example.com";
-        String cpf = "111" + String.format("%08d", timestamp);
+        String cpf = validCpf(timestamp + 6);
         String body = """
                 {
                     "name": "New Admin User",
@@ -297,5 +297,20 @@ public class AuthorizationIntegrationTest {
         User registeredUser = userRepository.findByEmail(email).orElseThrow();
         org.junit.jupiter.api.Assertions.assertEquals(UserRole.ADMIN, registeredUser.getRole());
         org.junit.jupiter.api.Assertions.assertFalse(registeredUser.isSelfRegistered());
+    }
+
+    private static String validCpf(long seed) {
+        String base = String.format("%09d", Math.floorMod(seed, 900_000_000L) + 100_000_000L);
+        String first = base + checkDigit(base);
+        return first + checkDigit(first);
+    }
+
+    private static int checkDigit(String cpf) {
+        int sum = 0;
+        for (int i = 0; i < cpf.length(); i++) {
+            sum += Character.getNumericValue(cpf.charAt(i)) * (cpf.length() + 1 - i);
+        }
+        int digit = (sum * 10) % 11;
+        return digit == 10 || digit == 11 ? 0 : digit;
     }
 }

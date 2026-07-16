@@ -7,6 +7,7 @@ import { educationLabel } from '../../../features/auth/education'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { isValidCpf } from '@/lib/cpf'
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '')
 
@@ -33,7 +34,12 @@ const adminRegisterSchema = z.object({
   role: z.enum(['PARTICIPANT', 'PALESTRANTE', 'CREDENCIADOR', 'SUPPORT', 'ORGANIZER', 'ADMIN']),
   contato: z.string().max(100, 'O contato deve ter no máximo 100 caracteres').optional().or(z.literal('')),
   telefone: z.string().max(15, 'O telefone deve ter no máximo 15 caracteres').optional().or(z.literal('')),
-  cpf: z.string().max(14, 'O CPF deve ter no máximo 14 caracteres').optional().or(z.literal('')),
+  cpf: z
+    .string()
+    .max(14, 'O CPF deve ter no máximo 14 caracteres')
+    .refine((value) => !value || isValidCpf(value), 'CPF inválido')
+    .optional()
+    .or(z.literal('')),
   cidade: z.string().max(100, 'A cidade deve ter no máximo 100 caracteres').optional().or(z.literal('')),
 })
 import { useLanguage } from '@/contexts/LanguageContext'

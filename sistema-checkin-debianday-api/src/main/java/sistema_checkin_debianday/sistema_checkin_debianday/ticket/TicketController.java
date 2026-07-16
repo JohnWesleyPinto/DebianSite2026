@@ -74,6 +74,16 @@ public class TicketController {
         return ResponseEntity.notFound().build();
     }
 
+    @DeleteMapping("/{id}/unsubscribe")
+    @PreAuthorize("@sec.canAccessTicket(#id)")
+    public ResponseEntity<Void> unsubscribeFromEvent(@PathVariable Long id) {
+        if (ticketService.findTicketById(id).isPresent()) {
+            ticketService.unsubscribeFromEvent(id);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
     @GetMapping("/categories")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<TicketCategoryResponseDTO>> getAllCategories(

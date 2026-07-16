@@ -59,6 +59,10 @@ export const ticketService = {
     await api.delete(`/tickets/${id}`)
   },
 
+  unsubscribeFromEvent: async (id: number): Promise<void> => {
+    await api.delete(`/tickets/${id}/unsubscribe`)
+  },
+
   findAllCategories: async (search?: string): Promise<TicketCategoryResponse[]> => {
     const response = await api.get<TicketCategoryResponse[]>(
       '/tickets/categories',

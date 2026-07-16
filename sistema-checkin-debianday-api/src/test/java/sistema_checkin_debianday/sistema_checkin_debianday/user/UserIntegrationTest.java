@@ -45,7 +45,7 @@ public class UserIntegrationTest {
                 .passwordHash("hashedpassword")
                 .role(UserRole.PARTICIPANT)
                 .cidade("João Pessoa")
-                .cpf("12345678901")
+                .cpf("12345678909")
                 .telefone("83999999999")
                 .contato("Contato Teste")
                 .build();
@@ -71,7 +71,7 @@ public class UserIntegrationTest {
                 .andExpect(jsonPath("$.name").value("Test User Profile"))
                 .andExpect(jsonPath("$.email").value(testUser.getEmail()))
                 .andExpect(jsonPath("$.cidade").value("João Pessoa"))
-                .andExpect(jsonPath("$.cpf").value("12345678901"))
+                .andExpect(jsonPath("$.cpf").value("12345678909"))
                 .andExpect(jsonPath("$.telefone").value("83999999999"))
                 .andExpect(jsonPath("$.contato").value("Contato Teste"));
     }

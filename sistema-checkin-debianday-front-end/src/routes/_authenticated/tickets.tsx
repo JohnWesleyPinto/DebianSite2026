@@ -4,6 +4,7 @@ import {
   useDownloadTicketPdf,
   useDownloadTicketQrCode,
   useOrderShirtMutation,
+  useUnsubscribeFromEventMutation,
 } from '../../features/tickets/hooks/useTickets'
 import {
   useEventsQuery,
@@ -15,6 +16,17 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { FileText, AlertTriangle, Calendar, MapPin, QrCode, Sparkles, Loader2, X, Wheat } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { fetchBlob } from '../../lib/api'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 
 function TicketQrImage({ ticketId }: { ticketId: number }) {
   const [imgUrl, setImgUrl] = useState<string | null>(null)
@@ -103,10 +115,13 @@ function TicketsPage() {
   const { mutate: registerToEvent, isPending: registering } = useRegisterToEventMutation()
 
   const { mutate: orderShirt, isPending: orderingShirt } = useOrderShirtMutation()
+  const { mutate: unsubscribeFromEvent, isPending: unsubscribing } = useUnsubscribeFromEventMutation()
 
   const [pdfPendingId, setPdfPendingId] = useState<number | null>(null)
   const [qrPendingId, setQrPendingId] = useState<number | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [unsubscribePendingTicketId, setUnsubscribePendingTicketId] = useState<number | null>(null)
 
   // Donation Modal States
   const [donationModalOpen, setDonationModalOpen] = useState(false)
@@ -191,6 +206,24 @@ function TicketsPage() {
     )
   }
 
+  const handleUnsubscribeFromEvent = (ticketId: number) => {
+    setErrorMsg(null)
+    setSuccessMsg(null)
+    setUnsubscribePendingTicketId(ticketId)
+
+    unsubscribeFromEvent(ticketId, {
+      onSuccess: () => {
+        setSuccessMsg('Inscrição removida do evento.')
+        setTimeout(() => setSuccessMsg(null), 5000)
+      },
+      onError: (err: any) => {
+        const message = err.response?.data?.error || err.message || 'Falha ao remover inscrição'
+        setErrorMsg(message)
+      },
+      onSettled: () => setUnsubscribePendingTicketId(null),
+    })
+  }
+
   if (ticketsLoading || eventsLoading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
@@ -266,6 +299,21 @@ function TicketsPage() {
         <h1 className="text-3xl font-black tracking-tight text-foreground">{t('tickets.title')}</h1>
         <p className="text-muted-foreground text-sm mt-1">{t('tickets.subtitle')}</p>
       </div>
+
+      {errorMsg && (
+        <div className="p-4 bg-primary/10 border border-primary/20 rounded-xl text-primary text-sm max-w-2xl flex items-start gap-2">
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-primary" />
+          <div>
+            <span className="font-semibold">Erro:</span> {errorMsg}
+          </div>
+        </div>
+      )}
+
+      {successMsg && (
+        <div className="p-4 bg-emerald-950/30 border border-emerald-900/50 rounded-xl text-emerald-400 text-sm max-w-2xl">
+          {successMsg}
+        </div>
+      )}
 
       {myTickets.length > 0 ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
@@ -416,6 +464,39 @@ function TicketsPage() {
                   </div>
 
                   <div className="flex gap-2 w-full sm:w-auto">
+                    {ticket.status === 'ISSUED' && (
+                      <AlertDialog>
+                        <AlertDialogTrigger
+                          disabled={unsubscribing}
+                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-background hover:bg-destructive/10 hover:text-destructive active:bg-destructive/15 border border-border hover:border-destructive/25 text-secondary-foreground text-sm font-semibold rounded-xl transition cursor-pointer disabled:opacity-50"
+                        >
+                          {unsubscribePendingTicketId === ticket.id ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : (
+                            <X className="size-4" />
+                          )}
+                          <span>Desinscrever-se</span>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Remover inscrição?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Você deixará de participar do evento "{ticket.ticketCategory.event.title}". As inscrições em atividades deste evento também serão removidas.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Voltar</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleUnsubscribeFromEvent(ticket.id)}
+                              disabled={unsubscribing}
+                            >
+                              Confirmar remoção
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
+
                     <button
                       onClick={() => handleDownloadPdf(ticket.id)}
                       disabled={pdfPendingId !== null}

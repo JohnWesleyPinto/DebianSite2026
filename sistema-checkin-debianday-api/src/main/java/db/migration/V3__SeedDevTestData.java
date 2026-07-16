@@ -26,11 +26,11 @@ public class V3__SeedDevTestData extends BaseJavaMigration {
         Long adminId = userIdByEmail(context, "admin@debiandayjp.org");
 
         Long anaId = insertUserIfMissing(context, "Ana Dev", "ana.dev@debiandayjp.org", encoder.encode("password_123"),
-                "PARTICIPANT", "83991110001", "10000000001", now);
+                "PARTICIPANT", "83991110001", "40000000043", now);
         Long brunoId = insertUserIfMissing(context, "Bruno Dev", "bruno.dev@debiandayjp.org", encoder.encode("password_123"),
-                "PARTICIPANT", "83991110002", "10000000002", now);
+                "PARTICIPANT", "83991110002", "50000000051", now);
         Long carlaId = insertUserIfMissing(context, "Carla Dev", "carla.dev@debiandayjp.org", encoder.encode("password_123"),
-                "PARTICIPANT", "83991110003", "10000000003", now);
+                "PARTICIPANT", "83991110003", "60000000060", now);
 
         Long eventId = insertEventIfMissing(context, adminId, now);
         Long categoryId = insertCategoryIfMissing(context, eventId, now);

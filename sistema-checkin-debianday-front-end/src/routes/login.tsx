@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema, type LoginInput } from '../features/auth/schemas/auth.schema'
 import { useLogin } from '../features/auth/hooks/useAuthActions'
 import { useAuth } from '../features/auth/context/AuthContext'
-import { useAuthStore } from '../features/auth/store/authStore'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { Lock, Mail, Loader2, AlertCircle } from 'lucide-react'
 
@@ -25,8 +24,7 @@ function LoginComponent() {
       const searchParams = new URLSearchParams(window.location.search)
       const redirectUrl = searchParams.get('redirect')
       if (redirectUrl) {
-        const accessToken = useAuthStore.getState().accessToken
-        window.location.href = `${redirectUrl}?token=${accessToken}`
+        window.location.href = redirectUrl
       } else {
         navigate({ to: '/tickets' })
       }
@@ -44,11 +42,11 @@ function LoginComponent() {
   const onSubmit = (data: LoginInput) => {
     setErrorMsg(null)
     login(data, {
-      onSuccess: (res) => {
+      onSuccess: () => {
         const searchParams = new URLSearchParams(window.location.search)
         const redirectUrl = searchParams.get('redirect')
         if (redirectUrl) {
-          window.location.href = `${redirectUrl}?token=${res.token}`
+          window.location.href = redirectUrl
         } else {
           navigate({ to: '/tickets' })
         }

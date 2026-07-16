@@ -124,12 +124,24 @@ public class MetricsRepository {
     }
 
     public List<ShirtInterest> shirtInterests(Long eventId) {
+        String columns = """
+                name, cpf, email, telefone, contato, emergency_phone, cidade, college, company, professional_status,
+                ticket, sigaa, status, shirt, donation, ticket_category
+                """;
         if (eventId != null) {
             return jdbcTemplate.query(
-                    "SELECT name, cpf, ticket, sigaa, status, shirt, donation, ticket_category FROM metrics_shirt_interests WHERE event_id = ?",
+                    "SELECT " + columns + " FROM metrics_shirt_interests WHERE event_id = ?",
                     (rs, rowNum) -> new ShirtInterest(
                             rs.getString("name"),
                             rs.getString("cpf"),
+                            rs.getString("email"),
+                            rs.getString("telefone"),
+                            rs.getString("contato"),
+                            rs.getString("emergency_phone"),
+                            rs.getString("cidade"),
+                            rs.getString("college"),
+                            rs.getString("company"),
+                            rs.getString("professional_status"),
                             rs.getString("ticket"),
                             rs.getBoolean("sigaa"),
                             rs.getString("status"),
@@ -139,10 +151,18 @@ public class MetricsRepository {
                     eventId);
         }
         return jdbcTemplate.query(
-                "SELECT name, cpf, ticket, sigaa, status, shirt, donation, ticket_category FROM metrics_shirt_interests",
+                "SELECT " + columns + " FROM metrics_shirt_interests",
                 (rs, rowNum) -> new ShirtInterest(
                         rs.getString("name"),
                         rs.getString("cpf"),
+                        rs.getString("email"),
+                        rs.getString("telefone"),
+                        rs.getString("contato"),
+                        rs.getString("emergency_phone"),
+                        rs.getString("cidade"),
+                        rs.getString("college"),
+                        rs.getString("company"),
+                        rs.getString("professional_status"),
                         rs.getString("ticket"),
                         rs.getBoolean("sigaa"),
                         rs.getString("status"),

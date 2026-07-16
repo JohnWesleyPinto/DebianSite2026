@@ -55,7 +55,7 @@ class PdfGeneratorTest {
                 .role(UserRole.PARTICIPANT)
                 .contato("Charles Babbage")
                 .telefone("(83) 99999-0000")
-                .cpf("12345678901")
+                .cpf("12345678909")
                 .cidade("João Pessoa")
                 .idade(28)
                 .escolaridade(EducationLevel.SUPERIOR_COMPLETO)

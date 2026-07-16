@@ -40,15 +40,12 @@ Autentica um usuário no sistema.
     "password": "senha_do_usuario"
   }
   ```
-* **Resposta Sucesso (200 OK - `LoginResponseDTO`)**:
+* **Resposta Sucesso (200 OK - `AuthResponseDTO`)**: também define cookies `access_token` e `refresh_token` com `HttpOnly`.
   ```json
   {
-    "token": "accessTokenJwt...",
-    "refreshToken": "refreshTokenJwt...",
     "id": 1,
     "email": "maria@example.com",
-    "name": "Maria Silva",
-    "role": "ADMIN"
+    "name": "Maria Silva"
   }
   ```
 
@@ -64,40 +61,28 @@ Endpoint para auto-registro de novos participantes (self-register).
     "role": "PARTICIPANT",
     "contato": "Contato de Emergência",
     "telefone": "83988887777",
-    "cpf": "11122233344",
+    "cpf": "11122233396",
     "cidade": "João Pessoa"
   }
   ```
-* **Resposta Sucesso (201 Created - `LoginResponseDTO`)**:
+* **Resposta Sucesso (201 Created - `AuthResponseDTO`)**: também define cookies `access_token` e `refresh_token` com `HttpOnly`.
   ```json
   {
-    "token": "accessTokenJwt...",
-    "refreshToken": "refreshTokenJwt...",
     "id": 1,
     "email": "maria@example.com",
-    "name": "Maria Silva",
-    "role": "PARTICIPANT"
+    "name": "Maria Silva"
   }
   ```
 * **Resposta Erro (400 Bad Request)**: Retorna a mensagem de validação ou erro (ex: CPF/E-mail duplicado).
 
 ### `POST /api/auth/refresh`
-Gera um novo `AccessToken` utilizando o `RefreshToken`.
-* **Payload**:
+Gera novos cookies de sessão usando o cookie `refresh_token`.
+* **Resposta Sucesso (200 OK - `AuthResponseDTO`)**:
   ```json
   {
-    "refresh_token": "refreshTokenJwt..."
-  }
-  ```
-* **Resposta Sucesso (200 OK - `LoginResponseDTO`)**:
-  ```json
-  {
-    "token": "newAccessTokenJwt...",
-    "refreshToken": "newRefreshTokenJwt...",
     "id": 1,
     "email": "maria@example.com",
-    "name": "Maria Silva",
-    "role": "PARTICIPANT"
+    "name": "Maria Silva"
   }
   ```
 * **Resposta Erro (401 Unauthorized)**: Refresh token expirado ou inválido.
@@ -114,7 +99,7 @@ Retorna os dados cadastrais do usuário autenticado a partir do contexto de segu
     "createdAt": "2026-06-13T19:00:00",
     "contato": "Contato de Emergência",
     "telefone": "83988887777",
-    "cpf": "11122233344",
+    "cpf": "11122233396",
     "cidade": "João Pessoa"
   }
   ```
@@ -152,7 +137,7 @@ Cria um usuário administrativamente.
     "role": "ORGANIZER",
     "contato": "Contato Admin",
     "telefone": "83999998888",
-    "cpf": "22233344455",
+    "cpf": "22233344405",
     "cidade": "João Pessoa"
   }
   ```
@@ -249,6 +234,9 @@ Atualiza as informações de um ingresso.
 
 ### `DELETE /api/tickets/{id}`
 Cancela/exclui um ingresso.
+
+### `DELETE /api/tickets/{id}/unsubscribe`
+Remove a inscrição do usuário autenticado no evento enquanto o ingresso ainda está `ISSUED`. Também remove inscrições em atividades vinculadas ao ingresso.
 
 ### `GET /api/tickets/categories`
 Lista todas as categorias de ingressos.
@@ -387,7 +375,7 @@ Valida e processa um scan na portaria (Evento) ou nas salas (Atividades).
     "activityId": 1, 
     "scannedByUserId": 3,
     "type": "CHECK_IN",
-    "cpf": "11122233344"
+    "cpf": "11122233396"
   }
   ```
   *(Nota: O campo `type` é opcional. `cpf`, `ticketId` e `scannedByUserId` são opcionais, mas pelo menos um identificador de participante/ingresso é requerido).*
@@ -420,4 +408,3 @@ O sistema implementa regras estritas de segurança com base no papel (`UserRole`
 | **Inscrever-se em Atividades** | Sim | Sim | Apenas para si (com seu próprio ingresso) |
 | **Visualizar/Atualizar Perfil de Usuário** | Qualquer um | Qualquer um | Apenas o próprio perfil (`/me` ou matching ID) |
 | **Visualizar/Baixar Ingressos (PDF / QR Code)** | Qualquer um | Qualquer um | Apenas os próprios ingressos |
-

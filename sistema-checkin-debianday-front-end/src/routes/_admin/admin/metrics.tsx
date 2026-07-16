@@ -102,11 +102,19 @@ function AdminMetricsPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-white">Interessados em receber a camisa</h2>
-        <DataTable headers={['Nome', 'CPF', 'Ticket', 'SIGAA', 'Status', 'Camisa', 'Doação', 'Categoria']}>
+        <DataTable headers={['Nome', 'CPF', 'Email', 'Telefone', 'Contato', 'Emergência', 'Cidade', 'Faculdade', 'Empresa', 'Situação', 'Ticket', 'SIGAA', 'Status', 'Camisa', 'Doação', 'Categoria']}>
           {data?.shirtInterests.map((item, index) => (
             <tr key={item.ticket || `${item.name}-${index}`} className="border-b border-slate-850">
               <td className="px-4 py-3">{item.name || 'Não informado'}</td>
               <td className="px-4 py-3 font-mono">{item.cpf || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.email || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.telefone || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.contato || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.emergencyPhone || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.cidade || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.college || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.company || 'Não informado'}</td>
+              <td className="px-4 py-3">{item.professionalStatus || 'Não informado'}</td>
               <td className="px-4 py-3 font-mono">{item.ticket || 'Não informado'}</td>
               <td className="px-4 py-3">{item.sigaa ? 'Sim' : 'Não'}</td>
               <td className="px-4 py-3">{item.status || 'Não informado'}</td>

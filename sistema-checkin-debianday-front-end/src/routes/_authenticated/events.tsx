@@ -1,10 +1,21 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEventsQuery, useRegisterToEventMutation } from '@/features/events/hooks/useEvents'
-import { useTicketsQuery } from '@/features/tickets/hooks/useTickets'
+import { useTicketsQuery, useUnsubscribeFromEventMutation } from '@/features/tickets/hooks/useTickets'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { Calendar, MapPin, Sparkles, Loader2, CheckCircle, Search, AlertTriangle, ArrowRight, X, Wheat } from 'lucide-react'
 import { useState } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 
 const formatPhoneNumber = (value: string): string => {
   const digits = value.replace(/\D/g, '')
@@ -29,6 +40,7 @@ function EventsPage() {
   const { data: events, isLoading: eventsLoading, error: eventsError } = useEventsQuery()
   const { data: tickets, isLoading: ticketsLoading } = useTicketsQuery()
   const { mutate: registerToEvent, isPending: registering } = useRegisterToEventMutation()
+  const { mutate: unsubscribeFromEvent, isPending: unsubscribing } = useUnsubscribeFromEventMutation()
 
   // Donation Modal States
   const [donationModalOpen, setDonationModalOpen] = useState(false)
@@ -42,6 +54,7 @@ function EventsPage() {
   const [company, setCompany] = useState('')
   const [sigEventosChecked, setSigEventosChecked] = useState(false)
   const [modalFormError, setModalFormError] = useState<string | null>(null)
+  const [unsubscribePendingTicketId, setUnsubscribePendingTicketId] = useState<number | null>(null)
 
   const handleRegisterClick = (eventId: number, eventTitle: string) => {
     setPendingEventId(eventId)
@@ -97,6 +110,24 @@ function EventsPage() {
         }
       }
     )
+  }
+
+  const handleUnsubscribeFromEvent = (ticketId: number, eventTitle: string) => {
+    setErrorMsg(null)
+    setSuccessMsg(null)
+    setUnsubscribePendingTicketId(ticketId)
+
+    unsubscribeFromEvent(ticketId, {
+      onSuccess: () => {
+        setSuccessMsg(`Inscrição removida do evento "${eventTitle}".`)
+        setTimeout(() => setSuccessMsg(null), 5000)
+      },
+      onError: (err: any) => {
+        const message = err.response?.data?.error || err.message || 'Falha ao remover inscrição'
+        setErrorMsg(message)
+      },
+      onSettled: () => setUnsubscribePendingTicketId(null),
+    })
   }
 
   const formatEventDate = (startStr: string, endStr?: string) => {
@@ -206,6 +237,8 @@ function EventsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {filteredEvents.map((event) => {
             const isRegistered = registeredEventIds.has(event.id)
+            const ticket = myTickets.find(t => t.ticketCategory.event.id === event.id)
+            const canUnsubscribe = ticket?.status === 'ISSUED'
             return (
               <div
                 key={event.id}
@@ -253,13 +286,45 @@ function EventsPage() {
                     </span>
 
                     {isRegistered ? (
-                      <Link
-                        to="/tickets"
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-secondary hover:bg-muted text-secondary-foreground text-sm font-semibold rounded-xl transition cursor-pointer"
-                      >
-                        <span>Ver Ingresso</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        {canUnsubscribe && ticket && (
+                          <AlertDialog>
+                            <AlertDialogTrigger
+                              disabled={unsubscribing}
+                              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-background hover:bg-destructive/10 border border-border hover:border-destructive/25 text-secondary-foreground hover:text-destructive text-sm font-semibold rounded-xl transition cursor-pointer disabled:opacity-50"
+                            >
+                              {unsubscribePendingTicketId === ticket.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : null}
+                              <span>Desinscrever-se</span>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Remover inscrição?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Você deixará de participar do evento "{event.title}". As inscrições em atividades deste evento também serão removidas.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Voltar</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleUnsubscribeFromEvent(ticket.id, event.title)}
+                                  disabled={unsubscribing}
+                                >
+                                  Confirmar remoção
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
+                        <Link
+                          to="/tickets"
+                          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-secondary hover:bg-muted text-secondary-foreground text-sm font-semibold rounded-xl transition cursor-pointer"
+                        >
+                          <span>Ver Ingresso</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </Link>
+                      </div>
                     ) : (
                       <button
                         onClick={() => handleRegisterClick(event.id, event.title)}

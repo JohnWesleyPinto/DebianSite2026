@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRegistrationRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
 
@@ -35,6 +36,7 @@ public class TicketService {
     private final ParticipantListPdfExporter participantListPdfExporter;
     private final QRCodeService qrCodeService;
     private final UserRepository userRepository;
+    private final ActivityRegistrationRepository activityRegistrationRepository;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -100,15 +102,26 @@ public class TicketService {
 
     @Transactional
     public void deleteTicketById(Long id) {
-        ticketRepository.findByIdAndDeletedAtIsNull(id).ifPresent(ticket -> {
-            TicketCategory category = ticket.getTicketCategory();
-            if (category != null && category.getSoldQuantity() > 0) {
-                category.setSoldQuantity(category.getSoldQuantity() - 1);
-                ticketCategoryRepository.save(category);
-            }
-            ticket.setDeletedAt(LocalDateTime.now());
-            ticketRepository.save(ticket);
-        });
+        ticketRepository.findByIdAndDeletedAtIsNull(id).ifPresent(this::softDeleteTicket);
+    }
+
+    @Transactional
+    public void unsubscribeFromEvent(Long id) {
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+
+        if (ticket.getStatus() != TicketStatus.ISSUED) {
+            throw new RuntimeException("Não é possível se desinscrever após check-in no evento");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        activityRegistrationRepository.findByTicketIdAndDeletedAtIsNull(id)
+                .forEach(registration -> {
+                    registration.setDeletedAt(now);
+                    activityRegistrationRepository.save(registration);
+                });
+
+        softDeleteTicket(ticket);
     }
 
     @Transactional
@@ -221,6 +234,16 @@ public class TicketService {
         } catch (Exception e) {
             throw new RuntimeException("Erro ao gerar o QR Code do Ticket", e);
         }
+    }
+
+    private void softDeleteTicket(Ticket ticket) {
+        TicketCategory category = ticket.getTicketCategory();
+        if (category != null && category.getSoldQuantity() > 0) {
+            category.setSoldQuantity(category.getSoldQuantity() - 1);
+            ticketCategoryRepository.save(category);
+        }
+        ticket.setDeletedAt(LocalDateTime.now());
+        ticketRepository.save(ticket);
     }
 
     private ParticipantListPdfExporter.ParticipantRow toParticipantRow(Ticket ticket) {

@@ -21,6 +21,14 @@ export interface MetricsResponse {
   shirtInterests: Array<{
     name: string | null
     cpf: string | null
+    email: string | null
+    telefone: string | null
+    contato: string | null
+    emergencyPhone: string | null
+    cidade: string | null
+    college: string | null
+    company: string | null
+    professionalStatus: string | null
     ticket: string | null
     sigaa: boolean
     status: string | null
