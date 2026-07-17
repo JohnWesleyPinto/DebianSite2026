@@ -8,6 +8,7 @@ import { educationLevelValues, educationOptions } from '../features/auth/educati
 import { useRegister } from '../features/auth/hooks/useAuthActions'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { isValidCpf } from '@/lib/cpf'
+import { sanitizeInput } from '@/lib/sanitize'
 import { User, Mail, Lock, Phone, MapPin, ShieldAlert, CreditCard, Loader2, GraduationCap, Building2 } from 'lucide-react'
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '')
@@ -153,19 +154,18 @@ function RegisterComponent() {
       return
     }
 
-    // Mapeamento para o formato esperado pela API no backend
     const apiPayload: RegisterInput = {
-      name: data.name,
-      email: data.email,
+      name: sanitizeInput(data.name),
+      email: sanitizeInput(data.email),
       password: data.password,
-      contato: data.contato || '',
+      contato: data.contato ? sanitizeInput(data.contato) : '',
       telefone: onlyDigits(data.telefone),
       cpf: onlyDigits(data.cpf),
-      cidade: data.cidade,
+      cidade: sanitizeInput(data.cidade),
       idade: calculatedAge,
       escolaridade: data.escolaridade as RegisterInput['escolaridade'],
-      college: data.college,
-      company: data.company || '',
+      college: sanitizeInput(data.college),
+      company: data.company ? sanitizeInput(data.company) : '',
       sigaa: false,
       lgpdAccepted: data.lgpdAccepted,
       optInNetworking: data.optInNetworking,

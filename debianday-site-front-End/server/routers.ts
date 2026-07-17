@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { nanoid } from "nanoid";
 import superjson from "superjson";
+import { sanitizeInput, isValidCpf } from "./sanitize";
 import type { Request, Response } from "express";
 import cookieParser from "cookie";
 import * as jose from "jose";
@@ -59,6 +60,12 @@ const t = initTRPC.context<TrpcContext>().create({
   errorFormatter: ({ shape, error }) => {
     // Log server-side tRPC errors automatically to database
     createLog("error", "server", error.message, error.stack, JSON.stringify({ code: error.code }));
+    if (error.code === "INTERNAL_SERVER_ERROR") {
+      return {
+        ...shape,
+        message: "Ocorreu um erro interno no servidor. Tente novamente mais tarde.",
+      };
+    }
     return shape;
   },
 });
@@ -433,20 +440,20 @@ export const appRouter = router({
     create: publicProcedure
       .input(
         z.object({
-          fullName: z.string().min(1, "Nome completo é obrigatório"),
-          email: z.string().email("Email inválido"),
+          fullName: z.string().min(1, "Nome completo é obrigatório").transform(sanitizeInput),
+          email: z.string().email("Email inválido").transform(sanitizeInput),
           password: z.string().min(6, "Senha precisa ter pelo menos 6 caracteres"),
-          company: z.string().max(100).optional().or(z.literal('')),
+          company: z.string().max(100).optional().or(z.literal('')).transform(val => val ? sanitizeInput(val) : ''),
           linuxLevel: z.enum(["beginner", "intermediate", "advanced"]),
           wantsShirt: z.boolean().default(false),
           shirtSize: z.enum(["P", "M", "G", "GG", "XGG", "XXGG"]).optional(),
-          cpf: z.string().min(11, "CPF inválido").max(15, "CPF inválido"),
-          phone: z.string().min(10, "Celular inválido").max(20, "Celular inválido"),
+          cpf: z.string().min(11, "CPF inválido").max(15, "CPF inválido").refine(isValidCpf, "CPF inválido").transform(sanitizeInput),
+          phone: z.string().min(10, "Celular inválido").max(20, "Celular inválido").transform(sanitizeInput),
           optInNetworking: z.boolean().default(false),
           optInNewsletter: z.boolean().default(false),
-          donationType: z.string().optional(),
-          emergencyPhone: z.string().max(20, "Telefone de emergência muito longo").optional(),
-          professionalStatus: z.string().optional(),
+          donationType: z.string().optional().transform(val => val ? sanitizeInput(val) : undefined),
+          emergencyPhone: z.string().max(20, "Telefone de emergência muito longo").optional().transform(val => val ? sanitizeInput(val) : undefined),
+          professionalStatus: z.string().optional().transform(val => val ? sanitizeInput(val) : undefined),
           sigEventosRegistered: z.boolean().default(false),
         })
       )
