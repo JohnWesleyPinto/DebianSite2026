@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: #222222;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 8px;
+            line-height: 1.25;
+        }
+
+        header {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #d70a53;
+        }
+
+        h1 {
+            margin: 0;
+            color: #d70a53;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .meta {
+            margin-top: 4px;
+            color: #555555;
+            font-size: 9px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th {
+            padding: 5px 4px;
+            border: 1px solid #d6d6d6;
+            color: #333333;
+            background: #f1f1f1;
+            font-size: 7px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 4px;
+            border: 1px solid #e3e3e3;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        tr:nth-child(even) td {
+            background: #fafafa;
+        }
+
+        .w-present { width: 7%; text-align: center; }
+        .w-name { width: 24%; }
+        .w-cpf { width: 12%; }
+        .w-ticket { width: 17%; }
+        .w-small { width: 8%; }
+        .w-category { width: 10%; }
+        .checkbox {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border: 1px solid #333333;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1 th:text="${title}">Lista de participantes</h1>
+    <div class="meta">
+        <span th:text="${subtitle}">Contexto</span>
+        &#160;|&#160;
+        Total: <strong th:text="${total}">0</strong>
+        &#160;|&#160;
+        Gerado em: <span th:text="${generatedAt}">00/00/0000 00:00</span>
+    </div>
+</header>
+
+<table>
+    <thead>
+    <tr>
+        <th class="w-present">Presente</th>
+        <th class="w-name">Nome</th>
+        <th class="w-cpf">CPF</th>
+        <th class="w-ticket">Ticket</th>
+        <th class="w-small">SIGAA</th>
+        <th class="w-small">Status</th>
+        <th class="w-small">Camisa</th>
+        <th class="w-small">Doação</th>
+        <th class="w-category">Categoria</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row : ${rows}">
+        <td class="w-present"><span class="checkbox"></span></td>
+        <td th:text="${row.participantName}">Nome</td>
+        <td th:text="${row.cpf}">CPF</td>
+        <td th:text="${row.ticketCode}">Ticket</td>
+        <td th:text="${row.sigaa}">SIGAA</td>
+        <td th:text="${row.ticketStatus}">Status</td>
+        <td th:text="${row.shirt}">Camisa</td>
+        <td th:text="${row.donationType}">Doação</td>
+        <td th:text="${row.ticketCategory}">Categoria</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

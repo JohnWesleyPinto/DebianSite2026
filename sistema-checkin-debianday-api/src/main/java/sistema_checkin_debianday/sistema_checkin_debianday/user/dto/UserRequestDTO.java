@@ -1,5 +1,6 @@
 package sistema_checkin_debianday.sistema_checkin_debianday.user.dto;
 
+import sistema_checkin_debianday.sistema_checkin_debianday.user.EducationLevel;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
 
 public record UserRequestDTO(
@@ -12,8 +13,13 @@ public record UserRequestDTO(
         String cpf,
         String cidade,
         Integer idade,
-        String escolaridade,
-        String campus,
+        EducationLevel escolaridade,
+        String college,
+        String company,
+        String emergencyPhone,
+        String professionalStatus,
         Boolean sigaa,
-        Boolean lgpdAccepted
+        Boolean lgpdAccepted,
+        Boolean optInNetworking,
+        Boolean optInNewsletter
 ) {}

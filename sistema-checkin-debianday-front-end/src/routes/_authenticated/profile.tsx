@@ -6,7 +6,31 @@ import { z } from 'zod'
 import { useAuth } from '../../features/auth/context/AuthContext'
 import { userService } from '../../features/auth/services/user.service'
 import { useMutation } from '@tanstack/react-query'
-import { User, Phone, MapPin, CreditCard, Lock, Mail, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { User, Phone, MapPin, CreditCard, Lock, Mail, Loader2, CheckCircle2, AlertCircle, Cake, GraduationCap, Building2 } from 'lucide-react'
+import { educationLevelValues, educationOptions } from '../../features/auth/education'
+import { isValidCpf } from '@/lib/cpf'
+
+const onlyDigits = (value: string) => value.replace(/\D/g, '')
+
+const formatPhoneNumber = (value: string): string => {
+  const digits = onlyDigits(value).slice(0, 11)
+  if (digits.length <= 2) return digits ? `(${digits}` : ''
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+}
+
+const formatCpf = (value: string): string => {
+  const digits = onlyDigits(value).slice(0, 11)
+  if (digits.length <= 3) return digits
+  if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`
+  if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`
+}
+
+const fieldClass = 'w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground placeholder-muted-foreground transition'
+const labelClass = 'text-xs font-semibold text-muted-foreground uppercase tracking-wider block'
+const iconClass = 'absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/70'
 
 export const Route = createFileRoute('/_authenticated/profile')({
   component: ProfilePage,
@@ -19,8 +43,9 @@ const profileSchema = z.object({
     .max(100, 'O nome deve ter no máximo 100 caracteres'),
   contato: z
     .string()
-    .min(1, 'O contato de emergência é obrigatório')
-    .max(100, 'O contato deve ter no máximo 100 caracteres'),
+    .max(100, 'O contato deve ter no máximo 100 caracteres')
+    .optional()
+    .or(z.literal('')),
   telefone: z
     .string()
     .min(1, 'O telefone é obrigatório')
@@ -28,6 +53,7 @@ const profileSchema = z.object({
   cpf: z
     .string()
     .max(14, 'O CPF deve ter no máximo 14 caracteres')
+    .refine((value) => !value || isValidCpf(value), 'CPF inválido')
     .optional()
     .or(z.literal('')),
   cidade: z
@@ -40,6 +66,13 @@ const profileSchema = z.object({
     .refine((val) => !val || val.length >= 6, {
       message: 'A nova senha deve ter pelo menos 6 caracteres',
     }),
+  idade: z.preprocess(
+    (val) => val === '' ? undefined : val,
+    z.coerce.number().int('A idade deve ser um número inteiro').min(0, 'A idade não pode ser negativa').max(120, 'A idade deve ter no máximo 120 anos').optional(),
+  ),
+  escolaridade: z.enum(educationLevelValues).optional().or(z.literal('')),
+  college: z.string().max(100, 'A instituição de ensino deve ter no máximo 100 caracteres').optional().or(z.literal('')),
+  company: z.string().max(100, 'A empresa deve ter no máximo 100 caracteres').optional().or(z.literal('')),
 })
 
 type ProfileInput = z.infer<typeof profileSchema>
@@ -59,10 +92,14 @@ function ProfilePage() {
     defaultValues: {
       name: user?.name || '',
       contato: user?.contato || '',
-      telefone: user?.telefone || '',
-      cpf: user?.cpf || '',
+      telefone: formatPhoneNumber(user?.telefone || ''),
+      cpf: formatCpf(user?.cpf || ''),
       cidade: user?.cidade || '',
       password: '',
+      idade: user?.idade,
+      escolaridade: user?.escolaridade || '',
+      college: user?.college || '',
+      company: user?.company || '',
     },
   })
 
@@ -72,12 +109,16 @@ function ProfilePage() {
       const payload: any = {
         name: data.name,
         contato: data.contato,
-        telefone: data.telefone,
-        cpf: data.cpf,
+        telefone: onlyDigits(data.telefone),
+        cpf: onlyDigits(data.cpf || ''),
         cidade: data.cidade,
+        idade: data.idade,
+        escolaridade: data.escolaridade || undefined,
+        college: data.college,
+        company: data.company,
       }
       if (data.password && data.password.trim() !== '') {
-        payload.password = data.password
+        payload.passwordHash = data.password
       }
       return userService.updateUser(user.id, payload)
     },
@@ -101,25 +142,25 @@ function ProfilePage() {
   return (
     <div className="max-w-3xl mx-auto space-y-10">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-white">Meu Perfil</h1>
-        <p className="text-slate-400 text-sm mt-1">Gerencie suas informações cadastrais e segurança</p>
+        <h1 className="text-3xl font-black tracking-tight text-foreground">Meu Perfil</h1>
+        <p className="text-muted-foreground text-sm mt-1">Gerencie suas informações cadastrais e segurança</p>
       </div>
 
-      <div className="bg-slate-900/40 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 shadow-xl">
+      <div className="bg-card border border-border rounded-3xl p-8 shadow-xl">
         {successMsg && (
-          <div className="mb-6 p-4 bg-emerald-950/30 border border-emerald-900/50 rounded-xl flex items-start gap-3 text-emerald-400 text-sm">
+          <div className="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-xl flex items-start gap-3 text-primary text-sm">
             <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-emerald-200">Sucesso:</span> {successMsg}
+              <span className="font-semibold text-foreground">Sucesso:</span> {successMsg}
             </div>
           </div>
         )}
 
         {errorMsg && (
-          <div className="mb-6 p-4 bg-red-950/30 border border-red-900/50 rounded-xl flex items-start gap-3 text-red-400 text-sm">
+          <div className="mb-6 p-4 bg-destructive/10 border border-destructive/25 rounded-xl flex items-start gap-3 text-destructive text-sm">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-red-200">Erro:</span> {errorMsg}
+              <span className="font-semibold text-foreground">Erro:</span> {errorMsg}
             </div>
           </div>
         )}
@@ -127,103 +168,174 @@ function ProfilePage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1 md:col-span-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Endereço de E-mail</label>
+              <label className={labelClass}>Endereço de E-mail</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-650" />
+                <Mail className={iconClass} />
                 <input
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/30 border border-slate-850 rounded-xl text-slate-500 cursor-not-allowed focus:outline-none"
+                  className="w-full pl-10 pr-4 py-2.5 bg-secondary border border-border rounded-xl text-foreground/70 cursor-not-allowed focus:outline-none"
                 />
               </div>
-              <span className="text-[10px] text-slate-500 italic block mt-1">O e-mail de cadastro não pode ser alterado.</span>
+              <span className="text-[10px] text-muted-foreground italic block mt-1">O e-mail de cadastro não pode ser alterado.</span>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Nome Completo</label>
+              <label className={labelClass}>Nome Completo</label>
               <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <User className={iconClass} />
                 <input
                   placeholder="Seu nome completo"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-650 text-slate-200 placeholder-slate-650 transition"
+                  className={fieldClass}
                   {...register('name')}
                 />
               </div>
-              {errors.name && <span className="text-xs text-red-400 block mt-1">{errors.name.message}</span>}
+              {errors.name && <span className="text-xs text-destructive block mt-1">{errors.name.message}</span>}
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">CPF</label>
+              <label className={labelClass}>CPF</label>
               <div className="relative">
-                <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <CreditCard className={iconClass} />
                 <input
                   placeholder="111.222.333-44"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-650 text-slate-200 placeholder-slate-650 transition"
-                  {...register('cpf')}
+                  maxLength={14}
+                  className={fieldClass}
+                  {...register('cpf', {
+                    onChange: (e) => {
+                      e.target.value = formatCpf(e.target.value)
+                    },
+                  })}
                 />
               </div>
-              {errors.cpf && <span className="text-xs text-red-400 block mt-1">{errors.cpf.message}</span>}
+              {errors.cpf && <span className="text-xs text-destructive block mt-1">{errors.cpf.message}</span>}
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Telefone</label>
+              <label className={labelClass}>Telefone</label>
               <div className="relative">
-                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Phone className={iconClass} />
                 <input
                   placeholder="(83) 99999-8888"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-650 text-slate-200 placeholder-slate-655 transition"
-                  {...register('telefone')}
+                  maxLength={15}
+                  className={fieldClass}
+                  {...register('telefone', {
+                    onChange: (e) => {
+                      e.target.value = formatPhoneNumber(e.target.value)
+                    },
+                  })}
                 />
               </div>
-              {errors.telefone && <span className="text-xs text-red-400 block mt-1">{errors.telefone.message}</span>}
+              {errors.telefone && <span className="text-xs text-destructive block mt-1">{errors.telefone.message}</span>}
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Cidade</label>
+              <label className={labelClass}>Cidade</label>
               <div className="relative">
-                <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <MapPin className={iconClass} />
                 <input
                   placeholder="Cidade - UF"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-655 text-slate-200 placeholder-slate-650 transition"
+                  className={fieldClass}
                   {...register('cidade')}
                 />
               </div>
-              {errors.cidade && <span className="text-xs text-red-400 block mt-1">{errors.cidade.message}</span>}
+              {errors.cidade && <span className="text-xs text-destructive block mt-1">{errors.cidade.message}</span>}
             </div>
 
-            <div className="space-y-1 md:col-span-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Contato de Emergência</label>
+            <div className="space-y-1">
+              <label className={labelClass}>Idade</label>
               <div className="relative">
-                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Cake className={iconClass} />
+                <input
+                  type="number"
+                  min={0}
+                  max={120}
+                  placeholder="Idade"
+                  className={fieldClass}
+                  {...register('idade')}
+                />
+              </div>
+              {errors.idade && <span className="text-xs text-destructive block mt-1">{errors.idade.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className={labelClass}>Escolaridade</label>
+              <div className="relative">
+                <GraduationCap className={iconClass} />
+                <select
+                  className={fieldClass}
+                  {...register('escolaridade')}
+                >
+                  <option value="">Selecione a escolaridade</option>
+                  {educationOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {errors.escolaridade && <span className="text-xs text-destructive block mt-1">{errors.escolaridade.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className={labelClass}>Local de Formação</label>
+              <div className="relative">
+                <Building2 className={iconClass} />
+                <input
+                  placeholder="Ex.: UFPB"
+                  className={fieldClass}
+                  {...register('college')}
+                />
+              </div>
+              {errors.college && <span className="text-xs text-destructive block mt-1">{errors.college.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className={labelClass}>Empresa</label>
+              <div className="relative">
+                <Building2 className={iconClass} />
+                <input
+                  placeholder="Ex.: Debian Paraíba"
+                  className={fieldClass}
+                  {...register('company')}
+                />
+              </div>
+              {errors.company && <span className="text-xs text-destructive block mt-1">{errors.company.message}</span>}
+            </div>
+
+            <div className="space-y-1">
+              <label className={labelClass}>Contato de Emergência <span className="normal-case font-normal text-muted-foreground/70">(opcional)</span></label>
+              <div className="relative">
+                <Phone className={iconClass} />
                 <input
                   placeholder="Nome do contato e telefone"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-655 text-slate-200 placeholder-slate-650 transition"
+                  className={fieldClass}
                   {...register('contato')}
                 />
               </div>
-              {errors.contato && <span className="text-xs text-red-400 block mt-1">{errors.contato.message}</span>}
+              {errors.contato && <span className="text-xs text-destructive block mt-1">{errors.contato.message}</span>}
             </div>
 
-            <div className="space-y-1 md:col-span-2 pt-4 border-t border-slate-850">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Alterar Senha</label>
+            <div className="space-y-1 md:col-span-2 pt-4 border-t border-border">
+              <label className={labelClass}>Alterar Senha</label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Lock className={iconClass} />
                 <input
                   type="password"
                   placeholder="Digite uma nova senha para alterá-la (mínimo 6 caracteres)"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl focus:outline-none focus:border-red-650 text-slate-200 placeholder-slate-650 transition"
+                  className={fieldClass}
                   {...register('password')}
                 />
               </div>
-              {errors.password && <span className="text-xs text-red-400 block mt-1">{errors.password.message}</span>}
+              {errors.password && <span className="text-xs text-destructive block mt-1">{errors.password.message}</span>}
             </div>
           </div>
 
           <button
             type="submit"
             disabled={isPending}
-            className="w-full py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold rounded-xl transition-all shadow-lg hover:shadow-red-900/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-3 bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-semibold rounded-xl transition-all shadow-lg hover:shadow-primary/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {isPending ? (
               <>

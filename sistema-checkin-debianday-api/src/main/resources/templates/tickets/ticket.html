@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        @page {
+            size: A4;
+            margin: 22mm 18mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: #26211f;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.45;
+            background: #ffffff;
+        }
+
+        .ticket {
+            border: 1px solid #e0e0e0;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .brand-bar {
+            height: 10px;
+            background: #d70a53;
+        }
+
+        .header {
+            padding: 24px 26px 18px;
+            border-bottom: 1px dashed #d8d8d8;
+        }
+
+        .eyebrow {
+            color: #d70a53;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 5px 0 0;
+            font-size: 27px;
+            line-height: 1.08;
+        }
+
+        .subtitle {
+            margin: 7px 0 0;
+            color: #666666;
+            font-size: 12px;
+        }
+
+        .badge-row {
+            margin-top: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            margin: 0 6px 6px 0;
+            padding: 5px 9px;
+            border-radius: 999px;
+            border: 1px solid #e0e0e0;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-primary {
+            color: #ffffff;
+            border-color: #d70a53;
+            background: #d70a53;
+        }
+
+        .badge-success {
+            color: #047857;
+            border-color: #a7f3d0;
+            background: #ecfdf5;
+        }
+
+        .content {
+            padding: 24px 26px 26px;
+        }
+
+        .main-grid {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .details,
+        .qr-panel {
+            display: table-cell;
+            vertical-align: top;
+        }
+
+        .details {
+            width: 62%;
+            padding-right: 20px;
+        }
+
+        .qr-panel {
+            width: 38%;
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 16px;
+            text-align: center;
+            background: #f8f8f8;
+        }
+
+        .qr-panel img {
+            width: 178px;
+            height: 178px;
+            padding: 7px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .qr-title {
+            margin: 0 0 10px;
+            color: #666666;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .qr-help {
+            margin: 10px 0 0;
+            color: #333333;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .section {
+            margin-top: 22px;
+        }
+
+        .section:first-child {
+            margin-top: 0;
+        }
+
+        .section-title {
+            margin: 0 0 9px;
+            color: #666666;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .info-box {
+            padding: 13px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 14px;
+            background: #f8f8f8;
+        }
+
+        .info-box strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .muted {
+            color: #666666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td {
+            width: 50%;
+            padding: 9px 10px;
+            border: 1px solid #e8e8e8;
+            vertical-align: top;
+        }
+
+        .label {
+            display: block;
+            color: #666666;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .value {
+            display: block;
+            margin-top: 2px;
+            font-weight: 700;
+        }
+
+        .notice {
+            margin-top: 22px;
+            padding: 13px 14px;
+            border: 1px solid #f3d58b;
+            border-radius: 14px;
+            color: #7c4a03;
+            background: #fffbeb;
+        }
+
+        .notice strong {
+            display: block;
+            margin-bottom: 3px;
+            color: #92400e;
+        }
+
+        .code {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px dashed #d8d8d8;
+            font-family: "Courier New", monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+<main class="ticket">
+    <div class="brand-bar"></div>
+
+    <header class="header">
+        <div class="eyebrow">INGRESSO OFICIAL</div>
+        <h1 th:text="${event != null ? event.title : 'Debian Day 2026'}">Debian Day 2026</h1>
+        <p class="subtitle">
+            <span th:text="${category != null ? category.name : 'Categoria não informada'}">Categoria</span>
+            &#160;•&#160;
+            <span th:text="${eventDate}">Data do evento</span>
+        </p>
+        <div class="badge-row">
+            <span class="badge badge-primary" th:text="${statusLabel}">Ativo</span>
+            <span class="badge badge-success" th:if="${participant != null and participant.sigaa}">CREDENCIADO SIGAA</span>
+            <span class="badge" th:if="${ticket.wantsShirt}" th:text="'CAMISA ' + ${ticket.shirtSize}">CAMISA GG</span>
+        </div>
+    </header>
+
+    <section class="content">
+        <div class="main-grid">
+            <div class="details">
+                <section class="section">
+                    <h2 class="section-title">Evento</h2>
+                    <div class="info-box">
+                        <strong th:text="${event != null ? event.location : 'Local não informado'}">Local</strong>
+                        <span class="muted" th:text="${eventDate}">Data</span>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">Participante</h2>
+                    <table>
+                        <tr>
+                            <td>
+                                <span class="label">Nome</span>
+                                <span class="value" th:text="${participant != null ? participant.name : 'Não informado'}">Nome</span>
+                            </td>
+                            <td>
+                                <span class="label">E-mail</span>
+                                <span class="value" th:text="${email}">email</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="label">CPF</span>
+                                <span class="value" th:text="${participant != null and participant.cpf != null ? participant.cpf : 'Não informado'}">CPF</span>
+                            </td>
+                            <td>
+                                <span class="label">Telefone</span>
+                                <span class="value" th:text="${phone}">Telefone</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="label">Emergência</span>
+                                <span class="value" th:text="${participant != null and participant.contato != null ? participant.contato : 'Não informado'}">Contato</span>
+                            </td>
+                            <td>
+                                <span class="label">Cidade</span>
+                                <span class="value" th:text="${participant != null and participant.cidade != null ? participant.cidade : 'Não informado'}">Cidade</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="label">Escolaridade</span>
+                                <span class="value" th:text="${participant != null and participant.escolaridade != null ? participant.escolaridade : 'Não informado'}">Escolaridade</span>
+                            </td>
+                            <td>
+                                <span class="label">Instituição</span>
+                                <span class="value" th:text="${participant != null and participant.college != null ? participant.college : 'Não informado'}">Instituição</span>
+                            </td>
+                        </tr>
+                    </table>
+                </section>
+            </div>
+
+            <aside class="qr-panel">
+                <p class="qr-title">QR de acesso</p>
+                <img th:src="${qrCodeDataUri}" alt="QR Code do ingresso" />
+                <p class="qr-help">Apresente este QR Code no credenciamento.</p>
+            </aside>
+        </div>
+
+        <div class="notice">
+            <strong>Doação solidária obrigatória</strong>
+            Este evento é gratuito, mas o credenciamento exige 2kg de alimento não perecível ou doação via PIX.
+            Registro atual: <span th:text="${donationLabel}">Pendente</span>.
+        </div>
+
+        <div class="code">
+            Código do ingresso: <strong th:text="${ticket.ticketCode}">TICKET</strong><br />
+            Emitido em: <span th:text="${purchasedAt}">Data</span>
+        </div>
+    </section>
+</main>
+</body>
+</html>

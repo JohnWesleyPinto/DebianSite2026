@@ -1,10 +1,11 @@
 import { Building2 } from 'lucide-react';
 import { Link } from 'wouter';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Sponsor {
   id: number;
   name: string;
-  category: 'platinum' | 'gold' | 'silver' | 'apoio';
+  category: 'platinum' | 'gold' | 'silver' | 'bronze' | 'apoio';
   description: string;
   logo: string;
 }
@@ -31,49 +32,41 @@ const sponsors: Sponsor[] = [
     description: 'Host do evento - Centro Universitário de excelência',
     logo: '/images/sponsors/uniesp.jpg',
   },
+  {
+    id: 4,
+    name: '4 - Linux',
+    category: 'bronze',
+    description: 'Líder em cursos e consultoria de Linux e tecnologias Open Source.',
+    logo: '/images/sponsors/4-linux.png',
+  },
 ];
 
-const categoryConfig = {
-  platinum: {
-    label: 'Patrocinador Platina',
-    color: 'from-yellow-400 to-yellow-600',
-    textColor: 'text-yellow-600 dark:text-yellow-500',
-  },
-  gold: {
-    label: 'Patrocinador Ouro',
-    color: 'from-amber-400 to-amber-600',
-    textColor: 'text-amber-600 dark:text-amber-500',
-  },
-  silver: {
-    label: 'Patrocinador Prata',
-    color: 'from-gray-400 to-gray-600',
-    textColor: 'text-gray-500 dark:text-gray-400',
-  },
-  apoio: {
-    label: 'Apoio',
-    color: 'from-blue-400 to-blue-600',
-    textColor: 'text-blue-600 dark:text-blue-400',
-  },
-};
-
 export default function SponsorsSection() {
+  const { t, language } = useLanguage();
+  const goldSponsors = sponsors.filter((s) => s.category === 'gold');
+  const silverSponsors = sponsors.filter((s) => s.category === 'silver');
+  const bronzeSponsors = sponsors.filter((s) => s.category === 'bronze');
   const apoioSponsors = sponsors.filter((s) => s.category === 'apoio');
 
   const SponsorPlaceholder = ({ tier, colorClass }: { tier: string; colorClass: string }) => (
-    <div className="border-2 border-dashed border-gray-300 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 rounded-2xl p-6 text-center w-full max-w-[320px] flex flex-col justify-between hover:border-red-600 dark:hover:border-red-500 hover:scale-[1.02] hover:shadow-lg dark:hover:shadow-black/30 transition-all duration-300">
+    <div className="border-2 border-dashed border-gray-350 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 rounded-2xl p-6 text-center w-full max-w-[320px] flex flex-col justify-between hover:border-red-655 dark:hover:border-red-500 hover:scale-[1.02] hover:shadow-lg dark:hover:shadow-black/30 transition-all duration-300">
       <div>
-        <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/20 flex items-center justify-center mx-auto mb-4 text-red-600 dark:text-red-400">
+        <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-955/20 flex items-center justify-center mx-auto mb-4 text-red-655 dark:text-red-400">
           <Building2 className="w-6 h-6" />
         </div>
         <span className={`text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full border border-current ${colorClass} mb-3 inline-block`}>
-          Nível {tier}
+          {language === 'en-US' ? `${tier} Tier` : `Nível ${tier}`}
         </span>
-        <h4 className="text-lg font-extrabold mb-1 text-gray-900 dark:text-white">Seja um Patrocinador</h4>
-        <p className="text-xs text-gray-500 dark:text-slate-400 mb-6 leading-relaxed">Apoie o Debian Day João Pessoa e destaque a sua marca para toda a comunidade tecnológica.</p>
+        <h4 className="text-lg font-extrabold mb-1 text-gray-900 dark:text-white">
+          {language === 'en-US' ? 'Become a Sponsor' : 'Seja um Patrocinador'}
+        </h4>
+        <p className="text-xs text-gray-500 dark:text-slate-400 mb-6 leading-relaxed">
+          {language === 'en-US' ? 'Support Debian Day João Pessoa and highlight your brand to the entire tech community.' : 'Apoie o Debian Day João Pessoa e destaque a sua marca para toda a comunidade tecnológica.'}
+        </p>
       </div>
       <Link href="/patrocinadores">
         <a className="inline-block w-full py-2.5 bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-red-600/10 hover:shadow-red-600/20 cursor-pointer">
-          Quero Patrocinar
+          {language === 'en-US' ? 'I Want to Sponsor' : 'Quero Patrocinar'}
         </a>
       </Link>
     </div>
@@ -81,25 +74,80 @@ export default function SponsorsSection() {
 
   return (
     <section id="sponsors" className="py-16 md:py-24 bg-gray-50 dark:bg-slate-950 text-gray-900 dark:text-slate-100 transition-colors duration-300">
-      <div className="container">
+      <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-4xl md:text-5xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">
-            Patrocinadores & Apoio
+            {language === 'en-US' ? 'Sponsors & Support' : 'Patrocinadores & Apoio'}
           </h2>
           <p className="text-gray-600 dark:text-slate-350 text-sm md:text-base leading-relaxed">
-            O Debian Day João Pessoa é viabilizado pelo apoio de instituições parceiras. Seja um patrocinador oficial e conecte-se com nosso público!
+            {language === 'en-US'
+              ? 'Debian Day João Pessoa is made possible by the support of partner institutions. Become an official sponsor and connect with our audience!'
+              : 'O Debian Day João Pessoa é viabilizado pelo apoio de instituições parceiras. Seja um patrocinador oficial e conecte-se com nosso público!'}
           </p>
         </div>
 
         {/* Patrocinadores Oportunidades */}
         <div className="mb-20">
           <h3 className="text-2xl font-bold mb-8 text-center text-gray-900 dark:text-white">
-            Patrocinadores
+            {language === 'en-US' ? 'Sponsors' : 'Patrocinadores'}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto justify-items-center">
-            <SponsorPlaceholder tier="Ouro" colorClass="text-amber-600 border-amber-600/20 bg-amber-50/10" />
-            <SponsorPlaceholder tier="Prata" colorClass="text-slate-500 border-slate-500/20 bg-slate-50/10" />
-            <SponsorPlaceholder tier="Bronze" colorClass="text-orange-650 border-orange-600/20 bg-orange-50/10" />
+            {goldSponsors.length > 0 ? (
+              goldSponsors.map((sponsor) => (
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-amber-500/30 dark:border-amber-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                    <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                  </div>
+                  <div className="p-5 text-center flex-1 flex flex-col justify-center">
+                    <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-amber-50/10 text-amber-600 border border-amber-600/20 mb-2 inline-block mx-auto">
+                      {language === 'en-US' ? 'Gold Sponsor' : 'Patrocinador Ouro'}
+                    </span>
+                    <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                    <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <SponsorPlaceholder tier={language === 'en-US' ? 'Gold' : 'Ouro'} colorClass="text-amber-600 border-amber-600/20 bg-amber-50/10" />
+            )}
+
+            {silverSponsors.length > 0 ? (
+              silverSponsors.map((sponsor) => (
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-gray-400/30 dark:border-gray-400/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                    <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                  </div>
+                  <div className="p-5 text-center flex-1 flex flex-col justify-center">
+                    <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-slate-50/10 text-slate-500 border border-slate-500/20 mb-2 inline-block mx-auto">
+                      {language === 'en-US' ? 'Silver Sponsor' : 'Patrocinador Prata'}
+                    </span>
+                    <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                    <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <SponsorPlaceholder tier={language === 'en-US' ? 'Silver' : 'Prata'} colorClass="text-slate-500 border-slate-500/20 bg-slate-50/10" />
+            )}
+
+            {bronzeSponsors.length > 0 ? (
+              bronzeSponsors.map((sponsor) => (
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-orange-500/30 dark:border-orange-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                    <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                  </div>
+                  <div className="p-5 text-center flex-1 flex flex-col justify-center">
+                    <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-orange-50/10 text-orange-600 border border-orange-600/20 mb-2 inline-block mx-auto">
+                      {language === 'en-US' ? 'Bronze Sponsor' : 'Patrocinador Bronze'}
+                    </span>
+                    <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                    <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <SponsorPlaceholder tier={language === 'en-US' ? 'Bronze' : 'Bronze'} colorClass="text-orange-655 border-orange-600/20 bg-orange-50/10" />
+            )}
           </div>
         </div>
 
@@ -107,7 +155,7 @@ export default function SponsorsSection() {
         {apoioSponsors.length > 0 && (
           <div className="mb-16">
             <h3 className="text-2xl font-bold mb-8 text-center text-blue-600 dark:text-blue-400">
-              Apoio Confirmado
+              {t('sponsors.apoioTitle')}
             </h3>
             <div className="flex flex-wrap justify-center gap-8">
               {apoioSponsors.map((sponsor) => (
@@ -142,16 +190,18 @@ export default function SponsorsSection() {
           
           <Building2 className="w-12 h-12 text-red-600 dark:text-red-400 mx-auto mb-4" />
           <h3 className="text-2xl font-bold mb-3 text-gray-900 dark:text-white">
-            Interessado em Patrocinar?
+            {language === 'en-US' ? 'Interested in Sponsoring?' : 'Interessado em Patrocinar?'}
           </h3>
-          <p className="text-gray-650 dark:text-slate-350 mb-6 max-w-2xl mx-auto leading-relaxed text-sm">
-            Sua empresa pode fazer parte deste importante evento da comunidade de software livre. Entre em contato conosco para conhecer as cotas e benefícios de patrocínio.
+          <p className="text-gray-655 dark:text-slate-350 mb-6 max-w-2xl mx-auto leading-relaxed text-sm">
+            {language === 'en-US'
+              ? 'Your company can be part of this important open source community event. Get in touch with us to learn about sponsorship levels and benefits.'
+              : 'Sua empresa pode fazer parte deste importante evento da comunidade de software livre. Entre em contato conosco para conhecer as cotas e benefícios de patrocínio.'}
           </p>
           <a
             href="mailto:contato@debiandayjp.org?subject=Patrocínio%20Debian%20Day%202026"
             className="inline-block px-8 py-3.5 bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800 text-white font-bold rounded-xl transition-all duration-200 hover:scale-[1.02] shadow-md shadow-red-600/10 cursor-pointer text-sm"
           >
-            Fale Conosco
+            {language === 'en-US' ? 'Contact Us' : 'Fale Conosco'}
           </a>
         </div>
       </div>

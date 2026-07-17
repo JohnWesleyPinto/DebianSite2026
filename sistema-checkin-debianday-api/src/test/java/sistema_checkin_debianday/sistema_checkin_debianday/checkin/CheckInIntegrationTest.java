@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -66,8 +67,8 @@ public class CheckInIntegrationTest {
 
                 testTimestamp = System.currentTimeMillis() % 10000000;
                 long base = testTimestamp * 10;
-                String testUserCpf = String.format("%011d", base + 1);
-                String operatorUserCpf = String.format("%011d", base + 2);
+                String testUserCpf = validCpf(base + 1);
+                String operatorUserCpf = validCpf(base + 2);
 
                 testUser = User.builder()
                                 .name("Participant User")
@@ -85,7 +86,7 @@ public class CheckInIntegrationTest {
                                 .name("Operator User")
                                 .email("operator_" + testTimestamp + "@example.com")
                                 .passwordHash("hashedpassword")
-                                .role(UserRole.ORGANIZER)
+                                .role(UserRole.ADMIN)
                                 .contato("Operator Contato")
                                 .telefone("83911112222")
                                 .cpf(operatorUserCpf)
@@ -173,12 +174,53 @@ public class CheckInIntegrationTest {
         }
 
         @Test
+        void deleteCheckOut_RecomputesTicketStatus() throws Exception {
+                String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
+
+                mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("""
+                                                {
+                                                    "ticketId": %d,
+                                                    "type": "CHECK_IN"
+                                                }
+                                                """, testTicket.getId())))
+                                .andExpect(status().isCreated());
+
+                String checkoutResponse = mockMvc.perform(post("/api/checkins/scan")
+                                .header("Authorization", "Bearer " + operatorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(String.format("""
+                                                {
+                                                    "ticketId": %d,
+                                                    "type": "CHECK_OUT"
+                                                }
+                                                """, testTicket.getId())))
+                                .andExpect(status().isCreated())
+                                .andReturn()
+                                .getResponse()
+                                .getContentAsString();
+
+                Number checkoutId = com.jayway.jsonpath.JsonPath.read(checkoutResponse, "$.id");
+
+                mockMvc.perform(delete("/api/checkins/" + checkoutId.longValue())
+                                .header("Authorization", "Bearer " + operatorToken))
+                                .andExpect(status().isNoContent());
+
+                Ticket updatedTicket = ticketRepository.findById(testTicket.getId()).orElseThrow();
+                assertEquals(TicketStatus.USED, updatedTicket.getStatus());
+                assertNotNull(updatedTicket.getCheckedInAt());
+                assertNull(updatedTicket.getCheckedOutAt());
+        }
+
+        @Test
         void checkInViaCpf_UserNotFound_ThrowsError() throws Exception {
                 String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
 
                 String requestBody = """
                                 {
-                                    "cpf": "99999999999",
+                                    "cpf": "70000000078",
                                     "type": "CHECK_IN"
                                 }
                                 """;
@@ -195,7 +237,7 @@ public class CheckInIntegrationTest {
         void checkInViaCpf_TicketNotFound_ThrowsError() throws Exception {
                 String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
                 long base = testTimestamp * 10;
-                String noTicketUserCpf = String.format("%011d", base + 3);
+                String noTicketUserCpf = validCpf(base + 3);
 
                 User noTicketUser = User.builder()
                                 .name("No Ticket User")
@@ -243,7 +285,7 @@ public class CheckInIntegrationTest {
         @Test
         void userRegistration_Success_WithOptionalCpf() throws Exception {
                 long base = testTimestamp * 10;
-                String freshUserCpf = String.format("%011d", base + 4);
+                String freshUserCpf = validCpf(base + 4);
                 String email = "validuser_" + testTimestamp + "@example.com";
                 String registerBody = String.format("""
                                 {
@@ -256,8 +298,8 @@ public class CheckInIntegrationTest {
                                     "cidade": "João Pessoa",
                                     "lgpdAccepted": true,
                                     "idade": 30,
-                                    "escolaridade": "Superior",
-                                    "campus": "IFPB"
+                                    "escolaridade": "SUPERIOR_COMPLETO",
+                                    "college": "IFPB"
                                 }
                                 """, email, freshUserCpf);
 
@@ -288,8 +330,8 @@ public class CheckInIntegrationTest {
                                     "cidade": "João Pessoa",
                                     "lgpdAccepted": true,
                                     "idade": 30,
-                                    "escolaridade": "Superior",
-                                    "campus": "IFPB"
+                                    "escolaridade": "SUPERIOR_COMPLETO",
+                                    "college": "IFPB"
                                 }
                                 """, testTimestamp, formattedCpf);
 
@@ -382,5 +424,20 @@ public class CheckInIntegrationTest {
                                 .andExpect(jsonPath("$.type").value("CHECK_OUT"));
                 assertEquals(TicketStatus.USED_OUT,
                                 ticketRepository.findById(testTicket.getId()).orElseThrow().getStatus());
+        }
+
+        private static String validCpf(long seed) {
+                String base = String.format("%09d", Math.floorMod(seed, 900_000_000L) + 100_000_000L);
+                String first = base + checkDigit(base);
+                return first + checkDigit(first);
+        }
+
+        private static int checkDigit(String cpf) {
+                int sum = 0;
+                for (int i = 0; i < cpf.length(); i++) {
+                        sum += Character.getNumericValue(cpf.charAt(i)) * (cpf.length() + 1 - i);
+                }
+                int digit = (sum * 10) % 11;
+                return digit == 10 || digit == 11 ? 0 : digit;
         }
 }

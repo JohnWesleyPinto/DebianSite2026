@@ -1,0 +1,2 @@
+ALTER TABLE "registrations" ADD COLUMN "optInNetworking" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "registrations" ADD COLUMN "optInNewsletter" boolean DEFAULT false NOT NULL;

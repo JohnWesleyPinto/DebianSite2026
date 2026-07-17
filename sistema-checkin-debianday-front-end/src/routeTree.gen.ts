@@ -21,6 +21,7 @@ import { Route as AuthenticatedActivitiesRouteImport } from './routes/_authentic
 import { Route as AdminCheckinRouteImport } from './routes/_admin/checkin'
 import { Route as AdminAdminUsersRouteImport } from './routes/_admin/admin/users'
 import { Route as AdminAdminTicketsRouteImport } from './routes/_admin/admin/tickets'
+import { Route as AdminAdminMetricsRouteImport } from './routes/_admin/admin/metrics'
 import { Route as AdminAdminEventsRouteImport } from './routes/_admin/admin/events'
 import { Route as AdminAdminCheckinsRouteImport } from './routes/_admin/admin/checkins'
 import { Route as AdminAdminActivitiesRouteImport } from './routes/_admin/admin/activities'
@@ -84,6 +85,11 @@ const AdminAdminTicketsRoute = AdminAdminTicketsRouteImport.update({
   path: '/admin/tickets',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminMetricsRoute = AdminAdminMetricsRouteImport.update({
+  id: '/admin/metrics',
+  path: '/admin/metrics',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminEventsRoute = AdminAdminEventsRouteImport.update({
   id: '/admin/events',
   path: '/admin/events',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/admin/activities': typeof AdminAdminActivitiesRoute
   '/admin/checkins': typeof AdminAdminCheckinsRoute
   '/admin/events': typeof AdminAdminEventsRoute
+  '/admin/metrics': typeof AdminAdminMetricsRoute
   '/admin/tickets': typeof AdminAdminTicketsRoute
   '/admin/users': typeof AdminAdminUsersRoute
   '/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/admin/activities': typeof AdminAdminActivitiesRoute
   '/admin/checkins': typeof AdminAdminCheckinsRoute
   '/admin/events': typeof AdminAdminEventsRoute
+  '/admin/metrics': typeof AdminAdminMetricsRoute
   '/admin/tickets': typeof AdminAdminTicketsRoute
   '/admin/users': typeof AdminAdminUsersRoute
   '/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/_admin/admin/activities': typeof AdminAdminActivitiesRoute
   '/_admin/admin/checkins': typeof AdminAdminCheckinsRoute
   '/_admin/admin/events': typeof AdminAdminEventsRoute
+  '/_admin/admin/metrics': typeof AdminAdminMetricsRoute
   '/_admin/admin/tickets': typeof AdminAdminTicketsRoute
   '/_admin/admin/users': typeof AdminAdminUsersRoute
   '/_admin/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/admin/activities'
     | '/admin/checkins'
     | '/admin/events'
+    | '/admin/metrics'
     | '/admin/tickets'
     | '/admin/users'
     | '/confirmar/presenca/entrada/$ticketId'
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/admin/activities'
     | '/admin/checkins'
     | '/admin/events'
+    | '/admin/metrics'
     | '/admin/tickets'
     | '/admin/users'
     | '/confirmar/presenca/entrada/$ticketId'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/activities'
     | '/_admin/admin/checkins'
     | '/_admin/admin/events'
+    | '/_admin/admin/metrics'
     | '/_admin/admin/tickets'
     | '/_admin/admin/users'
     | '/_admin/confirmar/presenca/entrada/$ticketId'
@@ -304,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminTicketsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/metrics': {
+      id: '/_admin/admin/metrics'
+      path: '/admin/metrics'
+      fullPath: '/admin/metrics'
+      preLoaderRoute: typeof AdminAdminMetricsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/events': {
       id: '/_admin/admin/events'
       path: '/admin/events'
@@ -340,6 +359,7 @@ interface AdminRouteChildren {
   AdminAdminActivitiesRoute: typeof AdminAdminActivitiesRoute
   AdminAdminCheckinsRoute: typeof AdminAdminCheckinsRoute
   AdminAdminEventsRoute: typeof AdminAdminEventsRoute
+  AdminAdminMetricsRoute: typeof AdminAdminMetricsRoute
   AdminAdminTicketsRoute: typeof AdminAdminTicketsRoute
   AdminAdminUsersRoute: typeof AdminAdminUsersRoute
   AdminConfirmarPresencaEntradaTicketIdRoute: typeof AdminConfirmarPresencaEntradaTicketIdRoute
@@ -350,6 +370,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminActivitiesRoute: AdminAdminActivitiesRoute,
   AdminAdminCheckinsRoute: AdminAdminCheckinsRoute,
   AdminAdminEventsRoute: AdminAdminEventsRoute,
+  AdminAdminMetricsRoute: AdminAdminMetricsRoute,
   AdminAdminTicketsRoute: AdminAdminTicketsRoute,
   AdminAdminUsersRoute: AdminAdminUsersRoute,
   AdminConfirmarPresencaEntradaTicketIdRoute:

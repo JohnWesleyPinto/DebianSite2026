@@ -1,7 +1,8 @@
 spring:
   jpa:
     hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
 
 app:
-  frontend-url: ${FRONTEND_URL:https://debianday.com.br}
+  frontend-url: ${FRONTEND_URL:https://credenciamento.debiandayjp.org}
+  cookie-secure: ${COOKIE_SECURE:true}

@@ -23,7 +23,7 @@ public class ActivityMapper {
 
         Event event = null;
         if (dto.eventId() != null) {
-            event = eventRepository.findById(dto.eventId())
+            event = eventRepository.findByIdAndDeletedAtIsNull(dto.eventId())
                     .orElseThrow(() -> new IllegalArgumentException("Event not found"));
         }
 
@@ -36,6 +36,7 @@ public class ActivityMapper {
                 .endDateTime(dto.endDateTime())
                 .location(dto.location())
                 .maxCapacity(dto.maxCapacity())
+                .type(dto.type())
                 .build();
     }
 
@@ -54,6 +55,7 @@ public class ActivityMapper {
                 entity.getEndDateTime(),
                 entity.getLocation(),
                 entity.getMaxCapacity(),
+                entity.getType(),
                 entity.getCreatedAt()
         );
     }
@@ -63,7 +65,7 @@ public class ActivityMapper {
             return entity;
         }
         if (dto.eventId() != null) {
-            Event event = eventRepository.findById(dto.eventId())
+            Event event = eventRepository.findByIdAndDeletedAtIsNull(dto.eventId())
                     .orElseThrow(() -> new IllegalArgumentException("Event not found"));
             entity.setEvent(event);
         }
@@ -87,6 +89,9 @@ public class ActivityMapper {
         }
         if (dto.maxCapacity() != null) {
             entity.setMaxCapacity(dto.maxCapacity());
+        }
+        if (dto.type() != null) {
+            entity.setType(dto.type());
         }
         return entity;
     }

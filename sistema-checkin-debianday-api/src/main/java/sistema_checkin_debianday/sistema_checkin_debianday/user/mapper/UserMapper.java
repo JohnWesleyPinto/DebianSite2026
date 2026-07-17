@@ -27,9 +27,14 @@ public class UserMapper {
                 .cidade(dto.cidade())
                 .idade(dto.idade())
                 .escolaridade(dto.escolaridade())
-                .campus(dto.campus())
+                .college(dto.college())
+                .company(dto.company())
+                .emergencyPhone(dto.emergencyPhone())
+                .professionalStatus(dto.professionalStatus())
                 .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
                 .lgpdAccepted(dto.lgpdAccepted() != null ? dto.lgpdAccepted() : false)
+                .optInNetworking(dto.optInNetworking() != null ? dto.optInNetworking() : false)
+                .optInNewsletter(dto.optInNewsletter() != null ? dto.optInNewsletter() : false)
                 .build();
     }
 
@@ -41,6 +46,7 @@ public class UserMapper {
                 entity.getId(),
                 entity.getName(),
                 entity.getEmail(),
+                entity.getRole(),
                 entity.getCreatedAt(),
                 entity.getContato(),
                 entity.getTelefone(),
@@ -48,9 +54,14 @@ public class UserMapper {
                 entity.getCidade(),
                 entity.getIdade(),
                 entity.getEscolaridade(),
-                entity.getCampus(),
+                entity.getCollege(),
+                entity.getCompany(),
+                entity.getEmergencyPhone(),
+                entity.getProfessionalStatus(),
                 entity.isSigaa(),
-                entity.isLgpdAccepted()
+                entity.isLgpdAccepted(),
+                entity.isOptInNetworking(),
+                entity.isOptInNewsletter()
         );
     }
 
@@ -89,14 +100,29 @@ public class UserMapper {
         if (dto.escolaridade() != null) {
             entity.setEscolaridade(dto.escolaridade());
         }
-        if (dto.campus() != null) {
-            entity.setCampus(dto.campus());
+        if (dto.college() != null) {
+            entity.setCollege(dto.college());
+        }
+        if (dto.company() != null) {
+            entity.setCompany(dto.company());
+        }
+        if (dto.emergencyPhone() != null) {
+            entity.setEmergencyPhone(dto.emergencyPhone());
+        }
+        if (dto.professionalStatus() != null) {
+            entity.setProfessionalStatus(dto.professionalStatus());
         }
         if (dto.sigaa() != null) {
             entity.setSigaa(dto.sigaa());
         }
         if (dto.lgpdAccepted() != null) {
             entity.setLgpdAccepted(dto.lgpdAccepted());
+        }
+        if (dto.optInNetworking() != null) {
+            entity.setOptInNetworking(dto.optInNetworking());
+        }
+        if (dto.optInNewsletter() != null) {
+            entity.setOptInNewsletter(dto.optInNewsletter());
         }
         return entity;
     }

@@ -3,6 +3,7 @@ package sistema_checkin_debianday.sistema_checkin_debianday.checkin;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.CpfValidator;
 import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.checkin.mapper.CheckInRecordMapper;
@@ -58,7 +59,17 @@ public class CheckInRecordService {
 
     @Transactional
     public void deleteById(Long id) {
-        checkInRecordRepository.deleteById(id);
+        CheckInRecord record = checkInRecordRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Registro de check-in não encontrado"));
+        Long ticketId = record.getTicket() != null ? record.getTicket().getId() : null;
+        boolean eventRecord = record.getActivity() == null;
+
+        checkInRecordRepository.delete(record);
+        checkInRecordRepository.flush();
+
+        if (ticketId != null && eventRecord) {
+            refreshTicketEventStatus(ticketId);
+        }
     }
 
     @Transactional
@@ -72,17 +83,20 @@ public class CheckInRecordService {
         User operator = authenticatedUser;
 
         if (request.ticketId() != null) {
-            ticket = ticketRepository.findById(request.ticketId())
+            ticket = ticketRepository.findByIdAndDeletedAtIsNull(request.ticketId())
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
         } else if (request.cpf() != null && !request.cpf().isBlank()) {
-            String cleanedCpf = request.cpf().replaceAll("\\D", "");
+            if (!CpfValidator.isValid(request.cpf())) {
+                throw new RuntimeException("CPF inválido");
+            }
+            String cleanedCpf = CpfValidator.clean(request.cpf());
             User participant = userRepository.findByCpf(cleanedCpf)
                     .orElseThrow(() -> new RuntimeException("Usuário com este CPF não cadastrado"));
-            ticket = ticketRepository.findByParticipantId(participant.getId()).stream()
+            ticket = ticketRepository.findByParticipantIdAndDeletedAtIsNull(participant.getId()).stream()
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
         } else if (request.scannedByUserId() != null) {
-            ticket = ticketRepository.findByParticipantId(request.scannedByUserId()).stream()
+            ticket = ticketRepository.findByParticipantIdAndDeletedAtIsNull(request.scannedByUserId()).stream()
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("Ticket não encontrado para o usuário"));
         }
@@ -104,15 +118,32 @@ public class CheckInRecordService {
         if (request.activityId() != null) {
             activity = getActivity(request.activityId());
             if (ticket != null) {
-                determinedType = request.type() != null ? request.type() : determineActivityCheckInType(ticket, activity);
+                determinedType = request.type() != null ? request.type()
+                        : determineActivityCheckInType(ticket, activity);
                 processActivityCheckIn(ticket, activity, determinedType);
             }
         } else {
             if (ticket == null) {
                 throw new RuntimeException("Check-in de evento exige um Ticket válido.");
             }
-            determinedType = request.type() != null ? request.type() : ((ticket.getStatus() == TicketStatus.USED) ? CheckInType.CHECK_OUT : CheckInType.CHECK_IN);
+            determinedType = request.type() != null ? request.type()
+                    : ((ticket.getStatus() == TicketStatus.USED) ? CheckInType.CHECK_OUT : CheckInType.CHECK_IN);
+
+            // ── Lógica de Doação (Alimento / PIX) ────────────────────────────────
+            // Verifica se a doação já foi registrada hoje (para não pedir novamente na
+            // tarde)
+            boolean donationAlreadyRegistered = ticket.getDonationType() != null;
+
+            // Salva o tipo de doação no ticket (apenas na primeira vez)
+            if (!donationAlreadyRegistered && request.donationType() != null && !request.donationType().isBlank()) {
+                ticket.setDonationType(request.donationType());
+                ticketRepository.save(ticket);
+            }
+
             processEventCheckIn(ticket, determinedType);
+
+            CheckInRecord savedRecord = createAndSaveSuccessRecordRaw(ticket, operator, null, determinedType);
+            return buildResponseWithDonationFlag(savedRecord, donationAlreadyRegistered);
         }
 
         return createAndSaveSuccessRecord(ticket, operator, activity, determinedType);
@@ -126,13 +157,13 @@ public class CheckInRecordService {
     }
 
     private Activity getActivity(Long activityId) {
-        return activityRepository.findById(activityId)
+        return activityRepository.findByIdAndDeletedAtIsNull(activityId)
                 .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
     }
 
     private void processActivityCheckIn(Ticket ticket, Activity activity, CheckInType type) {
         ActivityRegistration registration = activityRegistrationRepository
-                .findByTicketIdAndActivityId(ticket.getId(), activity.getId())
+                .findByTicketIdAndActivityIdAndDeletedAtIsNull(ticket.getId(), activity.getId())
                 .orElseGet(() -> ActivityRegistration.builder()
                         .ticket(ticket)
                         .activity(activity)
@@ -158,7 +189,36 @@ public class CheckInRecordService {
         ticketRepository.save(ticket);
     }
 
+    private void refreshTicketEventStatus(Long ticketId) {
+        Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(ticketId)
+                .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
+        List<CheckInRecord> records = checkInRecordRepository
+                .findByTicketIdAndActivityIsNullAndSuccessTrueOrderByTimestampAsc(ticketId);
+
+        ticket.setStatus(TicketStatus.ISSUED);
+        ticket.setCheckedInAt(null);
+        ticket.setCheckedOutAt(null);
+
+        for (CheckInRecord record : records) {
+            if (record.getType() == CheckInType.CHECK_IN) {
+                ticket.setStatus(TicketStatus.USED);
+                ticket.setCheckedInAt(record.getTimestamp());
+                ticket.setCheckedOutAt(null);
+            } else {
+                ticket.setStatus(TicketStatus.USED_OUT);
+                ticket.setCheckedOutAt(record.getTimestamp());
+            }
+        }
+        ticketRepository.save(ticket);
+    }
+
     private CheckInRecordResponseDTO createAndSaveSuccessRecord(Ticket ticket, User operator, Activity activity,
+            CheckInType type) {
+        CheckInRecord savedRecord = createAndSaveSuccessRecordRaw(ticket, operator, activity, type);
+        return buildResponseWithDonationFlag(savedRecord, false);
+    }
+
+    private CheckInRecord createAndSaveSuccessRecordRaw(Ticket ticket, User operator, Activity activity,
             CheckInType type) {
         CheckInRecord record = CheckInRecord.builder()
                 .ticket(ticket)
@@ -168,9 +228,25 @@ public class CheckInRecordService {
                 .type(type)
                 .success(true)
                 .build();
+        return checkInRecordRepository.save(record);
+    }
 
-        CheckInRecord savedRecord = checkInRecordRepository.save(record);
-        return checkInRecordMapper.toDto(savedRecord);
+    /**
+     * Constrói o DTO de resposta enriquecido com o flag de doação já registrada.
+     */
+    private CheckInRecordResponseDTO buildResponseWithDonationFlag(CheckInRecord record,
+            boolean donationAlreadyRegistered) {
+        CheckInRecordResponseDTO base = checkInRecordMapper.toDto(record);
+        return new CheckInRecordResponseDTO(
+                base.id(),
+                base.ticket(),
+                base.scannedByUser(),
+                base.activity(),
+                base.timestamp(),
+                base.type(),
+                base.success(),
+                base.failureReason(),
+                donationAlreadyRegistered);
     }
 
     private CheckInRecord createAndSaveFailedRecord(Ticket ticket, User operator, Activity activity, CheckInType type,

@@ -27,13 +27,13 @@ public class ActivityRegistrationMapper {
 
         Activity activity = null;
         if (dto.activityId() != null) {
-            activity = activityRepository.findById(dto.activityId())
+            activity = activityRepository.findByIdAndDeletedAtIsNull(dto.activityId())
                     .orElseThrow(() -> new IllegalArgumentException("Activity not found"));
         }
 
         Ticket ticket = null;
         if (dto.ticketId() != null) {
-            ticket = ticketRepository.findById(dto.ticketId())
+            ticket = ticketRepository.findByIdAndDeletedAtIsNull(dto.ticketId())
                     .orElseThrow(() -> new IllegalArgumentException("Ticket not found"));
         }
 
@@ -64,12 +64,12 @@ public class ActivityRegistrationMapper {
             return entity;
         }
         if (dto.activityId() != null) {
-            Activity activity = activityRepository.findById(dto.activityId())
+            Activity activity = activityRepository.findByIdAndDeletedAtIsNull(dto.activityId())
                     .orElseThrow(() -> new IllegalArgumentException("Activity not found"));
             entity.setActivity(activity);
         }
         if (dto.ticketId() != null) {
-            Ticket ticket = ticketRepository.findById(dto.ticketId())
+            Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(dto.ticketId())
                     .orElseThrow(() -> new IllegalArgumentException("Ticket not found"));
             entity.setTicket(ticket);
         }

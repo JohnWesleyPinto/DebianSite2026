@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.CpfValidator;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.InputSanitizer;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.JwtUtil;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.LoginResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.RegisterRequestDTO;
@@ -41,30 +43,34 @@ public class AuthService {
             throw new RuntimeException("E-mail já cadastrado");
         }
 
-        String cleanedCpf = null;
-        if (dto.cpf() != null && !dto.cpf().isBlank()) {
-            cleanedCpf = dto.cpf().replaceAll("\\D", "");
-            if (userRepository.findByCpf(cleanedCpf).isPresent()) {
-                throw new RuntimeException("CPF já cadastrado");
-            }
+        if (!CpfValidator.isValid(dto.cpf())) {
+            throw new RuntimeException("CPF inválido");
+        }
+
+        String cleanedCpf = CpfValidator.clean(dto.cpf());
+        if (userRepository.findByCpf(cleanedCpf).isPresent()) {
+            throw new RuntimeException("CPF já cadastrado");
         }
 
         UserRole role = UserRole.PARTICIPANT;
 
         User user = User.builder()
-                .name(dto.name())
-                .email(dto.email())
+                .name(InputSanitizer.sanitize(dto.name()))
+                .email(InputSanitizer.sanitize(dto.email()))
                 .passwordHash(passwordEncoder.encode(dto.password()))
                 .role(role)
-                .contato(dto.contato())
-                .telefone(dto.telefone())
+                .contato(InputSanitizer.sanitize(dto.contato()))
+                .telefone(InputSanitizer.sanitize(dto.telefone()))
                 .cpf(cleanedCpf)
-                .cidade(dto.cidade())
+                .cidade(InputSanitizer.sanitize(dto.cidade()))
                 .idade(dto.idade())
                 .escolaridade(dto.escolaridade())
-                .campus(dto.campus())
+                .college(InputSanitizer.sanitize(dto.college()))
+                .company(InputSanitizer.sanitize(dto.company()))
                 .sigaa(dto.sigaa() != null ? dto.sigaa() : false)
                 .lgpdAccepted(dto.lgpdAccepted() != null ? dto.lgpdAccepted() : false)
+                .optInNetworking(dto.optInNetworking() != null ? dto.optInNetworking() : false)
+                .optInNewsletter(dto.optInNewsletter() != null ? dto.optInNewsletter() : false)
                 .selfRegistered(true)
                 .build();
 

@@ -1,4 +1,4 @@
-import { api } from '../../../lib/api'
+import { api, fetchBlob } from '../../../lib/api'
 import type {
   ActivityInput,
   ActivityRegistrationInput,
@@ -16,6 +16,7 @@ export interface ActivityResponse {
   endDateTime: string
   location: string
   maxCapacity: number
+  type?: 'WORKSHOP' | 'PALESTRA' | 'MINICURSO'
   createdAt: string
 }
 
@@ -59,10 +60,11 @@ export const activityService = {
   },
 
   getActivityQrCode: async (id: number): Promise<Blob> => {
-    const response = await api.get(`/activities/${id}/qrcode`, {
-      responseType: 'blob',
-    })
-    return response.data
+    return fetchBlob(`/activities/${id}/qrcode`)
+  },
+
+  getParticipantsPdf: async (id: number): Promise<Blob> => {
+    return fetchBlob(`/activities/${id}/participants.pdf`)
   },
 
   findAllRegistrations: async (): Promise<ActivityRegistrationResponse[]> => {

@@ -68,7 +68,7 @@ public class SecurityEvaluator {
             return false;
         if (isStaff())
             return true;
-        return ticketRepository.findById(ticketId)
+        return ticketRepository.findByIdAndDeletedAtIsNull(ticketId)
                 .map(t -> t.getParticipant() != null && t.getParticipant().getId().equals(user.getId()))
                 .orElse(false);
     }
@@ -79,7 +79,7 @@ public class SecurityEvaluator {
             return false;
         if (isStaff())
             return true;
-        return activityRegistrationRepository.findById(regId)
+        return activityRegistrationRepository.findByIdAndDeletedAtIsNull(regId)
                 .map(r -> r.getTicket() != null && r.getTicket().getParticipant() != null
                         && r.getTicket().getParticipant().getId().equals(user.getId()))
                 .orElse(false);
@@ -93,7 +93,7 @@ public class SecurityEvaluator {
             return true;
         if (dto == null || dto.ticketId() == null)
             return false;
-        return ticketRepository.findById(dto.ticketId())
+        return ticketRepository.findByIdAndDeletedAtIsNull(dto.ticketId())
                 .map(t -> t.getParticipant() != null && t.getParticipant().getId().equals(user.getId()))
                 .orElse(false);
     }

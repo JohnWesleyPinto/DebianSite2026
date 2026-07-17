@@ -3,13 +3,45 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import {
-  activitySchema,
   activityRegistrationSchema,
   type ActivityInput,
   type ActivityRegistrationInput,
 } from '@/features/activities/schemas/activity.schema'
+
+// Schema local para validação dos campos divididos de data e hora da atividade
+const activityFormSchema = z.object({
+  title: z
+    .string()
+    .min(1, 'O título é obrigatório')
+    .max(100, 'O título deve ter no máximo 100 caracteres'),
+  description: z.string().min(1, 'A descrição é obrigatória'),
+  speaker: z.string().min(1, 'O palestrante é obrigatório'),
+  location: z.string().min(1, 'O local é obrigatório'),
+  maxCapacity: z.number().min(1, 'A capacidade deve ser no mínimo 1'),
+  startDate: z
+    .string()
+    .min(1, 'A data de início é obrigatória')
+    .regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Formato inválido. Use DD/MM/AAAA'),
+  startTime: z
+    .string()
+    .min(1, 'O horário de início é obrigatório')
+    .regex(/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/, 'Formato inválido (24h). Use HH:MM'),
+  endDate: z
+    .string()
+    .min(1, 'A data de término é obrigatória')
+    .regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Formato inválido. Use DD/MM/AAAA'),
+  endTime: z
+    .string()
+    .min(1, 'O horário de término é obrigatório')
+    .regex(/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/, 'Formato inválido (24h). Use HH:MM'),
+  eventId: z.number(),
+  type: z.enum(['WORKSHOP', 'PALESTRA', 'MINICURSO']),
+})
+
+type ActivityFormInput = z.infer<typeof activityFormSchema>
 import {
   useActivitiesQuery,
   useCreateActivityMutation,
@@ -23,6 +55,8 @@ import {
 import { eventService } from '@/features/events/services/event.service'
 import { ticketService } from '@/features/tickets/services/ticket.service'
 import { Combobox } from '@/components/ui/combobox'
+import { fetchBlob } from '@/lib/api'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   Search,
   Plus,
@@ -33,6 +67,7 @@ import {
   Loader2,
   AlertTriangle,
   FileEdit,
+  FileText,
   QrCode,
   Users,
 } from 'lucide-react'
@@ -43,6 +78,7 @@ export const Route = createFileRoute('/_admin/admin/activities')({
 
 function AdminActivitiesPage() {
   const { user: currentUser } = useAuth()
+  const { language } = useLanguage()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<'activities' | 'registrations'>('activities')
   const [searchQuery, setSearchQuery] = useState('')
@@ -56,6 +92,7 @@ function AdminActivitiesPage() {
   // Feedback notifications
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [participantsPdfPendingId, setParticipantsPdfPendingId] = useState<number | null>(null)
 
   // Combobox states
   const [eventSearch, setEventSearch] = useState('')
@@ -121,8 +158,19 @@ function AdminActivitiesPage() {
     watch: watchActivity,
     reset: resetActivity,
     formState: { errors: activityErrors },
-  } = useForm<ActivityInput>({
-    resolver: zodResolver(activitySchema),
+  } = useForm<ActivityFormInput>({
+    resolver: zodResolver(activityFormSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      speaker: '',
+      location: '',
+      maxCapacity: 50,
+      startDate: '',
+      startTime: '',
+      endDate: '',
+      endTime: '',
+    }
   })
 
   const {
@@ -139,6 +187,27 @@ function AdminActivitiesPage() {
   const selectedActivityId = watchReg('activityId')
   const selectedTicketId = watchReg('ticketId')
 
+  const openActivityParticipantsPdf = async (activityId: number) => {
+    const tab = window.open('', '_blank')
+    setParticipantsPdfPendingId(activityId)
+    setErrorMsg(null)
+    try {
+      const blob = await fetchBlob(`/activities/${activityId}/participants.pdf`)
+      const url = window.URL.createObjectURL(blob)
+      if (tab) {
+        tab.location.href = url
+      } else {
+        window.location.href = url
+      }
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 60_000)
+    } catch (err: any) {
+      tab?.close()
+      setErrorMsg(err.message || 'Falha ao abrir lista de participantes')
+    } finally {
+      setParticipantsPdfPendingId(null)
+    }
+  }
+
   // Activity actions
   const openCreateActivity = () => {
     setEditingActivityId(null)
@@ -147,10 +216,13 @@ function AdminActivitiesPage() {
       description: '',
       speaker: '',
       location: '',
-      startDateTime: '',
-      endDateTime: '',
+      startDate: '',
+      startTime: '',
+      endDate: '',
+      endTime: '',
       maxCapacity: 50,
       eventId: undefined,
+      type: 'PALESTRA',
     })
     setErrorMsg(null)
     setSuccessMsg(null)
@@ -159,29 +231,66 @@ function AdminActivitiesPage() {
 
   const openEditActivity = (activity: any) => {
     setEditingActivityId(activity.id)
+
+    // Helper to extract DD/MM/AAAA and HH:MM (24h)
+    const parseDateTime = (dtStr: string) => {
+      if (!dtStr) return { date: '', time: '' }
+      const parts = dtStr.split('T')
+      const rawDate = parts[0] || ''
+      const time = parts[1] ? parts[1].slice(0, 5) : ''
+      
+      let date = ''
+      if (rawDate) {
+        const dParts = rawDate.split('-') // ["YYYY", "MM", "DD"]
+        if (dParts.length === 3) {
+          date = `${dParts[2]}/${dParts[1]}/${dParts[0]}` // "DD/MM/AAAA"
+        }
+      }
+      return { date, time }
+    }
+
+    const start = parseDateTime(activity.startDateTime)
+    const end = parseDateTime(activity.endDateTime)
+
     resetActivity({
       title: activity.title,
       description: activity.description,
       speaker: activity.speaker,
       location: activity.location,
-      startDateTime: new Date(activity.startDateTime).toISOString().slice(0, 16),
-      endDateTime: new Date(activity.endDateTime).toISOString().slice(0, 16),
+      startDate: start.date,
+      startTime: start.time,
+      endDate: end.date,
+      endTime: end.time,
       maxCapacity: activity.maxCapacity,
       eventId: activity.event.id,
+      type: activity.type || 'PALESTRA',
     })
     setErrorMsg(null)
     setSuccessMsg(null)
     setActivityModalOpen(true)
   }
 
-  const onSubmitActivity = (data: ActivityInput) => {
+  const onSubmitActivity = (data: ActivityFormInput) => {
     setErrorMsg(null)
     setSuccessMsg(null)
 
-    const payload = {
-      ...data,
-      startDateTime: new Date(data.startDateTime).toISOString().slice(0, 19),
-      endDateTime: new Date(data.endDateTime).toISOString().slice(0, 19),
+    // Convert date back to API expected format (YYYY-MM-DD)
+    const formatDateForApi = (dateStr: string): string => {
+      const parts = dateStr.split('/')
+      if (parts.length !== 3) return ''
+      return `${parts[2]}-${parts[1]}-${parts[0]}`
+    }
+
+    const payload: ActivityInput = {
+      title: data.title,
+      description: data.description,
+      speaker: data.speaker,
+      location: data.location,
+      startDateTime: `${formatDateForApi(data.startDate)}T${data.startTime}:00`,
+      endDateTime: `${formatDateForApi(data.endDate)}T${data.endTime}:00`,
+      maxCapacity: data.maxCapacity,
+      eventId: data.eventId,
+      type: data.type,
     }
 
     if (editingActivityId !== null) {
@@ -241,6 +350,39 @@ function AdminActivitiesPage() {
     setErrorMsg(null)
     setSuccessMsg(null)
 
+    // Encontra a atividade que o admin quer registrar
+    const targetActivity = activities?.find((a) => a.id === data.activityId)
+    if (!targetActivity) return
+
+    // Busca todas as inscrições atuais desse participante (filtradas pelo ticketId)
+    const ticketRegs = registrations?.filter((r) => r.ticket.id === data.ticketId) || []
+
+    const checkTimeOverlap = (
+      act1: { startDateTime: string; endDateTime: string; type?: string },
+      act2: { startDateTime: string; endDateTime: string; type?: string }
+    ) => {
+      // Apenas workshops simultâneos conflitam entre si
+      if (act1.type !== 'WORKSHOP' || act2.type !== 'WORKSHOP') {
+        return false
+      }
+      const s1 = new Date(act1.startDateTime).getTime()
+      const e1 = new Date(act1.endDateTime).getTime()
+      const s2 = new Date(act2.startDateTime).getTime()
+      const e2 = new Date(act2.endDateTime).getTime()
+      return s1 < e2 && e1 > s2
+    }
+
+    const conflictingReg = ticketRegs.find((reg) => {
+      return checkTimeOverlap(targetActivity, reg.activity)
+    })
+
+    if (conflictingReg) {
+      setErrorMsg(
+        `Conflito de horário! Este participante já está inscrito na atividade "${conflictingReg.activity.title}" que coincide com este horário.`
+      )
+      return
+    }
+
     const payload = {
       ...data,
       registeredAt: new Date(data.registeredAt).toISOString().slice(0, 19),
@@ -299,26 +441,26 @@ function AdminActivitiesPage() {
       {/* Top Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">Cronograma & Inscrições</h1>
-          <p className="text-slate-400 text-sm mt-1">Gerencie atividades das salas e as inscrições correspondentes</p>
+          <h1 className="text-3xl font-black tracking-tight text-white">{language === 'en-US' ? 'Schedule & Registrations' : 'Cronograma & Inscrições'}</h1>
+          <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Manage room activities and corresponding registrations' : 'Gerencie atividades das salas e as inscrições correspondentes'}</p>
         </div>
 
         <div>
           {activeTab === 'activities' ? (
             <button
               onClick={openCreateActivity}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-655 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Nova Atividade</span>
+              <span>{language === 'en-US' ? 'New Activity' : 'Nova Atividade'}</span>
             </button>
           ) : (
             <button
               onClick={openCreateReg}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-655 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Inscrever Participante</span>
+              <span>{language === 'en-US' ? 'Register Attendee' : 'Inscrever Participante'}</span>
             </button>
           )}
         </div>
@@ -331,20 +473,20 @@ function AdminActivitiesPage() {
           className={`px-6 py-3.5 text-sm font-bold tracking-wide transition-all border-b-2 cursor-pointer ${
             activeTab === 'activities'
               ? 'border-red-500 text-white font-black'
-              : 'border-transparent text-slate-500 hover:text-slate-300'
+              : 'border-transparent text-slate-550 hover:text-slate-300'
           }`}
         >
-          Atividades
+          {language === 'en-US' ? 'Activities' : 'Atividades'}
         </button>
         <button
           onClick={() => setActiveTab('registrations')}
           className={`px-6 py-3.5 text-sm font-bold tracking-wide transition-all border-b-2 cursor-pointer ${
             activeTab === 'registrations'
               ? 'border-red-500 text-white font-black'
-              : 'border-transparent text-slate-500 hover:text-slate-300'
+              : 'border-transparent text-slate-550 hover:text-slate-300'
           }`}
         >
-          Inscrições
+          {language === 'en-US' ? 'Registrations' : 'Inscrições'}
         </button>
       </div>
 
@@ -365,10 +507,10 @@ function AdminActivitiesPage() {
       {activeTab === 'activities' ? (
         <div className="flex flex-col sm:flex-row gap-4 bg-slate-900/40 p-4 border border-slate-800 rounded-2xl">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-550" />
             <input
               type="text"
-              placeholder="Buscar atividades por título, palestrante, local..."
+              placeholder={language === 'en-US' ? 'Search activities by title, speaker, location...' : 'Buscar atividades por título, palestrante, local...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
@@ -378,10 +520,10 @@ function AdminActivitiesPage() {
       ) : (
         <div className="flex flex-col sm:flex-row gap-4 bg-slate-900/40 p-4 border border-slate-800 rounded-2xl">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-550" />
             <input
               type="text"
-              placeholder="Buscar inscrições por atividade, participante ou código..."
+              placeholder={language === 'en-US' ? 'Search registrations by activity, attendee or code...' : 'Buscar inscrições por atividade, participante ou código...'}
               value={regSearchQuery}
               onChange={(e) => setRegSearchQuery(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
@@ -403,19 +545,26 @@ function AdminActivitiesPage() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-850 bg-slate-900/40 text-[10px] font-black text-slate-400 tracking-wider uppercase">
-                      <th className="px-6 py-4">Atividade</th>
-                      <th className="px-6 py-4">Palestrante</th>
-                      <th className="px-6 py-4">Evento</th>
-                      <th className="px-6 py-4">Local / Vagas</th>
-                      <th className="px-6 py-4">Horário</th>
-                      <th className="px-6 py-4 text-right">Ações</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Activity' : 'Atividade'}</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Speaker' : 'Palestrante'}</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Event' : 'Evento'}</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Location / Seats' : 'Local / Vagas'}</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Schedule' : 'Horário'}</th>
+                      <th className="px-6 py-4 text-right">{language === 'en-US' ? 'Actions' : 'Ações'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-850/60">
                     {activities.map((activity) => (
                       <tr key={activity.id} className="hover:bg-slate-900/20 transition-all group">
                         <td className="px-6 py-4">
-                          <div className="font-bold text-white text-sm">{activity.title}</div>
+                          <div className="flex items-center gap-2">
+                            <div className="font-bold text-white text-sm">{activity.title}</div>
+                            {activity.type && (
+                              <span className="bg-red-550/15 text-red-400 border border-red-550/20 px-2 py-0.5 rounded text-[9px] font-black font-mono tracking-wider uppercase">
+                                {activity.type}
+                              </span>
+                            )}
+                          </div>
                           <div className="text-slate-400 text-xs mt-0.5 line-clamp-1 max-w-xs">
                             {activity.description}
                           </div>
@@ -442,8 +591,20 @@ function AdminActivitiesPage() {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => downloadQr(activity.id)}
+	                            <button
+	                              onClick={() => openActivityParticipantsPdf(activity.id)}
+	                              disabled={participantsPdfPendingId !== null}
+	                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition disabled:opacity-50"
+	                              title="Abrir lista de inscritos em PDF"
+	                            >
+	                              {participantsPdfPendingId === activity.id ? (
+	                                <Loader2 className="w-4 h-4 animate-spin" />
+	                              ) : (
+	                                <FileText className="w-4 h-4" />
+	                              )}
+	                            </button>
+	                            <button
+	                              onClick={() => downloadQr(activity.id)}
                               disabled={downloadingQr}
                               className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
                               title="Baixar QR Code da atividade"
@@ -498,11 +659,11 @@ function AdminActivitiesPage() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-850 bg-slate-900/40 text-[10px] font-black text-slate-400 tracking-wider uppercase">
-                      <th className="px-6 py-4">Atividade</th>
-                      <th className="px-6 py-4">Participante</th>
-                      <th className="px-6 py-4">Ingresso / Código</th>
-                      <th className="px-6 py-4">Data Inscrição</th>
-                      <th className="px-6 py-4 text-right">Ações</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Activity' : 'Atividade'}</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Attendee' : 'Participante'}</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Ticket / Code' : 'Ingresso / Código'}</th>
+                      <th className="px-6 py-4">{language === 'en-US' ? 'Registration Date' : 'Data Inscrição'}</th>
+                      <th className="px-6 py-4 text-right">{language === 'en-US' ? 'Actions' : 'Ações'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-850/60">
@@ -621,6 +782,40 @@ function AdminActivitiesPage() {
 
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                    Tipo de Atividade
+                  </label>
+                  <select
+                    {...regActivity('type')}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  >
+                    <option value="PALESTRA">Palestra</option>
+                    <option value="WORKSHOP">Workshop</option>
+                    <option value="MINICURSO">Minicurso</option>
+                  </select>
+                  {activityErrors.type && (
+                    <p className="text-xs text-red-500 font-medium">{activityErrors.type.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                    Local
+                  </label>
+                  <input
+                    type="text"
+                    {...regActivity('location')}
+                    placeholder="Laboratório 3"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  />
+                  {activityErrors.location && (
+                    <p className="text-xs text-red-500 font-medium">{activityErrors.location.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
                     Capacidade Máxima
                   </label>
                   <input
@@ -635,47 +830,130 @@ function AdminActivitiesPage() {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
-                  Local
-                </label>
-                <input
-                  type="text"
-                  {...regActivity('location')}
-                  placeholder="Laboratório 3"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
-                />
-                {activityErrors.location && (
-                  <p className="text-xs text-red-500 font-medium">{activityErrors.location.message}</p>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Data e Hora de Início */}
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
-                    Início
+                    Data de Início
                   </label>
                   <input
-                    type="datetime-local"
-                    {...regActivity('startDateTime')}
+                    type="text"
+                    placeholder="DD/MM/AAAA"
+                    maxLength={10}
+                    {...regActivity('startDate', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 8) value = value.slice(0, 8)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += '/' + value.slice(2, 4)
+                        }
+                        if (value.length > 4) {
+                          formatted += '/' + value.slice(4, 8)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
                   />
-                  {activityErrors.startDateTime && (
-                    <p className="text-xs text-red-500 font-medium">{activityErrors.startDateTime.message}</p>
+                  {activityErrors.startDate && (
+                    <p className="text-xs text-red-500 font-medium">{activityErrors.startDate.message}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
-                    Término
+                    Horário de Início
                   </label>
                   <input
-                    type="datetime-local"
-                    {...regActivity('endDateTime')}
+                    type="text"
+                    placeholder="HH:MM"
+                    maxLength={5}
+                    {...regActivity('startTime', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 4) value = value.slice(0, 4)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += ':' + value.slice(2, 4)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
                   />
-                  {activityErrors.endDateTime && (
-                    <p className="text-xs text-red-500 font-medium">{activityErrors.endDateTime.message}</p>
+                  {activityErrors.startTime && (
+                    <p className="text-xs text-red-500 font-medium">{activityErrors.startTime.message}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Data e Hora de Término */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                    Data de Término
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="DD/MM/AAAA"
+                    maxLength={10}
+                    {...regActivity('endDate', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 8) value = value.slice(0, 8)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += '/' + value.slice(2, 4)
+                        }
+                        if (value.length > 4) {
+                          formatted += '/' + value.slice(4, 8)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  />
+                  {activityErrors.endDate && (
+                    <p className="text-xs text-red-500 font-medium">{activityErrors.endDate.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+                    Horário de Término
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="HH:MM"
+                    maxLength={5}
+                    {...regActivity('endTime', {
+                      onChange: (e) => {
+                        let value = e.target.value.replace(/\D/g, '')
+                        if (value.length > 4) value = value.slice(0, 4)
+                        let formatted = ''
+                        if (value.length > 0) {
+                          formatted += value.slice(0, 2)
+                        }
+                        if (value.length > 2) {
+                          formatted += ':' + value.slice(2, 4)
+                        }
+                        e.target.value = formatted
+                      }
+                    })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                  />
+                  {activityErrors.endTime && (
+                    <p className="text-xs text-red-500 font-medium">{activityErrors.endTime.message}</p>
                   )}
                 </div>
               </div>

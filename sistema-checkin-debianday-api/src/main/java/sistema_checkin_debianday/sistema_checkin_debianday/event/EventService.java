@@ -10,6 +10,7 @@ import sistema_checkin_debianday.sistema_checkin_debianday.event.mapper.EventMap
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +24,7 @@ public class EventService {
     }
 
     public List<EventResponseDTO> findAll(String search) {
-        List<Event> events = eventRepository.findAll();
+        List<Event> events = eventRepository.findByDeletedAtIsNull();
         if (search != null && !search.isBlank()) {
             String cleanSearch = search.toLowerCase().trim();
             events = events.stream()
@@ -38,7 +39,7 @@ public class EventService {
     }
 
     public Optional<EventResponseDTO> findById(Long id) {
-        return eventRepository.findById(id).map(eventMapper::toDto);
+        return eventRepository.findByIdAndDeletedAtIsNull(id).map(eventMapper::toDto);
     }
 
     @Transactional
@@ -50,7 +51,7 @@ public class EventService {
 
     @Transactional
     public EventResponseDTO update(Long id, EventRequestDTO dto) {
-        return eventRepository.findById(id)
+        return eventRepository.findByIdAndDeletedAtIsNull(id)
                 .map(existingEvent -> {
                     eventMapper.updateEntityFromDto(dto, existingEvent);
                     Event savedEvent = eventRepository.save(existingEvent);
@@ -61,6 +62,9 @@ public class EventService {
 
     @Transactional
     public void deleteById(Long id) {
-        eventRepository.deleteById(id);
+        eventRepository.findByIdAndDeletedAtIsNull(id).ifPresent(event -> {
+            event.setDeletedAt(LocalDateTime.now());
+            eventRepository.save(event);
+        });
     }
 }

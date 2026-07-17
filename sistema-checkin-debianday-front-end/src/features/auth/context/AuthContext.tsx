@@ -2,14 +2,13 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 import type { User } from '../store/authStore'
 import { useAuthStore } from '../store/authStore'
 import { api } from '../../../lib/api'
+import { authService } from '../services/auth.service'
 
 interface AuthContextType {
   user: User | null
-  accessToken: string | null
-  refreshToken: string | null
   isAuthenticated: boolean
   isLoading: boolean
-  logout: () => void
+  logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }
 
@@ -20,8 +19,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const {
     user,
-    accessToken,
-    refreshToken,
     isAuthenticated,
     setUser,
     clearAuth,
@@ -40,25 +37,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     const initializeAuth = async () => {
-      if (accessToken) {
-        await refreshUser()
-      }
+      window.localStorage.removeItem('debianday-auth-storage')
+      await refreshUser()
       setIsLoading(false)
     }
 
     initializeAuth()
   }, []) // run once on mount
 
-  const logout = () => {
-    clearAuth()
+  const logout = async () => {
+    try {
+      await authService.logout()
+    } finally {
+      clearAuth()
+    }
   }
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        accessToken,
-        refreshToken,
         isAuthenticated,
         isLoading,
         logout,

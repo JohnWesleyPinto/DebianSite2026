@@ -2,8 +2,9 @@ package sistema_checkin_debianday.sistema_checkin_debianday.user.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.EducationLevel;
 
 public record RegisterRequestDTO(
         @NotBlank(message = "O nome é obrigatório")
@@ -19,9 +20,7 @@ public record RegisterRequestDTO(
         @Size(min = 6, message = "A senha deve ter pelo menos 6 caracteres")
         String password,
 
-        UserRole role,
-
-        @NotBlank(message = "O contato é obrigatório")
+        // Contato de emergência agora é opcional
         @Size(max = 100, message = "O contato deve ter no máximo 100 caracteres")
         String contato,
 
@@ -29,6 +28,8 @@ public record RegisterRequestDTO(
         @Size(max = 20, message = "O telefone deve ter no máximo 20 caracteres")
         String telefone,
 
+        // CPF agora é obrigatório
+        @NotBlank(message = "O CPF é obrigatório")
         @Size(max = 14, message = "O CPF deve ter no máximo 14 caracteres")
         String cpf,
 
@@ -42,11 +43,19 @@ public record RegisterRequestDTO(
         @jakarta.validation.constraints.NotNull(message = "A idade é obrigatória")
         Integer idade,
 
-        @NotBlank(message = "A escolaridade é obrigatória")
-        String escolaridade,
+        @NotNull(message = "A escolaridade é obrigatória")
+        EducationLevel escolaridade,
 
-        @NotBlank(message = "O campus é obrigatório")
-        String campus,
+        @NotBlank(message = "A instituição de ensino é obrigatória")
+        String college,
 
-        Boolean sigaa
+        @Size(max = 100, message = "A empresa deve ter no máximo 100 caracteres")
+        String company,
+
+        String emergencyPhone,
+        String professionalStatus,
+
+        Boolean sigaa,
+        Boolean optInNetworking,
+        Boolean optInNewsletter
 ) {}

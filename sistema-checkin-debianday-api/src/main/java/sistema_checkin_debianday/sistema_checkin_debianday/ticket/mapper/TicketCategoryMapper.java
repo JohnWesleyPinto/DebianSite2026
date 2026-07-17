@@ -23,7 +23,7 @@ public class TicketCategoryMapper {
 
         Event event = null;
         if (dto.eventId() != null) {
-            event = eventRepository.findById(dto.eventId())
+            event = eventRepository.findByIdAndDeletedAtIsNull(dto.eventId())
                     .orElseThrow(() -> new IllegalArgumentException("Event not found"));
         }
 
@@ -57,7 +57,7 @@ public class TicketCategoryMapper {
             return entity;
         }
         if (dto.eventId() != null) {
-            Event event = eventRepository.findById(dto.eventId())
+            Event event = eventRepository.findByIdAndDeletedAtIsNull(dto.eventId())
                     .orElseThrow(() -> new IllegalArgumentException("Event not found"));
             entity.setEvent(event);
         }

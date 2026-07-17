@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { useAuth } from '@/features/auth/context/AuthContext'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   Ticket,
   Calendar,
@@ -14,19 +15,21 @@ import {
   UserPlus,
   Users,
   Clock,
+  BarChart3,
 } from 'lucide-react'
 
 export const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth()
+  const { language, setLanguage, t } = useLanguage()
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     window.location.href = import.meta.env.VITE_LANDING_URL || 'http://localhost:5000'
   }
 
-  const isStaff = user?.role && user.role !== 'PARTICIPANT'
+  const isStaff = ['ADMIN', 'ORGANIZER', 'SUPPORT', 'CREDENCIADOR'].includes(user?.role || '')
 
   const isAdminContext = location.pathname.startsWith('/admin') || location.pathname === '/checkin'
 
@@ -35,29 +38,30 @@ export const Header: React.FC = () => {
   if (isAuthenticated) {
     if (isStaff && isAdminContext) {
       navLinks = [
-        { to: '/checkin', label: 'Portaria', icon: CheckSquare },
-        { to: '/admin/events', label: 'Eventos', icon: Calendar },
-        { to: '/admin/activities', label: 'Cronograma', icon: CheckSquare },
-        { to: '/admin/tickets', label: 'Ingressos', icon: Ticket },
-        { to: '/admin/users', label: 'Usuários', icon: Users },
-        { to: '/admin/checkins', label: 'Check-ins', icon: Clock },
-        { to: '/tickets', label: 'Área Participante', icon: UserIcon },
+        { to: '/checkin', label: t('sidebar.checkinReader'), icon: CheckSquare },
+        { to: '/admin/events', label: t('sidebar.events'), icon: Calendar },
+        { to: '/admin/activities', label: t('sidebar.manageActivities'), icon: CheckSquare },
+        { to: '/admin/tickets', label: t('sidebar.manageTickets'), icon: Ticket },
+        { to: '/admin/users', label: t('sidebar.manageUsers'), icon: Users },
+        { to: '/admin/checkins', label: t('sidebar.checkins'), icon: Clock },
+        { to: '/admin/metrics', label: language === 'en-US' ? 'Metrics' : 'Métricas', icon: BarChart3 },
+        { to: '/tickets', label: t('sidebar.participantArea'), icon: UserIcon },
       ]
     } else {
       navLinks = [
-        { to: '/tickets', label: 'Meus Ingressos', icon: Ticket },
-        { to: '/events', label: 'Eventos', icon: Calendar },
-        { to: '/activities', label: 'Atividades', icon: Calendar },
-        { to: '/profile', label: 'Meu Perfil', icon: UserIcon },
+        { to: '/tickets', label: t('tickets.title'), icon: Ticket },
+        { to: '/events', label: t('sidebar.events'), icon: Calendar },
+        { to: '/activities', label: t('sidebar.activities'), icon: Calendar },
+        { to: '/profile', label: t('sidebar.profile'), icon: UserIcon },
       ]
       if (isStaff) {
-        navLinks.push({ to: '/checkin', label: 'Painel Admin', icon: ShieldCheck })
+        navLinks.push({ to: '/checkin', label: t('sidebar.adminPanel'), icon: ShieldCheck })
       }
     }
   } else {
     navLinks = [
-      { to: '/login', label: 'Entrar', icon: LogIn },
-      { to: '/register', label: 'Cadastrar', icon: UserPlus },
+      { to: '/login', label: t('login.loginButton'), icon: LogIn },
+      { to: '/register', label: t('register.registerButton'), icon: UserPlus },
     ]
   }
 
@@ -67,6 +71,8 @@ export const Header: React.FC = () => {
         return 'bg-primary/10 text-primary border-primary/25'
       case 'ORGANIZER':
         return 'bg-purple-100 text-purple-700 border-purple-200'
+      case 'PALESTRANTE':
+        return 'bg-amber-100 text-amber-700 border-amber-200'
       case 'SUPPORT':
         return 'bg-blue-100 text-blue-700 border-blue-200'
       case 'CREDENCIADOR':
@@ -75,6 +81,31 @@ export const Header: React.FC = () => {
         return 'bg-muted text-muted-foreground border-border'
     }
   }
+
+  const renderLanguageSwitcher = () => (
+    <div className="flex items-center border border-border rounded-xl p-0.5 bg-background">
+      <button
+        onClick={() => setLanguage('pt-BR')}
+        className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          language === 'pt-BR'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        PT
+      </button>
+      <button
+        onClick={() => setLanguage('en-US')}
+        className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          language === 'en-US'
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        EN
+      </button>
+    </div>
+  )
 
   return (
     <header className="sticky top-0 z-50 w-full bg-card/90 backdrop-blur-xl border-b border-border">
@@ -109,6 +140,8 @@ export const Header: React.FC = () => {
         </div>
 
         <div className="hidden md:flex items-center gap-3">
+          {renderLanguageSwitcher()}
+
           {isAuthenticated ? (
             <div className="flex items-center gap-4">
               <div className="text-right">
@@ -121,7 +154,7 @@ export const Header: React.FC = () => {
               <button
                 onClick={handleLogout}
                 className="flex items-center justify-center p-2.5 rounded-xl border border-border bg-card hover:bg-primary/10 hover:border-primary/20 hover:text-primary text-muted-foreground transition cursor-pointer"
-                title="Sair"
+                title={t('sidebar.logout')}
               >
                 <LogOut className="w-5 h-5" />
               </button>
@@ -133,20 +166,22 @@ export const Header: React.FC = () => {
                 className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary transition"
               >
                 <LogIn className="w-4 h-4" />
-                Entrar
+                {t('login.loginButton')}
               </Link>
               <Link
                 to="/register"
                 className="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/95 text-primary-foreground text-sm font-medium rounded-xl transition shadow-lg shadow-primary/20"
               >
                 <UserPlus className="w-4 h-4" />
-                Cadastrar
+                {t('register.registerButton')}
               </Link>
             </div>
           )}
         </div>
 
         <div className="flex items-center md:hidden gap-3">
+          {renderLanguageSwitcher()}
+
           {isAuthenticated && (
             <span className={`inline-block text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${getRoleBadgeColor(user?.role)}`}>
               {user?.role}
@@ -193,7 +228,7 @@ export const Header: React.FC = () => {
               className="w-full flex items-center justify-center gap-2 px-3 py-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary font-medium transition cursor-pointer"
             >
               <LogOut className="w-5 h-5" />
-              Sair da conta
+              {t('sidebar.logout')}
             </button>
           )}
         </div>

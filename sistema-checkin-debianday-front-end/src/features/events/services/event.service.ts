@@ -1,4 +1,4 @@
-import { api } from '../../../lib/api'
+import { api, fetchBlob } from '../../../lib/api'
 import type { EventInput } from '../schemas/event.schema'
 import type { User } from '../../auth/store/authStore'
 
@@ -41,8 +41,28 @@ export const eventService = {
     await api.delete(`/events/${id}`)
   },
 
-  registerUserToEvent: async (id: number): Promise<any> => {
-    const response = await api.post<any>(`/events/${id}/register`)
+  getParticipantsPdf: async (id: number): Promise<Blob> => {
+    return fetchBlob(`/events/${id}/participants.pdf`)
+  },
+
+  registerUserToEvent: async (
+    id: number,
+    donationType?: string | null,
+    emergencyPhone?: string | null,
+    professionalStatus?: string | null,
+    company?: string | null,
+    sigaa?: boolean | null
+  ): Promise<any> => {
+    const params: any = {}
+    if (donationType) params.donationType = donationType
+    if (emergencyPhone) params.emergencyPhone = emergencyPhone
+    if (professionalStatus) params.professionalStatus = professionalStatus
+    if (company) params.company = company
+    if (sigaa !== undefined && sigaa !== null) params.sigaa = sigaa
+
+    const response = await api.post<any>(`/events/${id}/register`, null, {
+      params,
+    })
     return response.data
   },
 }

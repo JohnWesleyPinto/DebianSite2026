@@ -1,3 +1,4 @@
+
 package sistema_checkin_debianday.sistema_checkin_debianday.ticket;
 
 import lombok.RequiredArgsConstructor;
@@ -25,11 +26,13 @@ public class TicketController {
     @GetMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<TicketResponseDTO>> getAllTickets(@RequestParam(required = false) String search) {
-        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof User) {
             User user = (User) auth.getPrincipal();
             UserRole role = user.getRole();
-            boolean isStaff = role == UserRole.ADMIN || role == UserRole.ORGANIZER || role == UserRole.SUPPORT || role == UserRole.CREDENCIADOR;
+            boolean isStaff = role == UserRole.ADMIN || role == UserRole.ORGANIZER || role == UserRole.SUPPORT
+                    || role == UserRole.CREDENCIADOR;
             if (isStaff) {
                 return ResponseEntity.ok(ticketService.findAllTickets(search));
             } else {
@@ -71,9 +74,20 @@ public class TicketController {
         return ResponseEntity.notFound().build();
     }
 
+    @DeleteMapping("/{id}/unsubscribe")
+    @PreAuthorize("@sec.canAccessTicket(#id)")
+    public ResponseEntity<Void> unsubscribeFromEvent(@PathVariable Long id) {
+        if (ticketService.findTicketById(id).isPresent()) {
+            ticketService.unsubscribeFromEvent(id);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
     @GetMapping("/categories")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<TicketCategoryResponseDTO>> getAllCategories(@RequestParam(required = false) String search) {
+    public ResponseEntity<List<TicketCategoryResponseDTO>> getAllCategories(
+            @RequestParam(required = false) String search) {
         return ResponseEntity.ok(ticketService.findAllCategories(search));
     }
 
@@ -86,7 +100,8 @@ public class TicketController {
 
     @PutMapping("/categories/{id}")
     @PreAuthorize("@sec.isStaff()")
-    public ResponseEntity<TicketCategoryResponseDTO> updateCategory(@PathVariable Long id, @RequestBody TicketCategoryRequestDTO dto) {
+    public ResponseEntity<TicketCategoryResponseDTO> updateCategory(@PathVariable Long id,
+            @RequestBody TicketCategoryRequestDTO dto) {
         TicketCategoryResponseDTO updatedDto = ticketService.updateCategory(id, dto);
         return updatedDto != null ? ResponseEntity.ok(updatedDto) : ResponseEntity.notFound().build();
     }
@@ -106,7 +121,8 @@ public class TicketController {
     public ResponseEntity<byte[]> downloadTicketPdf(@PathVariable Long id) {
         byte[] pdfBytes = ticketService.downloadTicketPdf(id);
         return ResponseEntity.ok()
-                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"ticket-" + id + ".pdf\"")
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"ticket-" + id + ".pdf\"")
                 .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
                 .body(pdfBytes);
     }
@@ -124,9 +140,8 @@ public class TicketController {
     @PreAuthorize("@sec.canAccessTicket(#id)")
     public ResponseEntity<TicketResponseDTO> orderShirt(
             @PathVariable Long id,
-            @RequestParam("shirtSize") String shirtSize,
-            @RequestParam("receipt") org.springframework.web.multipart.MultipartFile receipt) {
-        TicketResponseDTO updated = ticketService.orderShirt(id, shirtSize, receipt);
+            @RequestParam("shirtSize") String shirtSize) {
+        TicketResponseDTO updated = ticketService.orderShirt(id, shirtSize);
         return ResponseEntity.ok(updated);
     }
 
@@ -136,7 +151,7 @@ public class TicketController {
         return ticketService.getShirtReceipt(id)
                 .map(bytes -> {
                     String filename = ticketService.findTicketById(id)
-                            .map(TicketResponseDTO::shirtReceiptUrl)
+                            .map(ticket -> ticket.shirtReceiptUrl())
                             .orElse("");
                     org.springframework.http.MediaType mediaType = org.springframework.http.MediaType.APPLICATION_OCTET_STREAM;
                     if (filename.toLowerCase().endsWith(".pdf")) {

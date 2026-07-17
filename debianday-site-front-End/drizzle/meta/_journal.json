@@ -36,6 +36,20 @@
       "when": 1780175402022,
       "tag": "0004_happy_serpent_society",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1783228496314,
+      "tag": "0005_steady_mantis",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1783621880823,
+      "tag": "0006_rare_black_bird",
+      "breakpoints": true
     }
   ]
 }

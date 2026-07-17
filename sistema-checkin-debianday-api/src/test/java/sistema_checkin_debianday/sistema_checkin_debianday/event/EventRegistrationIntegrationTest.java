@@ -80,7 +80,7 @@ public class EventRegistrationIntegrationTest {
                                 .title("Integration Test Event")
                                 .description("Test Description")
                                 .location("Online")
-                                .startDateTime(LocalDateTime.now().plusDays(1))
+                                .startDateTime(LocalDateTime.now().minusMinutes(10))
                                 .endDateTime(LocalDateTime.now().plusDays(2))
                                 .status(EventStatus.PUBLISHED)
                                 .build();
@@ -108,7 +108,7 @@ public class EventRegistrationIntegrationTest {
                                 .andExpect(jsonPath("$.participant.email").value(testUser.getEmail()));
 
                 // Verify ticket exists
-                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(testUser.getId(),
+                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(testUser.getId(),
                                 testEvent.getId());
                 assertTrue(exists);
 
@@ -129,7 +129,7 @@ public class EventRegistrationIntegrationTest {
                                 .andExpect(jsonPath("$.participant.email").value(testUser.getEmail()));
 
                 // Verify ticket exists
-                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_Id(testUser.getId(),
+                boolean exists = ticketRepository.existsByParticipantIdAndTicketCategory_Event_IdAndDeletedAtIsNull(testUser.getId(),
                                 testEvent.getId());
                 assertTrue(exists);
         }
@@ -148,6 +148,18 @@ public class EventRegistrationIntegrationTest {
                                 .header("Authorization", "Bearer " + token))
                                 .andExpect(status().isBadRequest())
                                 .andExpect(jsonPath("$.error").value("Usuário já está inscrito neste evento"));
+        }
+
+        @Test
+        void registerToEvent_BeforeEventStart_ReturnsCreated() throws Exception {
+                String token = jwtUtil.generateToken(testUser.getEmail());
+                testEvent.setStartDateTime(LocalDateTime.now().plusHours(2));
+                testEvent.setEndDateTime(LocalDateTime.now().plusHours(4));
+                eventRepository.save(testEvent);
+
+                mockMvc.perform(post("/api/events/" + testEvent.getId() + "/register")
+                                .header("Authorization", "Bearer " + token))
+                                .andExpect(status().isCreated());
         }
 
         @Test

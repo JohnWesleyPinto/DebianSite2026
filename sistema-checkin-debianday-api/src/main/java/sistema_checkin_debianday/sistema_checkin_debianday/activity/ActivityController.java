@@ -38,11 +38,22 @@ public class ActivityController {
 
     @GetMapping("/{id}/qrcode")
     @PreAuthorize("@sec.isStaff()")
-    public ResponseEntity<org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody> getActivityQrCode(@PathVariable Long id) {
+    public ResponseEntity<byte[]> getActivityQrCode(@PathVariable Long id) {
+        byte[] qrBytes = activityService.generateQrCodeActivity(id);
         return ResponseEntity.ok()
-                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"activity-" + id + "-qrcode.png\"")
-                .header(org.springframework.http.HttpHeaders.CONTENT_TYPE, org.springframework.http.MediaType.IMAGE_PNG_VALUE)
-                .body(outputStream -> activityService.generateQrCodeActivityStream(id, outputStream));
+                .contentType(org.springframework.http.MediaType.IMAGE_PNG)
+                .body(qrBytes);
+    }
+
+    @GetMapping("/{id}/participants.pdf")
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<byte[]> exportActivityParticipantsPdf(@PathVariable Long id) {
+        byte[] pdfBytes = activityService.exportActivityParticipantsPdf(id);
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"activity-" + id + "-participants.pdf\"")
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
     }
 
     @PostMapping
@@ -109,7 +120,7 @@ public class ActivityController {
     }
 
     @DeleteMapping("/registrations/{id}")
-    @PreAuthorize("@sec.isAdmin()")
+    @PreAuthorize("@sec.canAccessActivityRegistration(#id)")
     public ResponseEntity<Void> deleteRegistration(@PathVariable Long id) {
         if (activityService.findRegistrationById(id).isPresent()) {
             activityService.deleteRegistrationById(id);

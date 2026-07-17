@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { nanoid } from "nanoid";
 import superjson from "superjson";
+import { sanitizeInput, isValidCpf } from "./sanitize";
 import type { Request, Response } from "express";
 import cookieParser from "cookie";
 import * as jose from "jose";
@@ -59,6 +60,12 @@ const t = initTRPC.context<TrpcContext>().create({
   errorFormatter: ({ shape, error }) => {
     // Log server-side tRPC errors automatically to database
     createLog("error", "server", error.message, error.stack, JSON.stringify({ code: error.code }));
+    if (error.code === "INTERNAL_SERVER_ERROR") {
+      return {
+        ...shape,
+        message: "Ocorreu um erro interno no servidor. Tente novamente mais tarde.",
+      };
+    }
     return shape;
   },
 });
@@ -134,7 +141,7 @@ ${ticketHash}
 📍 Local: UNIESP João Pessoa${shirtInfo}
 
 ⚠️ INGRESSO SOLIDÁRIO OBRIGATÓRIO:
-Para validar seu credenciamento e liberar sua entrada no dia do evento, traga 1kg de alimento não perecível. As doações serão entregues a instituições de caridade locais.
+Para validar seu credenciamento e liberar sua entrada no dia do evento, traga 2kg de alimento não perecível ou realize um PIX (variando de R$ 10 a R$ 30). Todo o valor arrecadado será doado para a ONG @jpgeladeirasolidaria.
 
 Guarde este código — ele será necessário para confirmar sua presença no evento.
 
@@ -433,15 +440,21 @@ export const appRouter = router({
     create: publicProcedure
       .input(
         z.object({
-          fullName: z.string().min(1, "Nome completo é obrigatório"),
-          email: z.string().email("Email inválido"),
+          fullName: z.string().min(1, "Nome completo é obrigatório").transform(sanitizeInput),
+          email: z.string().email("Email inválido").transform(sanitizeInput),
           password: z.string().min(6, "Senha precisa ter pelo menos 6 caracteres"),
-          company: z.string().min(1, "Empresa/Instituição é obrigatória"),
+          company: z.string().max(100).optional().or(z.literal('')).transform(val => val ? sanitizeInput(val) : ''),
           linuxLevel: z.enum(["beginner", "intermediate", "advanced"]),
           wantsShirt: z.boolean().default(false),
           shirtSize: z.enum(["P", "M", "G", "GG", "XGG", "XXGG"]).optional(),
-          cpf: z.string().min(11, "CPF inválido").max(15, "CPF inválido"),
-          phone: z.string().min(10, "Celular inválido").max(20, "Celular inválido"),
+          cpf: z.string().min(11, "CPF inválido").max(15, "CPF inválido").refine(isValidCpf, "CPF inválido").transform(sanitizeInput),
+          phone: z.string().min(10, "Celular inválido").max(20, "Celular inválido").transform(sanitizeInput),
+          optInNetworking: z.boolean().default(false),
+          optInNewsletter: z.boolean().default(false),
+          donationType: z.string().optional().transform(val => val ? sanitizeInput(val) : undefined),
+          emergencyPhone: z.string().max(20, "Telefone de emergência muito longo").optional().transform(val => val ? sanitizeInput(val) : undefined),
+          professionalStatus: z.string().optional().transform(val => val ? sanitizeInput(val) : undefined),
+          sigEventosRegistered: z.boolean().default(false),
         })
       )
       .mutation(async ({ input }) => {
@@ -464,6 +477,11 @@ export const appRouter = router({
               contato: input.company, // Use company/institution as contact field
               cidade: "João Pessoa",  // Default city for the event
               role: "PARTICIPANT",
+              emergencyPhone: input.emergencyPhone,
+              professionalStatus: input.professionalStatus,
+              sigaa: input.sigEventosRegistered,
+              optInNetworking: input.optInNetworking,
+              optInNewsletter: input.optInNewsletter,
             }),
           });
 
@@ -495,7 +513,13 @@ export const appRouter = router({
         if (javaToken) {
           try {
             // Find event ID 1 (the main Debian Day event)
-            const eventRes = await fetch(`${JAVA_API}/events/1/register`, {
+            const queryParams = new URLSearchParams();
+            if (input.donationType) queryParams.append("donationType", input.donationType);
+            if (input.emergencyPhone) queryParams.append("emergencyPhone", input.emergencyPhone);
+            if (input.professionalStatus) queryParams.append("professionalStatus", input.professionalStatus);
+            if (input.sigEventosRegistered !== undefined) queryParams.append("sigaa", String(input.sigEventosRegistered));
+
+            const eventRes = await fetch(`${JAVA_API}/events/1/register?${queryParams.toString()}`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -526,7 +550,7 @@ export const appRouter = router({
           const registration = await createRegistration({
             fullName: input.fullName,
             email: input.email,
-            company: input.company,
+            company: input.company ?? '',
             linuxLevel: input.linuxLevel,
             wantsShirt: input.wantsShirt,
             shirtSize: input.wantsShirt ? (input.shirtSize ?? null) : null,
@@ -534,6 +558,12 @@ export const appRouter = router({
             phone: input.phone,
             ticketHash,
             emailSent: false,
+            optInNetworking: input.optInNetworking,
+            optInNewsletter: input.optInNewsletter,
+            emergencyPhone: input.emergencyPhone ?? null,
+            professionalStatus: input.professionalStatus ?? null,
+            sigEventosRegistered: input.sigEventosRegistered ?? false,
+            donationType: input.donationType ?? null,
             createdAt: new Date(),
             updatedAt: new Date(),
           });

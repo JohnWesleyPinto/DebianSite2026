@@ -1,2 +1,107 @@
-# Documentação de arquitetura local
+# =========================================================================
+# UNIFIED GITIGNORE FOR DEBIANDAY SITE & CHECK-IN ECOSYSTEM
+# =========================================================================
+
+# -------------------------------------------------------------------------
+# Node / Frontend Dependencies & Build Outputs (All Subfolders)
+# -------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+.pnpm-store/
+dist/
+**/dist/
+dist-ssr/
+build/
+**/build/
+.nitro/
+.tanstack/
+.wrangler/
+.output/
+.vinxi/
+__unconfig*
+*.tsbuildinfo
+.eslintcache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+coverage/
+*.lcov
+.nyc_output/
+jspm_packages/
+
+# -------------------------------------------------------------------------
+# Java / Spring Boot API Dependencies & Build Outputs
+# -------------------------------------------------------------------------
+target/
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# -------------------------------------------------------------------------
+# Environment Variables & Sensitive Data (Strictly Local)
+# -------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+credentials.json
+todos.json
+
+# -------------------------------------------------------------------------
+# Local Tools & Project Documentation
+# -------------------------------------------------------------------------
+.graphify/
+/package.json
+/package-lock.json
 arquitetura.md
+ESTRUTURA_PROJETO.md
+FOTOS_MANUTENCAO.md
+FUNCIONALIDADES.md
+REQUIREMENTS.md
+SETUP_GUIDE.md
+SMTP_SETUP_GUIDE.md
+setup.sh
+
+# -------------------------------------------------------------------------
+# IDE, Editor, and OS Generated Files
+# -------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*~
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+*.db
+*.sqlite
+*.sqlite3
+.webdev/
+.project-config.json

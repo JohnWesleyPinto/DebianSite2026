@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Sponsor {
   id: number;
@@ -22,10 +23,16 @@ const sponsors: Sponsor[] = [
     name: 'UFPB',
     logo: '/images/sponsors/ufpb.png',
   },
+  {
+    id: 4,
+    name: '4 - Linux',
+    logo: '/images/sponsors/4-linux.png',
+  },
 ];
 
 export default function SponsorCarousel() {
   const [offset, setOffset] = useState(0);
+  const { language } = useLanguage();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -38,10 +45,10 @@ export default function SponsorCarousel() {
   const duplicatedSponsors = [...sponsors, ...sponsors, ...sponsors];
 
   return (
-    <div className="relative w-full bg-gradient-to-r from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-950 py-8 md:py-12 overflow-hidden transition-colors duration-300">
-      <div className="container">
+    <div className="relative w-full bg-gradient-to-r from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-955 py-8 md:py-12 overflow-hidden transition-colors duration-300">
+      <div className="container mx-auto px-4">
         <h3 className="text-center text-gray-600 dark:text-slate-400 text-sm font-semibold mb-8 uppercase tracking-wide">
-          Apoio
+          {language === 'en-US' ? 'Supported By' : 'Apoio'}
         </h3>
 
         <div className="relative overflow-hidden">
@@ -70,7 +77,7 @@ export default function SponsorCarousel() {
 
         {/* Gradient overlays for smooth edges */}
         <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-gray-50 dark:from-slate-900 to-transparent pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-gray-100 dark:from-slate-950 to-transparent pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-gray-100 dark:from-slate-955 to-transparent pointer-events-none" />
       </div>
     </div>
   );

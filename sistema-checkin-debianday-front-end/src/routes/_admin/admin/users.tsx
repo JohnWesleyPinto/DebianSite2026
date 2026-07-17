@@ -3,9 +3,46 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { userService } from '../../../features/auth/services/user.service'
 import { useAuth } from '../../../features/auth/context/AuthContext'
+import { educationLabel } from '../../../features/auth/education'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { registerSchema, type RegisterInput } from '../../../features/auth/schemas/auth.schema'
+import { z } from 'zod'
+import { isValidCpf } from '@/lib/cpf'
+
+const onlyDigits = (value: string) => value.replace(/\D/g, '')
+
+const formatPhoneNumber = (value: string): string => {
+  const digits = onlyDigits(value).slice(0, 11)
+  if (digits.length <= 2) return digits ? `(${digits}` : ''
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+}
+
+const formatCpf = (value: string): string => {
+  const digits = onlyDigits(value).slice(0, 11)
+  if (digits.length <= 3) return digits
+  if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`
+  if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`
+}
+
+const adminRegisterSchema = z.object({
+  name: z.string().min(1, 'O nome é obrigatório').max(100, 'O nome deve ter no máximo 100 caracteres'),
+  email: z.string().min(1, 'O e-mail é obrigatório').email('E-mail inválido').max(100, 'O e-mail deve ter no máximo 100 caracteres'),
+  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
+  role: z.enum(['PARTICIPANT', 'PALESTRANTE', 'CREDENCIADOR', 'SUPPORT', 'ORGANIZER', 'ADMIN']),
+  contato: z.string().max(100, 'O contato deve ter no máximo 100 caracteres').optional().or(z.literal('')),
+  telefone: z.string().max(15, 'O telefone deve ter no máximo 15 caracteres').optional().or(z.literal('')),
+  cpf: z
+    .string()
+    .max(14, 'O CPF deve ter no máximo 14 caracteres')
+    .refine((value) => !value || isValidCpf(value), 'CPF inválido')
+    .optional()
+    .or(z.literal('')),
+  cidade: z.string().max(100, 'A cidade deve ter no máximo 100 caracteres').optional().or(z.literal('')),
+})
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   Search,
   Plus,
@@ -29,6 +66,7 @@ export const Route = createFileRoute('/_admin/admin/users')({
 
 function AdminUsersPage() {
   const { user: currentUser } = useAuth()
+  const { language } = useLanguage()
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('ALL')
@@ -79,18 +117,23 @@ function AdminUsersPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
-  } = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
+    formState,
+  } = useForm<any>({
+    resolver: zodResolver(adminRegisterSchema),
     defaultValues: {
       role: 'SUPPORT',
     }
   })
+  const errors = formState.errors as any
 
-  const onSubmit = (data: RegisterInput) => {
+  const onSubmit = (data: any) => {
     setErrorMsg(null)
     setSuccessMsg(null)
-    createUser(data)
+    createUser({
+      ...data,
+      telefone: data.telefone ? onlyDigits(data.telefone) : undefined,
+      cpf: data.cpf ? onlyDigits(data.cpf) : undefined,
+    })
   }
 
   const handleDelete = (userId: number, name: string) => {
@@ -134,6 +177,8 @@ function AdminUsersPage() {
         return 'bg-red-500/20 text-red-400 border-red-500/30'
       case 'ORGANIZER':
         return 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+      case 'PALESTRANTE':
+        return 'bg-amber-500/20 text-amber-400 border-amber-500/30'
       case 'SUPPORT':
         return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
       case 'CREDENCIADOR':
@@ -147,8 +192,8 @@ function AdminUsersPage() {
     <div className="space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">Gerenciar Usuários</h1>
-          <p className="text-slate-400 text-sm mt-1">Crie contas administrativas e modifique permissões do sistema</p>
+          <h1 className="text-3xl font-black tracking-tight text-white">{language === 'en-US' ? 'Manage Users' : 'Gerenciar Usuários'}</h1>
+          <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Create administrative accounts and modify system permissions' : 'Crie contas administrativas e modifique permissões do sistema'}</p>
         </div>
 
         <button
@@ -160,7 +205,7 @@ function AdminUsersPage() {
           className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition shadow-lg hover:shadow-red-900/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Novo Usuário</span>
+          <span>{language === 'en-US' ? 'New User' : 'Novo Usuário'}</span>
         </button>
       </div>
 
@@ -187,22 +232,23 @@ function AdminUsersPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Pesquisar por nome, email ou CPF..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-red-650 transition"
+            placeholder={language === 'en-US' ? 'Search by name, email or CPF...' : 'Pesquisar por nome, email ou CPF...'}
+            className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-red-655 transition"
           />
         </div>
 
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-300 focus:outline-none focus:border-red-650 cursor-pointer"
+          className="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-300 focus:outline-none focus:border-red-655 cursor-pointer"
         >
-          <option value="ALL">Todos os papéis</option>
-          <option value="PARTICIPANT">Participantes</option>
-          <option value="ORGANIZER">Organizadores</option>
-          <option value="SUPPORT">Suporte</option>
-          <option value="CREDENCIADOR">Credenciadores</option>
-          <option value="ADMIN">Administradores</option>
+          <option value="ALL">{language === 'en-US' ? 'All roles' : 'Todos os papéis'}</option>
+          <option value="PARTICIPANT">{language === 'en-US' ? 'Participants' : 'Participantes'}</option>
+          <option value="PALESTRANTE">{language === 'en-US' ? 'Speakers' : 'Palestrantes'}</option>
+          <option value="ORGANIZER">{language === 'en-US' ? 'Organizers' : 'Organizadores'}</option>
+          <option value="SUPPORT">{language === 'en-US' ? 'Support' : 'Suporte'}</option>
+          <option value="CREDENCIADOR">{language === 'en-US' ? 'Credential Staff' : 'Credenciadores'}</option>
+          <option value="ADMIN">{language === 'en-US' ? 'Administrators' : 'Administradores'}</option>
         </select>
       </div>
 
@@ -229,9 +275,9 @@ function AdminUsersPage() {
                   {u.cpf && <p><span className="font-bold text-slate-400">CPF:</span> {u.cpf}</p>}
                   {u.telefone && <p><span className="font-bold text-slate-400">Fone:</span> {u.telefone}</p>}
                   {u.cidade && <p><span className="font-bold text-slate-400">Cidade:</span> {u.cidade}</p>}
-                  {u.campus && <p><span className="font-bold text-slate-400">Campus:</span> {u.campus}</p>}
+                  {u.college && <p><span className="font-bold text-slate-400">Instituição:</span> {u.college}</p>}
                   {u.idade && <p><span className="font-bold text-slate-400">Idade:</span> {u.idade} anos</p>}
-                  {u.escolaridade && <p><span className="font-bold text-slate-400">Escolaridade:</span> {u.escolaridade}</p>}
+                  {u.escolaridade && <p><span className="font-bold text-slate-400">Escolaridade:</span> {educationLabel(u.escolaridade)}</p>}
                   <p className="flex flex-wrap items-center gap-1.5 pt-1.5">
                     <span className="font-bold text-slate-400">LGPD:</span>
                     {u.lgpdAccepted ? (
@@ -349,7 +395,11 @@ function AdminUsersPage() {
                     <input
                       placeholder="Apenas números"
                       className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-red-655 text-slate-200"
-                      {...register('cpf')}
+                      {...register('cpf', {
+                        onChange: (e) => {
+                          e.target.value = formatCpf(e.target.value)
+                        },
+                      })}
                     />
                   </div>
                   {errors.cpf && <span className="text-xs text-red-400 block mt-1">{errors.cpf.message}</span>}
@@ -363,7 +413,11 @@ function AdminUsersPage() {
                     <input
                       placeholder="Telefone contato"
                       className="w-full pl-9 pr-4 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-red-655 text-slate-200"
-                      {...register('telefone')}
+                      {...register('telefone', {
+                        onChange: (e) => {
+                          e.target.value = formatPhoneNumber(e.target.value)
+                        },
+                      })}
                     />
                   </div>
                   {errors.telefone && <span className="text-xs text-red-400 block mt-1">{errors.telefone.message}</span>}
@@ -393,6 +447,7 @@ function AdminUsersPage() {
                       {...register('role')}
                     >
                       <option value="PARTICIPANT">Participante (Geral)</option>
+                      <option value="PALESTRANTE">Palestrante</option>
                       <option value="CREDENCIADOR">Credenciador (Staff portaria)</option>
                       <option value="SUPPORT">Suporte (Staff geral)</option>
                       <option value="ORGANIZER">Organizador (Staff pleno)</option>

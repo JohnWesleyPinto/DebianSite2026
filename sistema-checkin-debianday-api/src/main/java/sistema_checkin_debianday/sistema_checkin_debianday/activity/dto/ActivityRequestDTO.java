@@ -10,5 +10,6 @@ public record ActivityRequestDTO(
         LocalDateTime startDateTime,
         LocalDateTime endDateTime,
         String location,
-        Integer maxCapacity
+        Integer maxCapacity,
+        String type
 ) {}

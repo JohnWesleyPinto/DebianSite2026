@@ -13,8 +13,11 @@ declare module 'axios' {
   }
 }
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -29,10 +32,6 @@ api.interceptors.request.use(
       return config
     }
 
-    const token = useAuthStore.getState().accessToken
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
     return config
   },
   (error) => {
@@ -48,13 +47,12 @@ let failedQueue: Array<{
 
 const processQueue = (
   error: AxiosError | null,
-  token: string | null = null,
 ) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error)
     } else {
-      prom.resolve(token)
+      prom.resolve(null)
     }
   })
 
@@ -80,20 +78,11 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true
 
-      const refreshToken = useAuthStore.getState().refreshToken
-      if (!refreshToken) {
-        useAuthStore.getState().clearAuth()
-        return Promise.reject(error)
-      }
-
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject })
         })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`
-            return api(originalRequest)
-          })
+          .then(() => api(originalRequest))
           .catch((err) => {
             return Promise.reject(err)
           })
@@ -102,34 +91,13 @@ api.interceptors.response.use(
       isRefreshing = true
 
       try {
-        const response = await axios.post(
+        await axios.post(
           `${api.defaults.baseURL}/auth/refresh`,
-          { refresh_token: refreshToken },
-          { headers: { 'Content-Type': 'application/json' } },
+          {},
+          { headers: { 'Content-Type': 'application/json' }, withCredentials: true },
         )
 
-        const {
-          token: newAccessToken,
-          refreshToken: newRefreshToken,
-          id,
-          email,
-          name,
-        } = response.data
-
-        useAuthStore.getState().setAuth(newAccessToken, newRefreshToken, {
-          id,
-          email,
-          name,
-          createdAt: useAuthStore.getState().user?.createdAt || '',
-          contato: useAuthStore.getState().user?.contato || '',
-          telefone: useAuthStore.getState().user?.telefone || '',
-          cpf: useAuthStore.getState().user?.cpf || '',
-          cidade: useAuthStore.getState().user?.cidade || '',
-        })
-
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
-
-        processQueue(null, newAccessToken)
+        processQueue(null)
         return api(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError as AxiosError, null)
@@ -145,17 +113,9 @@ api.interceptors.response.use(
 )
 
 export async function fetchBlob(path: string): Promise<Blob> {
-  const baseURL = import.meta.env.VITE_API_URL || '/api'
-  const token = useAuthStore.getState().accessToken
-
-  const headers: HeadersInit = {}
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`
-  }
-
-  const response = await fetch(`${baseURL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'GET',
-    headers,
+    credentials: 'include',
   })
 
   if (!response.ok) {

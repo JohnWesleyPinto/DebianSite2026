@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '@/features/auth/context/AuthContext'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   ticketSchema,
   ticketCategorySchema,
@@ -26,7 +27,6 @@ import { eventService } from '@/features/events/services/event.service'
 import { userService } from '@/features/auth/services/user.service'
 import { ticketService } from '@/features/tickets/services/ticket.service'
 import { Combobox } from '@/components/ui/combobox'
-import { fetchBlob } from '@/lib/api'
 import {
   Search,
   Plus,
@@ -37,7 +37,6 @@ import {
   AlertTriangle,
   QrCode,
   FileText,
-  DollarSign,
   Ticket,
 } from 'lucide-react'
 
@@ -47,6 +46,7 @@ export const Route = createFileRoute('/_admin/admin/tickets')({
 
 function AdminTicketsPage() {
   const { user: currentUser } = useAuth()
+  const { language } = useLanguage()
   const [activeTab, setActiveTab] = useState<'tickets' | 'categories'>('tickets')
   const [ticketSearch, setTicketSearch] = useState('')
   const [catSearch, setCatSearch] = useState('')
@@ -58,6 +58,8 @@ function AdminTicketsPage() {
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [pdfPendingId, setPdfPendingId] = useState<number | null>(null)
+  const [qrPendingId, setQrPendingId] = useState<number | null>(null)
 
   const [eventSearch, setEventSearch] = useState('')
   const { data: eventsList, isLoading: loadingEvents } = useQuery({
@@ -98,8 +100,8 @@ function AdminTicketsPage() {
   const createTicketMutation = useCreateTicketMutation()
   const updateTicketMutation = useUpdateTicketMutation()
   const deleteTicketMutation = useDeleteTicketMutation()
-  const { mutate: downloadPdf, isPending: downloadingPdf } = useDownloadTicketPdf()
-  const { mutate: downloadQr, isPending: downloadingQr } = useDownloadTicketQrCode()
+  const { mutate: downloadPdf } = useDownloadTicketPdf()
+  const { mutate: downloadQr } = useDownloadTicketQrCode()
 
   const createCatMutation = useCreateCategoryMutation()
   const updateCatMutation = useUpdateCategoryMutation()
@@ -137,6 +139,26 @@ function AdminTicketsPage() {
   const selectedTicketCategoryId = watchTicket('ticketCategoryId')
   const selectedParticipantId = watchTicket('participantId')
   const selectedEventId = watchCat('eventId')
+
+  const handleDownloadPdf = (ticketId: number) => {
+    setErrorMsg(null)
+    setPdfPendingId(ticketId)
+    downloadPdf(ticketId, {
+      onSuccess: () => setSuccessMsg('PDF baixado com sucesso.'),
+      onError: (err: any) => setErrorMsg(err.message || 'Falha ao baixar PDF.'),
+      onSettled: () => setPdfPendingId(null),
+    })
+  }
+
+  const handleDownloadQr = (ticketId: number) => {
+    setErrorMsg(null)
+    setQrPendingId(ticketId)
+    downloadQr(ticketId, {
+      onSuccess: () => setSuccessMsg('QR Code baixado com sucesso.'),
+      onError: (err: any) => setErrorMsg(err.message || 'Falha ao baixar QR Code.'),
+      onSettled: () => setQrPendingId(null),
+    })
+  }
 
   const openCreateTicket = () => {
     setEditingTicketId(null)
@@ -337,26 +359,26 @@ function AdminTicketsPage() {
       {/* Top Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white">Ingressos & Lotes</h1>
-          <p className="text-slate-400 text-sm mt-1">Gerencie a emissão de ingressos e categorias dos lotes</p>
+          <h1 className="text-3xl font-black tracking-tight text-white">{language === 'en-US' ? 'Tickets & Batches' : 'Ingressos & Lotes'}</h1>
+          <p className="text-slate-400 text-sm mt-1">{language === 'en-US' ? 'Manage ticket emission and batch categories' : 'Gerencie a emissão de ingressos e categorias dos lotes'}</p>
         </div>
 
         <div>
           {activeTab === 'tickets' ? (
             <button
               onClick={openCreateTicket}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Emitir Ingresso</span>
+              <span>{language === 'en-US' ? 'Emit Ticket' : 'Emitir Ingresso'}</span>
             </button>
           ) : (
             <button
               onClick={openCreateCat}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-650 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-red-900/20 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Nova Categoria</span>
+              <span>{language === 'en-US' ? 'New Category' : 'Nova Categoria'}</span>
             </button>
           )}
         </div>
@@ -368,19 +390,19 @@ function AdminTicketsPage() {
           onClick={() => setActiveTab('tickets')}
           className={`px-6 py-3.5 text-sm font-bold tracking-wide transition-all border-b-2 cursor-pointer ${activeTab === 'tickets'
             ? 'border-red-500 text-white font-black'
-            : 'border-transparent text-slate-500 hover:text-slate-300'
+            : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
         >
-          Ingressos
+          {language === 'en-US' ? 'Tickets List' : 'Lista de Ingressos'}
         </button>
         <button
           onClick={() => setActiveTab('categories')}
           className={`px-6 py-3.5 text-sm font-bold tracking-wide transition-all border-b-2 cursor-pointer ${activeTab === 'categories'
             ? 'border-red-500 text-white font-black'
-            : 'border-transparent text-slate-500 hover:text-slate-300'
+            : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
         >
-          Categorias de Lote
+          {language === 'en-US' ? 'Batches & Categories' : 'Lotes & Categorias'}
         </button>
       </div>
 
@@ -480,38 +502,31 @@ function AdminTicketsPage() {
                         <td className="px-6 py-4 text-right">
                           <div className="flex justify-end gap-2">
                             <button
-                              onClick={() => downloadPdf(ticket.id)}
-                              disabled={downloadingPdf}
-                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
+                              type="button"
+                              onClick={() => handleDownloadPdf(ticket.id)}
+                              disabled={pdfPendingId !== null}
+                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition disabled:opacity-50 disabled:cursor-wait"
                               title="Baixar PDF do Ingresso"
                             >
-                              <FileText className="w-4 h-4" />
+                              {pdfPendingId === ticket.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <FileText className="w-4 h-4" />
+                              )}
                             </button>
                             <button
-                              onClick={() => downloadQr(ticket.id)}
-                              disabled={downloadingQr}
-                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
+                              type="button"
+                              onClick={() => handleDownloadQr(ticket.id)}
+                              disabled={qrPendingId !== null}
+                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition disabled:opacity-50 disabled:cursor-wait"
                               title="Baixar QR Code"
                             >
-                              <QrCode className="w-4 h-4" />
+                              {qrPendingId === ticket.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <QrCode className="w-4 h-4" />
+                              )}
                             </button>
-                            {ticket.wantsShirt && (
-                              <button
-                                onClick={async () => {
-                                  try {
-                                    const blob = await fetchBlob(`/tickets/${ticket.id}/receipt`)
-                                    const url = URL.createObjectURL(blob)
-                                    window.open(url, '_blank')
-                                  } catch (err) {
-                                    alert('Erro ao carregar o comprovante.')
-                                  }
-                                }}
-                                className="p-2 text-emerald-400 hover:text-white bg-emerald-950/20 hover:bg-emerald-900 border border-emerald-500/20 rounded-lg transition"
-                                title="Visualizar Comprovante do PIX"
-                              >
-                                <DollarSign className="w-4 h-4" />
-                              </button>
-                            )}
                             <button
                               onClick={() => openEditTicket(ticket)}
                               className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"

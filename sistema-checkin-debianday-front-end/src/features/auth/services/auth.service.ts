@@ -3,8 +3,6 @@ import type { LoginInput, RegisterInput } from '../schemas/auth.schema'
 import type { User } from '../store/authStore'
 
 export interface LoginResponse {
-  token: string
-  refreshToken: string
   id: number
   email: string
   name: string
@@ -28,5 +26,9 @@ export const authService = {
   getMe: async (): Promise<User> => {
     const response = await api.get<User>('/auth/me')
     return response.data
+  },
+
+  logout: async (): Promise<void> => {
+    await api.post('/auth/logout', {}, { skipAuth: true })
   },
 }

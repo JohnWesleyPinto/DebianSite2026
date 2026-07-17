@@ -10,10 +10,14 @@ import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.Activity
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.mapper.ActivityMapper;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.mapper.ActivityRegistrationMapper;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.export.ParticipantListPdfExporter;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.Ticket;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -24,12 +28,26 @@ public class ActivityService {
     private final ActivityMapper activityMapper;
     private final ActivityRegistrationMapper activityRegistrationMapper;
     private final sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService qrCodeService;
+    private final ParticipantListPdfExporter participantListPdfExporter;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
 
+    public byte[] generateQrCodeActivity(Long id) {
+        Activity activity = activityRepository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
+
+        String qrContent = frontendUrl + "/atividades/" + activity.getId() + "/registrar-presenca";
+
+        try {
+            return qrCodeService.generateQRCode(qrContent, 300, 300);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao gerar o QR Code da Atividade", e);
+        }
+    }
+
     public void generateQrCodeActivityStream(Long id, java.io.OutputStream outputStream) {
-        Activity activity = activityRepository.findById(id)
+        Activity activity = activityRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
 
         String qrContent = frontendUrl + "/atividades/" + activity.getId() + "/registrar-presenca";
@@ -46,7 +64,7 @@ public class ActivityService {
     }
 
     public List<ActivityResponseDTO> findAllActivities(String search) {
-        List<Activity> activities = activityRepository.findAll();
+        List<Activity> activities = activityRepository.findByDeletedAtIsNull();
         if (search != null && !search.isBlank()) {
             String cleanSearch = search.toLowerCase().trim();
             activities = activities.stream()
@@ -62,7 +80,23 @@ public class ActivityService {
     }
 
     public Optional<ActivityResponseDTO> findActivityById(Long id) {
-        return activityRepository.findById(id).map(activityMapper::toDto);
+        return activityRepository.findByIdAndDeletedAtIsNull(id).map(activityMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] exportActivityParticipantsPdf(Long activityId) {
+        Activity activity = activityRepository.findByIdAndDeletedAtIsNull(activityId)
+                .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
+        List<ParticipantListPdfExporter.ParticipantRow> rows = activityRegistrationRepository
+                .findByActivityIdAndDeletedAtIsNullOrderByTicket_Participant_NameAsc(activityId)
+                .stream()
+                .map(this::toParticipantRow)
+                .collect(Collectors.toList());
+
+        return participantListPdfExporter.export(
+                "Lista de inscritos da atividade",
+                activity.getTitle() + " - " + activity.getLocation(),
+                rows);
     }
 
     @Transactional
@@ -74,12 +108,15 @@ public class ActivityService {
 
     @Transactional
     public void deleteActivityById(Long id) {
-        activityRepository.deleteById(id);
+        activityRepository.findByIdAndDeletedAtIsNull(id).ifPresent(activity -> {
+            activity.setDeletedAt(LocalDateTime.now());
+            activityRepository.save(activity);
+        });
     }
 
     @Transactional
     public ActivityResponseDTO updateActivity(Long id, ActivityRequestDTO dto) {
-        return activityRepository.findById(id)
+        return activityRepository.findByIdAndDeletedAtIsNull(id)
                 .map(existingActivity -> {
                     activityMapper.updateEntityFromDto(dto, existingActivity);
                     Activity savedActivity = activityRepository.save(existingActivity);
@@ -89,19 +126,38 @@ public class ActivityService {
     }
 
     public List<ActivityRegistrationResponseDTO> findAllRegistrations() {
-        return activityRegistrationRepository.findAll().stream()
+        return activityRegistrationRepository.findByDeletedAtIsNull().stream()
                 .map(activityRegistrationMapper::toDto)
                 .collect(Collectors.toList());
     }
 
+    private ParticipantListPdfExporter.ParticipantRow toParticipantRow(ActivityRegistration registration) {
+        Ticket ticket = registration.getTicket();
+        User participant = ticket != null ? ticket.getParticipant() : null;
+        return new ParticipantListPdfExporter.ParticipantRow(
+                ParticipantListPdfExporter.value(participant != null ? participant.getName() : null),
+                ParticipantListPdfExporter.value(participant != null ? participant.getCpf() : null),
+                ParticipantListPdfExporter.value(ticket != null ? ticket.getTicketCode() : null),
+                participant != null ? ParticipantListPdfExporter.yesNo(participant.isSigaa()) : "Não informado",
+                ParticipantListPdfExporter.value(ticket != null ? ticket.getStatus() : null),
+                ticket != null && ticket.isWantsShirt()
+                        ? ParticipantListPdfExporter.value(ticket.getShirtSize())
+                        : "Não",
+                ParticipantListPdfExporter.value(ticket != null ? ticket.getDonationType() : null),
+                ParticipantListPdfExporter.value(
+                        ticket != null && ticket.getTicketCategory() != null
+                                ? ticket.getTicketCategory().getName()
+                                : null));
+    }
+
     public List<ActivityRegistrationResponseDTO> findRegistrationsByParticipantId(Long participantId) {
-        return activityRegistrationRepository.findByTicket_Participant_Id(participantId).stream()
+        return activityRegistrationRepository.findByTicket_Participant_IdAndDeletedAtIsNull(participantId).stream()
                 .map(activityRegistrationMapper::toDto)
                 .collect(Collectors.toList());
     }
 
     public Optional<ActivityRegistrationResponseDTO> findRegistrationById(Long id) {
-        return activityRegistrationRepository.findById(id).map(activityRegistrationMapper::toDto);
+        return activityRegistrationRepository.findByIdAndDeletedAtIsNull(id).map(activityRegistrationMapper::toDto);
     }
 
     @Transactional
@@ -113,7 +169,7 @@ public class ActivityService {
 
     @Transactional
     public ActivityRegistrationResponseDTO updateRegistration(Long id, ActivityRegistrationRequestDTO dto) {
-        return activityRegistrationRepository.findById(id)
+        return activityRegistrationRepository.findByIdAndDeletedAtIsNull(id)
                 .map(existingRegistration -> {
                     activityRegistrationMapper.updateEntityFromDto(dto, existingRegistration);
                     ActivityRegistration savedRegistration = activityRegistrationRepository.save(existingRegistration);
@@ -124,6 +180,9 @@ public class ActivityService {
 
     @Transactional
     public void deleteRegistrationById(Long id) {
-        activityRegistrationRepository.deleteById(id);
+        activityRegistrationRepository.findByIdAndDeletedAtIsNull(id).ifPresent(registration -> {
+            registration.setDeletedAt(LocalDateTime.now());
+            activityRegistrationRepository.save(registration);
+        });
     }
 }

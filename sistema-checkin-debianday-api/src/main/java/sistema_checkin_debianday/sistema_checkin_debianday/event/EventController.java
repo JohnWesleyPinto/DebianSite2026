@@ -36,6 +36,17 @@ public class EventController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/{id}/participants.pdf")
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<byte[]> exportEventParticipantsPdf(@PathVariable Long id) {
+        byte[] pdfBytes = ticketService.exportEventParticipantsPdf(id);
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"event-" + id + "-participants.pdf\"")
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+    }
+
     @PostMapping
     @PreAuthorize("@sec.isStaff()")
     public ResponseEntity<EventResponseDTO> createEvent(@RequestBody EventRequestDTO dto) {
@@ -64,9 +75,14 @@ public class EventController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> registerToEvent(
             @PathVariable Long id,
+            @RequestParam(required = false) String donationType,
+            @RequestParam(required = false) String emergencyPhone,
+            @RequestParam(required = false) String professionalStatus,
+            @RequestParam(required = false) String company,
+            @RequestParam(required = false) Boolean sigaa,
             @AuthenticationPrincipal User user) {
         try {
-            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user);
+            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType, emergencyPhone, professionalStatus, company, sigaa);
             return ResponseEntity.status(HttpStatus.CREATED).body(ticketDto);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -78,9 +94,14 @@ public class EventController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> registerToEventViaLink(
             @PathVariable Long id,
+            @RequestParam(required = false) String donationType,
+            @RequestParam(required = false) String emergencyPhone,
+            @RequestParam(required = false) String professionalStatus,
+            @RequestParam(required = false) String company,
+            @RequestParam(required = false) Boolean sigaa,
             @AuthenticationPrincipal User user) {
         try {
-            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user);
+            TicketResponseDTO ticketDto = ticketService.registerUserToEvent(id, user, donationType, emergencyPhone, professionalStatus, company, sigaa);
             return ResponseEntity.ok(ticketDto);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)

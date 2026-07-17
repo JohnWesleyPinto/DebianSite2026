@@ -15,7 +15,11 @@ export const userService = {
   },
 
   createUser: async (data: Partial<User> & { password?: string }): Promise<User> => {
-    const response = await api.post<User>('/users', data)
+    const { password, ...userData } = data
+    const response = await api.post<User>('/users', {
+      ...userData,
+      passwordHash: password,
+    })
     return response.data
   },
 

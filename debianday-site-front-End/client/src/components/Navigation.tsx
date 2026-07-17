@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Menu, X, LogOut } from 'lucide-react';
 import { Link } from 'wouter';
 import { trpc } from '@/lib/trpc';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
   const checkinUrl = import.meta.env.VITE_CHECKIN_URL || 'http://localhost:3000';
 
   const { data: user } = trpc.auth.me.useQuery(undefined, {
@@ -23,21 +23,46 @@ export default function Navigation() {
   const isAdmin = user?.role === 'admin' || user?.role === 'sysadmin';
 
   const navItems = [
-    { label: 'Início', href: '/' },
-    { label: 'Sobre o Evento', href: '/#about' },
-    { label: 'Programação', href: '/agenda' },
-    { label: 'Patrocinadores', href: '/patrocinadores' },
-    { label: 'Organização', href: '/organizacao' },
+    { label: t('nav.home'), href: '/' },
+    { label: language === 'en-US' ? 'About' : 'Sobre o Evento', href: '/#about' },
+    { label: t('nav.agenda'), href: '/agenda' },
+    { label: t('nav.sponsors'), href: '/patrocinadores' },
+    { label: t('nav.org'), href: '/organizacao' },
   ];
 
   if (user && isAdmin) {
-    navItems.push({ label: 'Inscritos', href: '/inscritos' });
-    navItems.push({ label: 'Credenciamento', href: '/credenciamento' });
+    navItems.push({ label: language === 'en-US' ? 'Registered' : 'Inscritos', href: '/inscritos' });
+    navItems.push({ label: language === 'en-US' ? 'Check-in' : 'Credenciamento', href: '/credenciamento' });
   }
+
+  const renderLanguageSwitcher = () => (
+    <div className="flex items-center border border-gray-200 dark:border-slate-800 rounded p-0.5 bg-gray-50 dark:bg-slate-950">
+      <button
+        onClick={() => setLanguage('pt-BR')}
+        className={`px-2 py-0.5 rounded text-xs font-bold transition-all cursor-pointer ${
+          language === 'pt-BR'
+            ? 'bg-red-600 text-white shadow-sm'
+            : 'text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-200'
+        }`}
+      >
+        PT
+      </button>
+      <button
+        onClick={() => setLanguage('en-US')}
+        className={`px-2 py-0.5 rounded text-xs font-bold transition-all cursor-pointer ${
+          language === 'en-US'
+            ? 'bg-red-600 text-white shadow-sm'
+            : 'text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-200'
+        }`}
+      >
+        EN
+      </button>
+    </div>
+  )
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/75 dark:bg-slate-900/75 backdrop-blur-md border-b border-gray-200/50 dark:border-slate-800/50 shadow-sm transition-all duration-300">
-      <div className="container">
+      <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
           <Link href="/">
             <a className="flex items-center gap-2">
@@ -66,15 +91,16 @@ export default function Navigation() {
 
           {/* Desktop right buttons */}
           <div className="hidden md:flex items-center gap-3">
+            {renderLanguageSwitcher()}
             {user ? (
               <>
                 <button
                   onClick={() => logoutMutation.mutate()}
                   className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 border border-red-200 dark:border-red-900/50 hover:border-red-400 dark:hover:border-red-800 rounded transition-all duration-200 cursor-pointer"
-                  title="Sair"
+                  title={language === 'en-US' ? 'Log out' : 'Sair'}
                 >
                   <LogOut className="w-4 h-4" />
-                  Sair
+                  {language === 'en-US' ? 'Log out' : 'Sair'}
                 </button>
               </>
             ) : (
@@ -89,7 +115,7 @@ export default function Navigation() {
                   href={`${checkinUrl}/register`}
                   className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded transition-colors duration-200 shadow-md shadow-red-600/10"
                 >
-                  Inscrever-se
+                  {t('nav.register')}
                 </a>
               </>
             )}
@@ -97,6 +123,7 @@ export default function Navigation() {
 
           {/* Mobile Menu Actions */}
           <div className="flex items-center gap-2 md:hidden">
+            {renderLanguageSwitcher()}
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-gray-700 dark:text-slate-300"
@@ -132,7 +159,7 @@ export default function Navigation() {
                     className="flex items-center gap-2 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium py-2 transition-colors text-left w-full cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
-                    Sair da Conta
+                    {language === 'en-US' ? 'Log out' : 'Sair da Conta'}
                   </button>
                 </>
               ) : (
@@ -149,7 +176,7 @@ export default function Navigation() {
                     className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded transition-colors duration-200 text-center shadow-md"
                     onClick={() => setIsOpen(false)}
                   >
-                    Inscrever-se
+                    {t('nav.register')}
                   </a>
                 </>
               )}

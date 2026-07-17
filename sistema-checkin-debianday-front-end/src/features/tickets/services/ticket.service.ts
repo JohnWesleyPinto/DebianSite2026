@@ -26,6 +26,7 @@ export interface TicketResponse {
   wantsShirt?: boolean
   shirtSize?: string
   shirtReceiptUrl?: string
+  donationType?: string | null
 }
 
 export const ticketService = {
@@ -56,6 +57,10 @@ export const ticketService = {
 
   deleteTicketById: async (id: number): Promise<void> => {
     await api.delete(`/tickets/${id}`)
+  },
+
+  unsubscribeFromEvent: async (id: number): Promise<void> => {
+    await api.delete(`/tickets/${id}/unsubscribe`)
   },
 
   findAllCategories: async (search?: string): Promise<TicketCategoryResponse[]> => {
@@ -104,11 +109,9 @@ export const ticketService = {
   orderShirt: async (
     id: number,
     shirtSize: string,
-    receiptFile: File,
   ): Promise<TicketResponse> => {
     const formData = new FormData()
     formData.append('shirtSize', shirtSize)
-    formData.append('receipt', receiptFile)
     const response = await api.post<TicketResponse>(`/tickets/${id}/shirt`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',

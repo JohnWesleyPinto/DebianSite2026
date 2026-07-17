@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isValidCpf } from '@/lib/cpf'
 
 export const checkInRecordSchema = z.object({
   ticketId: z.number().positive('ID do ingresso inválido'),
@@ -36,6 +37,7 @@ export const checkInScanSchema = z.object({
   cpf: z
     .string()
     .max(14, 'O CPF deve ter no máximo 14 caracteres')
+    .refine((value) => !value || isValidCpf(value), 'CPF inválido')
     .optional()
     .nullable()
     .or(z.literal('')),

@@ -73,7 +73,7 @@ export function Combobox({
   return (
     <div className="relative w-full space-y-2">
       {label && (
-        <label className="block text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
+        <label className="block text-xs font-mono font-bold tracking-widest text-muted-foreground uppercase">
           {label}
         </label>
       )}
@@ -92,9 +92,9 @@ export function Combobox({
       >
         <div className="relative">
           <BaseCombobox.Trigger
-            className={`w-full flex items-center justify-between bg-slate-950 border rounded-xl px-4 py-3 text-sm font-medium transition-all text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed outline-none select-none focus-visible:border-red-500/50 data-[popup-open]:border-red-500/50 ${error
-              ? 'border-red-500/50 text-red-200 focus-visible:ring-2 focus-visible:ring-red-500/20'
-              : 'border-slate-800 text-white hover:border-slate-700/80 focus-visible:ring-2 focus-visible:ring-red-500/20'
+            className={`w-full flex items-center justify-between bg-background border rounded-xl px-4 py-3 text-sm font-medium transition-all text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed outline-none select-none focus-visible:border-primary data-[popup-open]:border-primary ${error
+              ? 'border-destructive text-destructive focus-visible:ring-2 focus-visible:ring-destructive/20'
+              : 'border-border text-foreground hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/20'
               }`}
           >
             <span className="truncate">
@@ -109,13 +109,13 @@ export function Combobox({
                     onChange(undefined)
                     setSearchQuery('')
                   }}
-                  className="hover:text-red-500 text-slate-500 cursor-pointer p-0.5 border-0 bg-transparent outline-none"
+                  className="hover:text-primary text-muted-foreground cursor-pointer p-0.5 border-0 bg-transparent outline-none"
                   aria-label="Clear selection"
                 >
                   <X className="w-3.5 h-3.5" />
                 </BaseCombobox.Clear>
               )}
-              <BaseCombobox.Icon className="text-slate-500">
+              <BaseCombobox.Icon className="text-muted-foreground">
                 <ChevronsUpDown className="w-4 h-4" />
               </BaseCombobox.Icon>
             </div>
@@ -127,11 +127,11 @@ export function Combobox({
               sideOffset={8}
               className="z-50 w-[var(--anchor-width)]"
             >
-              <BaseCombobox.Popup className="w-full bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden outline-none animate-in fade-in slide-in-from-top-1 duration-100">
-                <div className="p-2 border-b border-slate-850 flex items-center gap-2">
+              <BaseCombobox.Popup className="w-full bg-card border border-border rounded-xl shadow-2xl overflow-hidden outline-none animate-in fade-in slide-in-from-top-1 duration-100">
+                <div className="p-2 border-b border-border flex items-center gap-2">
                   <BaseCombobox.Input
                     placeholder={searchPlaceholder}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 text-xs font-medium"
+                    className="w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 text-xs font-medium"
                     autoFocus
                   />
                 </div>
@@ -139,15 +139,15 @@ export function Combobox({
                 <div className="max-h-56 overflow-y-auto p-1 space-y-0.5">
                   <BaseCombobox.Status>
                     {loading && (
-                      <div className="flex items-center justify-center py-6 text-slate-400 gap-2 text-xs font-semibold">
-                        <Loader2 className="w-4 h-4 animate-spin text-red-500" />
+                      <div className="flex items-center justify-center py-6 text-muted-foreground gap-2 text-xs font-semibold">
+                        <Loader2 className="w-4 h-4 animate-spin text-primary" />
                         <span>Buscando...</span>
                       </div>
                     )}
                   </BaseCombobox.Status>
 
                   <BaseCombobox.Empty>
-                    <div className="text-center py-6 text-slate-500 text-xs font-semibold">
+                    <div className="text-center py-6 text-muted-foreground text-xs font-semibold">
                       Nenhum resultado encontrado
                     </div>
                   </BaseCombobox.Empty>
@@ -160,13 +160,13 @@ export function Combobox({
                           key={option.value}
                           value={option}
                           className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold transition text-left cursor-pointer select-none outline-none border ${isSelected
-                            ? 'bg-red-500/20 text-red-200 border-red-500/30'
-                            : 'text-slate-300 border-transparent data-[highlighted]:bg-slate-800/80 data-[highlighted]:text-white'
+                            ? 'bg-primary/10 text-primary border-primary/25'
+                            : 'text-foreground border-transparent data-[highlighted]:bg-muted data-[highlighted]:text-foreground'
                             }`}
                         >
                           <span className="truncate">{option.label}</span>
                           <BaseCombobox.ItemIndicator>
-                            <Check className="w-4 h-4 text-red-500 shrink-0" />
+                            <Check className="w-4 h-4 text-primary shrink-0" />
                           </BaseCombobox.ItemIndicator>
                         </BaseCombobox.Item>
                       )
@@ -180,7 +180,7 @@ export function Combobox({
       </BaseCombobox.Root>
 
       {error && (
-        <p className="text-xs text-red-500 font-medium">{error}</p>
+        <p className="text-xs text-destructive font-medium">{error}</p>
       )}
     </div>
   )
