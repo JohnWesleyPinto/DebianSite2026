@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -12,6 +12,12 @@ import Organizacao from "./pages/Organizacao";
 import Privacidade from "./pages/Privacidade";
 import CookieConsent from "./components/CookieConsent";
 import { trpc } from "@/lib/trpc";
+
+declare global {
+  interface Window {
+    gtag?: (...args: any[]) => void;
+  }
+}
 
 function RedirectToPort3000({ path }: { path: string }) {
   useEffect(() => {
@@ -67,7 +73,16 @@ function Router() {
 }
 
 function App() {
+  const [location] = useLocation();
   const logMutation = trpc.logs.create.useMutation();
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && typeof window.gtag === "function") {
+      window.gtag("config", "G-FFNLEY3DFN", {
+        page_path: location,
+      });
+    }
+  }, [location]);
 
   useEffect(() => {
     const handleGlobalError = (event: ErrorEvent) => {

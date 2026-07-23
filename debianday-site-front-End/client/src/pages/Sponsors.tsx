@@ -10,6 +10,7 @@ interface Sponsor {
   category: 'gold' | 'silver' | 'bronze' | 'apoio';
   description: string;
   logo: string;
+  website?: string;
 }
 
 interface Metric {
@@ -47,6 +48,31 @@ const sponsorsList: Sponsor[] = [
     category: 'bronze',
     description: 'Líder em cursos e consultoria de Linux e tecnologias Open Source.',
     logo: '/images/sponsors/4-linux.png',
+    website: 'https://4linux.com.br/',
+  },
+  {
+    id: 5,
+    name: 'NLink',
+    category: 'silver',
+    description: 'Soluções em Telecomunicações e Conectividade.',
+    logo: '/images/sponsors/nlink.jpg',
+    website: 'https://www.nlink.com.br/',
+  },
+  {
+    id: 6,
+    name: 'Grão Mestre Luderia',
+    category: 'apoio',
+    description: 'Luderia e entretenimento com jogos de tabuleiro.',
+    logo: '/images/sponsors/graomestre.png',
+    website: 'https://www.instagram.com/graomestreluderia/',
+  },
+  {
+    id: 7,
+    name: 'Geladeira Solidária',
+    category: 'apoio',
+    description: 'Projeto social de combate à fome e doação de alimentos.',
+    logo: '/images/sponsors/geladeira-solidaria.png',
+    website: 'https://www.instagram.com/jpgeladeirasolidaria/',
   },
 ];
 
@@ -512,13 +538,27 @@ export default function Sponsors() {
                   goldSponsors.map((sponsor) => (
                     <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-amber-500/30 dark:border-amber-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[300px] flex flex-col justify-between">
                       <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
-                        <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                        {sponsor.website ? (
+                          <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
+                            <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain hover:opacity-80 transition-opacity" />
+                          </a>
+                        ) : (
+                          <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                        )}
                       </div>
                       <div className="p-5 text-center flex-1 flex flex-col justify-center">
                         <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-amber-50/10 text-amber-600 border border-amber-600/20 mb-2 inline-block mx-auto">
                           {language === 'en-US' ? 'Gold Sponsor' : 'Patrocinador Ouro'}
                         </span>
-                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">
+                          {sponsor.website ? (
+                            <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="hover:text-red-600 transition-colors">
+                              {sponsor.name}
+                            </a>
+                          ) : (
+                            sponsor.name
+                          )}
+                        </h4>
                         <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
                       </div>
                     </div>
@@ -531,13 +571,27 @@ export default function Sponsors() {
                   silverSponsors.map((sponsor) => (
                     <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-gray-400/30 dark:border-gray-400/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[300px] flex flex-col justify-between">
                       <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
-                        <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                        {sponsor.website ? (
+                          <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
+                            <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain hover:opacity-80 transition-opacity" />
+                          </a>
+                        ) : (
+                          <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                        )}
                       </div>
                       <div className="p-5 text-center flex-1 flex flex-col justify-center">
                         <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-slate-50/10 text-slate-500 border border-slate-500/20 mb-2 inline-block mx-auto">
                           {language === 'en-US' ? 'Silver Sponsor' : 'Patrocinador Prata'}
                         </span>
-                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">
+                          {sponsor.website ? (
+                            <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="hover:text-red-600 transition-colors">
+                              {sponsor.name}
+                            </a>
+                          ) : (
+                            sponsor.name
+                          )}
+                        </h4>
                         <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
                       </div>
                     </div>
@@ -550,13 +604,27 @@ export default function Sponsors() {
                   bronzeSponsors.map((sponsor) => (
                     <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-orange-500/30 dark:border-orange-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[300px] flex flex-col justify-between">
                       <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
-                        <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                        {sponsor.website ? (
+                          <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
+                            <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain hover:opacity-80 transition-opacity" />
+                          </a>
+                        ) : (
+                          <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain" />
+                        )}
                       </div>
                       <div className="p-5 text-center flex-1 flex flex-col justify-center">
                         <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-orange-50/10 text-orange-600 border border-orange-600/20 mb-2 inline-block mx-auto">
                           {language === 'en-US' ? 'Bronze Sponsor' : 'Patrocinador Bronze'}
                         </span>
-                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">
+                          {sponsor.website ? (
+                            <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="hover:text-red-600 transition-colors">
+                              {sponsor.name}
+                            </a>
+                          ) : (
+                            sponsor.name
+                          )}
+                        </h4>
                         <p className="text-xs text-gray-500 leading-relaxed">{sponsor.description}</p>
                       </div>
                     </div>
@@ -578,17 +646,38 @@ export default function Sponsors() {
                       className="bg-white dark:bg-slate-900 border border-gray-200/60 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md dark:shadow-black/20 hover:scale-[1.01] transition-all duration-300 overflow-hidden w-full sm:w-[280px] md:w-[240px] shrink-0 flex flex-col justify-between"
                     >
                       <div className="h-24 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-3">
-                        <img
-                          src={sponsor.logo}
-                          alt={sponsor.name}
-                          className="max-w-full max-h-full object-contain"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = `https://placehold.co/200x100?text=${encodeURIComponent(sponsor.name)}`;
-                          }}
-                        />
+                        {sponsor.website ? (
+                          <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
+                            <img
+                              src={sponsor.logo}
+                              alt={sponsor.name}
+                              className="max-w-full max-h-full object-contain hover:opacity-80 transition-opacity"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = `https://placehold.co/200x100?text=${encodeURIComponent(sponsor.name)}`;
+                              }}
+                            />
+                          </a>
+                        ) : (
+                          <img
+                            src={sponsor.logo}
+                            alt={sponsor.name}
+                            className="max-w-full max-h-full object-contain"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = `https://placehold.co/200x100?text=${encodeURIComponent(sponsor.name)}`;
+                            }}
+                          />
+                        )}
                       </div>
                       <div className="p-5 text-center flex-1 flex flex-col justify-center">
-                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">{sponsor.name}</h4>
+                        <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">
+                          {sponsor.website ? (
+                            <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="hover:text-red-600 transition-colors">
+                              {sponsor.name}
+                            </a>
+                          ) : (
+                            sponsor.name
+                          )}
+                        </h4>
                         <p className="text-xs text-gray-500 dark:text-slate-400 leading-relaxed">{sponsor.description}</p>
                       </div>
                     </div>
