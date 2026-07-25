@@ -26,6 +26,7 @@ import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInSc
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CheckInRecordService {
 
     private final CheckInRecordRepository checkInRecordRepository;
@@ -162,6 +163,7 @@ public class CheckInRecordService {
     }
 
     private void processActivityCheckIn(Ticket ticket, Activity activity, CheckInType type) {
+        activity.ensureRegistrationOpen();
         ActivityRegistration registration = activityRegistrationRepository
                 .findByTicketIdAndActivityIdAndDeletedAtIsNull(ticket.getId(), activity.getId())
                 .orElseGet(() -> ActivityRegistration.builder()

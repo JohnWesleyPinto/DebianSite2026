@@ -8,6 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface CheckInRecordRepository extends JpaRepository<CheckInRecord, Long> {
+    void deleteByTicketId(Long ticketId);
     Optional<CheckInRecord> findFirstByTicketIdAndActivityIdAndSuccessTrueOrderByTimestampDesc(Long ticketId, Long activityId);
     List<CheckInRecord> findByTicketIdAndActivityIsNullAndSuccessTrueOrderByTimestampAsc(Long ticketId);
 }

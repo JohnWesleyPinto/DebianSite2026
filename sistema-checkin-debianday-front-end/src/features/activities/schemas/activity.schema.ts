@@ -16,6 +16,7 @@ export const activitySchema = z.object({
     .int()
     .positive('A capacidade máxima deve ser um número inteiro positivo'),
   type: z.enum(['WORKSHOP', 'PALESTRA', 'MINICURSO']),
+  status: z.enum(['OPEN', 'BLOCKED']),
 })
 
 export type ActivityInput = z.infer<typeof activitySchema>

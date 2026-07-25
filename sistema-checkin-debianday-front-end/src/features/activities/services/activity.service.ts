@@ -17,6 +17,7 @@ export interface ActivityResponse {
   location: string
   maxCapacity: number
   type?: 'WORKSHOP' | 'PALESTRA' | 'MINICURSO'
+  status: 'OPEN' | 'BLOCKED'
   createdAt: string
 }
 

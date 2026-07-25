@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ActivityService {
 
     private final ActivityRepository activityRepository;
@@ -64,7 +65,16 @@ public class ActivityService {
     }
 
     public List<ActivityResponseDTO> findAllActivities(String search) {
+        return findAllActivities(search, true);
+    }
+
+    public List<ActivityResponseDTO> findAllActivities(String search, boolean includeBlocked) {
         List<Activity> activities = activityRepository.findByDeletedAtIsNull();
+        if (!includeBlocked) {
+            activities = activities.stream()
+                    .filter(a -> a.getStatus() != ActivityStatus.BLOCKED)
+                    .collect(Collectors.toList());
+        }
         if (search != null && !search.isBlank()) {
             String cleanSearch = search.toLowerCase().trim();
             activities = activities.stream()
