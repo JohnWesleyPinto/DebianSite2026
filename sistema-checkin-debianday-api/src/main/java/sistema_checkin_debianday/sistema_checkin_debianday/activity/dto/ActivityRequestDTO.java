@@ -1,5 +1,7 @@
 package sistema_checkin_debianday.sistema_checkin_debianday.activity.dto;
 
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityStatus;
+
 import java.time.LocalDateTime;
 
 public record ActivityRequestDTO(
@@ -11,5 +13,6 @@ public record ActivityRequestDTO(
         LocalDateTime endDateTime,
         String location,
         Integer maxCapacity,
-        String type
+        String type,
+        ActivityStatus status
 ) {}

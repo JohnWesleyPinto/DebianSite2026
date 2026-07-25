@@ -7,7 +7,7 @@ import {
 } from '../../features/activities/hooks/useActivities'
 import { useTicketsQuery } from '../../features/tickets/hooks/useTickets'
 import { useAuth } from '../../features/auth/context/AuthContext'
-import { MapPin, User, CheckCircle, Users, Loader2, AlertCircle } from 'lucide-react'
+import { MapPin, User, CheckCircle, Users, Loader2, AlertCircle, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import {
   AlertDialog,
@@ -238,6 +238,15 @@ function ActivitiesPage() {
                           </div>
 
                           <p className="text-muted-foreground text-sm line-clamp-3">{activity.description}</p>
+
+                          <Link
+                            to="/activities/$activityId"
+                            params={{ activityId: String(activity.id) }}
+                            className="inline-flex items-center gap-1.5 rounded-md text-xs font-bold uppercase tracking-wider text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            Ver detalhes
+                            <ArrowRight className="size-3.5" aria-hidden="true" />
+                          </Link>
 
                           <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-muted-foreground pt-2">
                             <div className="flex items-center gap-1.5 min-w-0">

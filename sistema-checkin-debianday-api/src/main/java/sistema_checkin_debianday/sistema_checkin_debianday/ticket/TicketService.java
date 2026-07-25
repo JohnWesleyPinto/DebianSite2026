@@ -20,11 +20,13 @@ import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeSer
 import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRegistrationRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.CheckInRecordRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class TicketService {
 
     private final TicketRepository ticketRepository;
@@ -37,6 +39,7 @@ public class TicketService {
     private final QRCodeService qrCodeService;
     private final UserRepository userRepository;
     private final ActivityRegistrationRepository activityRegistrationRepository;
+    private final CheckInRecordRepository checkInRecordRepository;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -113,13 +116,6 @@ public class TicketService {
         if (ticket.getStatus() != TicketStatus.ISSUED) {
             throw new RuntimeException("Não é possível se desinscrever após check-in no evento");
         }
-
-        LocalDateTime now = LocalDateTime.now();
-        activityRegistrationRepository.findByTicketIdAndDeletedAtIsNull(id)
-                .forEach(registration -> {
-                    registration.setDeletedAt(now);
-                    activityRegistrationRepository.save(registration);
-                });
 
         softDeleteTicket(ticket);
     }
@@ -237,12 +233,18 @@ public class TicketService {
     }
 
     private void softDeleteTicket(Ticket ticket) {
+        LocalDateTime now = LocalDateTime.now();
+        var registrations = activityRegistrationRepository.findByTicketIdAndDeletedAtIsNull(ticket.getId());
+        registrations.forEach(registration -> registration.setDeletedAt(now));
+        activityRegistrationRepository.saveAll(registrations);
+        checkInRecordRepository.deleteByTicketId(ticket.getId());
+
         TicketCategory category = ticket.getTicketCategory();
         if (category != null && category.getSoldQuantity() > 0) {
             category.setSoldQuantity(category.getSoldQuantity() - 1);
             ticketCategoryRepository.save(category);
         }
-        ticket.setDeletedAt(LocalDateTime.now());
+        ticket.setDeletedAt(now);
         ticketRepository.save(ticket);
     }
 

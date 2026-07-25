@@ -29,6 +29,7 @@ public class ActivityRegistrationMapper {
         if (dto.activityId() != null) {
             activity = activityRepository.findByIdAndDeletedAtIsNull(dto.activityId())
                     .orElseThrow(() -> new IllegalArgumentException("Activity not found"));
+            activity.ensureRegistrationOpen();
         }
 
         Ticket ticket = null;
@@ -66,6 +67,7 @@ public class ActivityRegistrationMapper {
         if (dto.activityId() != null) {
             Activity activity = activityRepository.findByIdAndDeletedAtIsNull(dto.activityId())
                     .orElseThrow(() -> new IllegalArgumentException("Activity not found"));
+            activity.ensureRegistrationOpen();
             entity.setActivity(activity);
         }
         if (dto.ticketId() != null) {

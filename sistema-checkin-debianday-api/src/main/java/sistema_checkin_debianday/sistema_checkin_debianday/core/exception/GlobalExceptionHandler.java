@@ -2,6 +2,7 @@ package sistema_checkin_debianday.sistema_checkin_debianday.core.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,6 +13,11 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleAccessDeniedException(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Acesso negado"));
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
@@ -35,6 +41,7 @@ public class GlobalExceptionHandler {
                 message.contains("Credenciais inválidas") ||
                 message.contains("Inscrições esgotadas") ||
                 message.contains("Usuário já está inscrito") ||
+                message.contains("Inscrições bloqueadas para esta atividade") ||
                 message.contains("Evento não encontrado") ||
                 message.contains("Ticket não encontrado") ||
                 message.contains("Atividade não encontrada")

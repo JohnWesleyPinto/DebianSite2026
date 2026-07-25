@@ -52,6 +52,11 @@ public class Activity {
     @Column(name = "type", length = 50)
     private String type;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private ActivityStatus status = ActivityStatus.OPEN;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -62,4 +67,10 @@ public class Activity {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    public void ensureRegistrationOpen() {
+        if (status == ActivityStatus.BLOCKED) {
+            throw new IllegalStateException("Inscrições bloqueadas para esta atividade");
+        }
+    }
 }

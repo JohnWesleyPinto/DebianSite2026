@@ -52,6 +52,9 @@ export const useDeleteTicketMutation = () => {
     mutationFn: (id: number) => ticketService.deleteTicketById(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      queryClient.invalidateQueries({ queryKey: ['ticket-categories'] })
+      queryClient.invalidateQueries({ queryKey: ['activity-registrations'] })
+      queryClient.invalidateQueries({ queryKey: ['checkins'] })
     },
   })
 }

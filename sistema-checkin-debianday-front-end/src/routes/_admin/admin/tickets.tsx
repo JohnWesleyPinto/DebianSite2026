@@ -38,6 +38,7 @@ import {
   QrCode,
   FileText,
   Ticket,
+  DollarSign,
 } from 'lucide-react'
 
 export const Route = createFileRoute('/_admin/admin/tickets')({

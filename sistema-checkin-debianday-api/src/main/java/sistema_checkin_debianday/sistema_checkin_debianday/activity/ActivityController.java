@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRegistrationRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRegistrationResponseDTO;
@@ -24,14 +25,17 @@ public class ActivityController {
 
     @GetMapping
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<ActivityResponseDTO>> getAllActivities(@RequestParam(required = false) String search) {
-        return ResponseEntity.ok(activityService.findAllActivities(search));
+    public ResponseEntity<List<ActivityResponseDTO>> getAllActivities(
+            @RequestParam(required = false) String search,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(activityService.findAllActivities(search, isStaff(user)));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ActivityResponseDTO> getActivityById(@PathVariable Long id) {
+    public ResponseEntity<ActivityResponseDTO> getActivityById(@PathVariable Long id, @AuthenticationPrincipal User user) {
         return activityService.findActivityById(id)
+                .filter(activity -> isStaff(user) || activity.status() != ActivityStatus.BLOCKED)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -86,9 +90,7 @@ public class ActivityController {
         org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof User) {
             User user = (User) auth.getPrincipal();
-            UserRole role = user.getRole();
-            boolean isStaff = role == UserRole.ADMIN || role == UserRole.ORGANIZER || role == UserRole.SUPPORT || role == UserRole.CREDENCIADOR;
-            if (isStaff) {
+            if (isStaff(user)) {
                 return ResponseEntity.ok(activityService.findAllRegistrations());
             } else {
                 return ResponseEntity.ok(activityService.findRegistrationsByParticipantId(user.getId()));
@@ -127,5 +129,13 @@ public class ActivityController {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
+    }
+
+    private boolean isStaff(User user) {
+        if (user == null) {
+            return false;
+        }
+        UserRole role = user.getRole();
+        return role == UserRole.ADMIN || role == UserRole.ORGANIZER || role == UserRole.SUPPORT || role == UserRole.CREDENCIADOR;
     }
 }

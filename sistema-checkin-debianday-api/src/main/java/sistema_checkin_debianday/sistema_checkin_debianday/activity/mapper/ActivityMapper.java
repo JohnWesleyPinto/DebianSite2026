@@ -3,6 +3,7 @@ package sistema_checkin_debianday.sistema_checkin_debianday.activity.mapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.Activity;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityStatus;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
@@ -37,6 +38,7 @@ public class ActivityMapper {
                 .location(dto.location())
                 .maxCapacity(dto.maxCapacity())
                 .type(dto.type())
+                .status(dto.status() != null ? dto.status() : ActivityStatus.OPEN)
                 .build();
     }
 
@@ -56,6 +58,7 @@ public class ActivityMapper {
                 entity.getLocation(),
                 entity.getMaxCapacity(),
                 entity.getType(),
+                entity.getStatus(),
                 entity.getCreatedAt()
         );
     }
@@ -92,6 +95,9 @@ public class ActivityMapper {
         }
         if (dto.type() != null) {
             entity.setType(dto.type());
+        }
+        if (dto.status() != null) {
+            entity.setStatus(dto.status());
         }
         return entity;
     }

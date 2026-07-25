@@ -16,6 +16,9 @@ import sistema_checkin_debianday.sistema_checkin_debianday.activity.Activity;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRegistration;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRegistrationRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.CheckInRecord;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.CheckInRecordRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.CheckInType;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventStatus;
@@ -24,6 +27,7 @@ import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketCategory
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketCategoryRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketStatus;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketService;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
@@ -45,10 +49,16 @@ class SoftDeleteIntegrationTest {
     private TicketRepository ticketRepository;
 
     @Autowired
+    private TicketService ticketService;
+
+    @Autowired
     private ActivityRepository activityRepository;
 
     @Autowired
     private ActivityRegistrationRepository activityRegistrationRepository;
+
+    @Autowired
+    private CheckInRecordRepository checkInRecordRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -80,7 +90,7 @@ class SoftDeleteIntegrationTest {
                 .name("Geral")
                 .price(BigDecimal.ZERO)
                 .maxCapacity(10)
-                .soldQuantity(0)
+                .soldQuantity(1)
                 .build());
 
         Ticket ticket = ticketRepository.save(Ticket.builder()
@@ -106,9 +116,26 @@ class SoftDeleteIntegrationTest {
                 .registeredAt(LocalDateTime.now())
                 .build());
 
-        softDeleteRegistration(registration.getId());
+        CheckInRecord checkIn = checkInRecordRepository.save(CheckInRecord.builder()
+                .ticket(ticket)
+                .scannedByUser(user)
+                .timestamp(LocalDateTime.now())
+                .type(CheckInType.CHECK_IN)
+                .success(true)
+                .build());
+
+        ticketService.deleteTicketById(ticket.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(ticketRepository.findById(ticket.getId())).isEmpty();
+        assertThat(activityRegistrationRepository.findById(registration.getId())).isEmpty();
+        assertThat(checkInRecordRepository.findById(checkIn.getId())).isEmpty();
+        assertThat(ticketCategoryRepository.findById(category.getId()).orElseThrow().getSoldQuantity()).isZero();
+        assertThat(hasDeletedAt("tickets", ticket.getId())).isTrue();
+        assertThat(hasDeletedAt("activity_registrations", registration.getId())).isTrue();
+
         softDeleteActivity(activity.getId());
-        softDeleteTicket(ticket.getId());
         softDeleteCategory(category.getId());
         softDeleteEvent(event.getId());
         softDeleteUser(user.getId());
@@ -141,15 +168,6 @@ class SoftDeleteIntegrationTest {
         assertThat(hasDeletedAt("ticket_categories", id)).isTrue();
     }
 
-    private void softDeleteTicket(Long id) {
-        ticketRepository.delete(ticketRepository.findById(id).orElseThrow());
-        ticketRepository.flush();
-        entityManager.clear();
-
-        assertThat(ticketRepository.findById(id)).isEmpty();
-        assertThat(hasDeletedAt("tickets", id)).isTrue();
-    }
-
     private void softDeleteActivity(Long id) {
         activityRepository.delete(activityRepository.findById(id).orElseThrow());
         activityRepository.flush();
@@ -157,15 +175,6 @@ class SoftDeleteIntegrationTest {
 
         assertThat(activityRepository.findById(id)).isEmpty();
         assertThat(hasDeletedAt("activities", id)).isTrue();
-    }
-
-    private void softDeleteRegistration(Long id) {
-        activityRegistrationRepository.delete(activityRegistrationRepository.findById(id).orElseThrow());
-        activityRegistrationRepository.flush();
-        entityManager.clear();
-
-        assertThat(activityRegistrationRepository.findById(id)).isEmpty();
-        assertThat(hasDeletedAt("activity_registrations", id)).isTrue();
     }
 
     private Boolean hasDeletedAt(String table, Long id) {

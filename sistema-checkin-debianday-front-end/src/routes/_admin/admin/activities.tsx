@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -39,6 +39,7 @@ const activityFormSchema = z.object({
     .regex(/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/, 'Formato inválido (24h). Use HH:MM'),
   eventId: z.number(),
   type: z.enum(['WORKSHOP', 'PALESTRA', 'MINICURSO']),
+  status: z.enum(['OPEN', 'BLOCKED']),
 })
 
 type ActivityFormInput = z.infer<typeof activityFormSchema>
@@ -70,6 +71,7 @@ import {
   FileText,
   QrCode,
   Users,
+  Eye,
 } from 'lucide-react'
 
 export const Route = createFileRoute('/_admin/admin/activities')({
@@ -170,6 +172,7 @@ function AdminActivitiesPage() {
       startTime: '',
       endDate: '',
       endTime: '',
+      status: 'OPEN',
     }
   })
 
@@ -223,6 +226,7 @@ function AdminActivitiesPage() {
       maxCapacity: 50,
       eventId: undefined,
       type: 'PALESTRA',
+      status: 'OPEN',
     })
     setErrorMsg(null)
     setSuccessMsg(null)
@@ -264,6 +268,7 @@ function AdminActivitiesPage() {
       maxCapacity: activity.maxCapacity,
       eventId: activity.event.id,
       type: activity.type || 'PALESTRA',
+      status: activity.status || 'OPEN',
     })
     setErrorMsg(null)
     setSuccessMsg(null)
@@ -291,6 +296,7 @@ function AdminActivitiesPage() {
       maxCapacity: data.maxCapacity,
       eventId: data.eventId,
       type: data.type,
+      status: data.status,
     }
 
     if (editingActivityId !== null) {
@@ -564,6 +570,11 @@ function AdminActivitiesPage() {
                                 {activity.type}
                               </span>
                             )}
+                            {activity.status === 'BLOCKED' && (
+                              <span className="bg-amber-500/15 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded text-[9px] font-black font-mono tracking-wider uppercase">
+                                Inscrições bloqueadas
+                              </span>
+                            )}
                           </div>
                           <div className="text-slate-400 text-xs mt-0.5 line-clamp-1 max-w-xs">
                             {activity.description}
@@ -591,6 +602,15 @@ function AdminActivitiesPage() {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex justify-end gap-2">
+	                            <Link
+	                              to="/activities/$activityId"
+	                              params={{ activityId: String(activity.id) }}
+	                              className="p-2 text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 rounded-lg transition"
+	                              title="Ver detalhes da atividade"
+	                              aria-label={`Ver detalhes de ${activity.title}`}
+	                            >
+	                              <Eye className="w-4 h-4" />
+	                            </Link>
 	                            <button
 	                              onClick={() => openActivityParticipantsPdf(activity.id)}
 	                              disabled={participantsPdfPendingId !== null}
@@ -796,6 +816,23 @@ function AdminActivitiesPage() {
                     <p className="text-xs text-red-500 font-medium">{activityErrors.type.message}</p>
                   )}
                 </div>
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="activity-status"
+                  className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase"
+                >
+                  Status das inscrições
+                </label>
+                <select
+                  id="activity-status"
+                  {...regActivity('status')}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500/50 transition-all text-sm font-medium"
+                >
+                  <option value="OPEN">Inscrições abertas</option>
+                  <option value="BLOCKED">Inscrições bloqueadas</option>
+                </select>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
