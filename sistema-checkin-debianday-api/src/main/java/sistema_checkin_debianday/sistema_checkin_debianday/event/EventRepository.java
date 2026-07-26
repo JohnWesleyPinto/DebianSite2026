@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByDeletedAtIsNull();
     Optional<Event> findByIdAndDeletedAtIsNull(Long id);
+    boolean existsByOrganizerIdAndDeletedAtIsNull(Long organizerId);
 }

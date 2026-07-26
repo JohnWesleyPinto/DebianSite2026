@@ -3,6 +3,10 @@ package sistema_checkin_debianday.sistema_checkin_debianday.user;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.CpfValidator;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.CheckInRecordRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketService;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.UserRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.UserResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.mapper.UserMapper;
@@ -23,11 +27,21 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final TicketRepository ticketRepository;
+    private final TicketService ticketService;
+    private final CheckInRecordRepository checkInRecordRepository;
+    private final EventRepository eventRepository;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper, @Lazy PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, @Lazy PasswordEncoder passwordEncoder,
+            TicketRepository ticketRepository, TicketService ticketService,
+            CheckInRecordRepository checkInRecordRepository, EventRepository eventRepository) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.ticketRepository = ticketRepository;
+        this.ticketService = ticketService;
+        this.checkInRecordRepository = checkInRecordRepository;
+        this.eventRepository = eventRepository;
     }
 
     public List<UserResponseDTO> findAll() {
@@ -108,6 +122,13 @@ public class UserService implements UserDetailsService {
 
     @Transactional
     public void deleteById(Long id) {
-        userRepository.deleteById(id);
+        if (eventRepository.existsByOrganizerIdAndDeletedAtIsNull(id)) {
+            throw new RuntimeException("Não é possível excluir usuário organizador de eventos ativos");
+        }
+        ticketRepository.findByParticipantIdAndDeletedAtIsNull(id)
+                .forEach(ticket -> ticketService.deleteTicketById(ticket.getId()));
+        ticketRepository.flush();
+        checkInRecordRepository.clearScannedByUserId(id);
+        userRepository.softDeleteById(id);
     }
 }

@@ -27,10 +27,10 @@ import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketCategory
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketCategoryRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketStatus;
-import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketService;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.UserService;
 
 @SpringBootTest
 @Transactional
@@ -49,7 +49,7 @@ class SoftDeleteIntegrationTest {
     private TicketRepository ticketRepository;
 
     @Autowired
-    private TicketService ticketService;
+    private UserService userService;
 
     @Autowired
     private ActivityRepository activityRepository;
@@ -67,16 +67,23 @@ class SoftDeleteIntegrationTest {
     private EntityManager entityManager;
 
     @Test
-    void repositoryDeleteSetsDeletedAtAndHidesSoftDeletedRows() {
-        User user = userRepository.save(User.builder()
+    void deletingUserCascadesToTicketsAndCheckIns() {
+        User organizer = userRepository.save(User.builder()
                 .name("Soft Delete User")
                 .email("softdelete_" + System.nanoTime() + "@example.com")
                 .passwordHash("hash")
                 .role(UserRole.PARTICIPANT)
                 .build());
 
+        User participant = userRepository.save(User.builder()
+                .name("Soft Delete Participant")
+                .email("softdelete_participant_" + System.nanoTime() + "@example.com")
+                .passwordHash("hash")
+                .role(UserRole.PARTICIPANT)
+                .build());
+
         Event event = eventRepository.save(Event.builder()
-                .organizer(user)
+                .organizer(organizer)
                 .title("Soft Delete Event")
                 .description("Test")
                 .location("Online")
@@ -90,12 +97,19 @@ class SoftDeleteIntegrationTest {
                 .name("Geral")
                 .price(BigDecimal.ZERO)
                 .maxCapacity(10)
-                .soldQuantity(1)
+                .soldQuantity(2)
                 .build());
 
         Ticket ticket = ticketRepository.save(Ticket.builder()
                 .ticketCategory(category)
-                .participant(user)
+                .participant(participant)
+                .status(TicketStatus.ISSUED)
+                .purchasedAt(LocalDateTime.now())
+                .build());
+
+        Ticket organizerTicket = ticketRepository.save(Ticket.builder()
+                .ticketCategory(category)
+                .participant(organizer)
                 .status(TicketStatus.ISSUED)
                 .purchasedAt(LocalDateTime.now())
                 .build());
@@ -118,27 +132,38 @@ class SoftDeleteIntegrationTest {
 
         CheckInRecord checkIn = checkInRecordRepository.save(CheckInRecord.builder()
                 .ticket(ticket)
-                .scannedByUser(user)
+                .scannedByUser(participant)
                 .timestamp(LocalDateTime.now())
                 .type(CheckInType.CHECK_IN)
                 .success(true)
                 .build());
 
-        ticketService.deleteTicketById(ticket.getId());
+        CheckInRecord operatorCheckIn = checkInRecordRepository.save(CheckInRecord.builder()
+                .ticket(organizerTicket)
+                .scannedByUser(participant)
+                .timestamp(LocalDateTime.now())
+                .type(CheckInType.CHECK_IN)
+                .success(true)
+                .build());
+
+        userService.deleteById(participant.getId());
         entityManager.flush();
         entityManager.clear();
 
         assertThat(ticketRepository.findById(ticket.getId())).isEmpty();
         assertThat(activityRegistrationRepository.findById(registration.getId())).isEmpty();
         assertThat(checkInRecordRepository.findById(checkIn.getId())).isEmpty();
-        assertThat(ticketCategoryRepository.findById(category.getId()).orElseThrow().getSoldQuantity()).isZero();
+        assertThat(checkInRecordRepository.findById(operatorCheckIn.getId()).orElseThrow().getScannedByUser()).isNull();
+        assertThat(ticketCategoryRepository.findById(category.getId()).orElseThrow().getSoldQuantity()).isEqualTo(1);
+        assertThat(userRepository.findById(participant.getId())).isEmpty();
         assertThat(hasDeletedAt("tickets", ticket.getId())).isTrue();
         assertThat(hasDeletedAt("activity_registrations", registration.getId())).isTrue();
+        assertThat(hasDeletedAt("users", participant.getId())).isTrue();
 
         softDeleteActivity(activity.getId());
         softDeleteCategory(category.getId());
         softDeleteEvent(event.getId());
-        softDeleteUser(user.getId());
+        softDeleteUser(organizer.getId());
     }
 
     private void softDeleteUser(Long id) {
