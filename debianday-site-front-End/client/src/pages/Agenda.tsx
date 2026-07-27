@@ -25,78 +25,56 @@ export default function Agenda() {
   const { t, language } = useLanguage();
 
   const scheduleItems: ScheduleItem[] = [
-    // Day 1: 14h às 21h
+    // Day 1: 14 de Agosto (14:30 às 21:00)
     {
       id: 1,
       day: 'day1',
-      time: '14:00 - 14:30',
-      title: language === 'en-US' ? 'Check-in and Welcome' : 'Credenciamento e Boas-vindas',
-      description: language === 'en-US' ? 'Attendee reception and initial credential check.' : 'Recepção dos participantes e credenciamento inicial.',
-      type: 'other',
+      time: '14:30 - 17:00',
+      title: 'Installfest (Parte 1)',
+      description: language === 'en-US'
+        ? 'Practical workshop dedicated to installing the Debian operating system. Bring your computer and receive help from experienced users to configure the system, drivers, and clear doubts. Free and open to beginners. (Support team; Location: Lab1)'
+        : 'Oficina prática dedicada à instalação do sistema operacional Debian. Traga seu computador e receba ajuda de usuários experientes para configurar o sistema, configurar drivers e tirar dúvidas. Atividade gratuita e aberta a iniciantes. (Equipe de apoio; Local: Lab1)',
+      type: 'workshop',
     },
     {
       id: 2,
       day: 'day1',
-      time: '14:30 - 15:00',
-      title: language === 'en-US' ? 'Official Opening' : 'Abertura Oficial',
-      description: language === 'en-US' ? 'Opening speech, introduction of the Debian Paraíba committee and official schedule.' : 'Boas-vindas, apresentação da comissão Debian Paraíba e da programação oficial.',
-      type: 'other',
+      time: '14:30 - 17:00',
+      title: language === 'en-US' ? 'Debian Packaging with Debian Developer (Parte 1)' : 'Empacotamento Debian com Debian Developer (Parte 1)',
+      description: language === 'en-US'
+        ? 'Practical workshop on Debian packaging conducted directly by an official Debian Developer (DD). (Support team; Location: Lab 02)'
+        : 'Oficina prática sobre empacotamento Debian conduzida diretamente por um Debian Developer (DD) oficial. (Equipe de apoio; Local: Lab 02)',
+      type: 'talk',
     },
     {
       id: 3,
       day: 'day1',
-      time: '15:00 - 16:00',
-      title: language === 'en-US' ? 'Workshop to be defined' : 'Workshop a definir',
-      description: language === 'en-US' ? 'Technical workshop - To be defined' : 'Oficina técnica de Software Livre — A definir',
-      type: 'workshop',
+      time: '17:00 - 18:00',
+      title: 'Coffee Break & Intervalo',
+      description: language === 'en-US'
+        ? 'Break for networking, coffee break, and community integration.'
+        : 'Pausa para lanche, networking e integração da comunidade.',
+      type: 'other',
     },
     {
       id: 4,
       day: 'day1',
-      time: '16:00 - 16:30',
-      title: 'Coffee Break & Networking',
-      description: language === 'en-US' ? 'Coffee break, networking and community integration.' : 'Pausa para café, networking e integração da comunidade.',
-      type: 'other',
+      time: '18:00 - 21:00',
+      title: language === 'en-US' ? 'Debian for AppSec' : 'Debian para AppSec',
+      description: language === 'en-US'
+        ? 'Learn how to use Debian as a stable and secure platform for Application Security (AppSec). The session covers system configuration and the use of essential code analysis (SAST) and testing tools (DAST). (Support team; Location: Lab1)'
+        : 'Aprenda a usar o Debian como plataforma estável e segura para Segurança de Aplicações (AppSec). O encontro aborda a configuração do sistema e o uso de ferramentas essenciais de análise de código (SAST) e testes (DAST). (Equipe de apoio; Local: Lab1)',
+      type: 'workshop',
     },
     {
       id: 5,
       day: 'day1',
-      time: '16:30 - 17:30',
-      title: language === 'en-US' ? 'Workshop to be defined' : 'Workshop a definir',
-      description: language === 'en-US' ? 'Technical workshop - To be defined' : 'Oficina técnica de Software Livre — A definir',
-      type: 'workshop',
-    },
-    {
-      id: 6,
-      day: 'day1',
-      time: '17:30 - 18:30',
-      title: language === 'en-US' ? 'Workshop to be defined' : 'Workshop a definir',
-      description: language === 'en-US' ? 'Technical workshop - To be defined' : 'Oficina técnica de Software Livre — A definir',
-      type: 'workshop',
-    },
-    {
-      id: 7,
-      day: 'day1',
-      time: '18:30 - 19:30',
-      title: language === 'en-US' ? 'Workshop to be defined' : 'Workshop a definir',
-      description: language === 'en-US' ? 'Technical workshop - To be defined' : 'Oficina técnica de Software Livre — A definir',
-      type: 'workshop',
-    },
-    {
-      id: 8,
-      day: 'day1',
-      time: '19:30 - 20:30',
-      title: language === 'en-US' ? 'Workshop to be defined' : 'Workshop a definir',
-      description: language === 'en-US' ? 'Technical workshop - To be defined' : 'Oficina técnica de Software Livre — A definir',
-      type: 'workshop',
-    },
-    {
-      id: 9,
-      day: 'day1',
-      time: '20:30 - 21:00',
-      title: language === 'en-US' ? 'Round Table and Networking' : 'Mesa Redonda e Networking',
-      description: language === 'en-US' ? 'Open debate on the local open source ecosystem and closing of day one.' : 'Debate aberto sobre o ecossistema open source local e fechamento do primeiro dia.',
-      type: 'other',
+      time: '18:00 - 21:00',
+      title: language === 'en-US' ? 'Debian Packaging with Debian Developer (Parte 2)' : 'Empacotamento Debian com Debian Developer (Parte 2)',
+      description: language === 'en-US'
+        ? 'Continuation of the Debian packaging workshop conducted by an official Debian Developer (DD). (Support team; Location: Lab 02)'
+        : 'Continuação da oficina prática de empacotamento Debian conduzida por um Debian Developer (DD) oficial. (Equipe de apoio; Local: Lab 02)',
+      type: 'talk',
     },
     // Day 2: 8h às 18h05
     {

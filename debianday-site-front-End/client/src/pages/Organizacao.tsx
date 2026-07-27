@@ -36,41 +36,34 @@ export default function Organizacao() {
 
   const organizers: Member[] = [
     {
-      name: language === 'en-US' ? "General Coordination" : "Coordenação Geral",
+      name: "Rafael Rocha",
+      role: language === 'en-US' ? "General Coordination" : "Coordenação Geral",
+      linkedin: "https://www.linkedin.com/in/rafael-rocha-3b662a4",
+      avatar: "/images/rafael-rocha.jpg",
       iconName: "ShieldAlert"
-    },
-    {
-      name: language === 'en-US' ? "Technical Direction & Infrastructure" : "Diretoria Técnica & Infraestrutura",
-      iconName: "Settings"
-    },
-    {
-      name: language === 'en-US' ? "Communication & Sponsorships" : "Comunicação & Patrocínios",
-      iconName: "Megaphone"
     }
   ];
 
   const volunteers: Member[] = [
     {
-      name: language === 'en-US' ? "Gate Scanner & Reception" : "Credenciamento & Recepção",
-      iconName: "UserCheck"
-    },
-    {
-      name: language === 'en-US' ? "Stage Support & Speakers" : "Apoio de Palco & Palestrantes",
-      iconName: "Mic"
-    },
-    {
-      name: language === 'en-US' ? "Design & Social Media" : "Design & Mídias Sociais",
-      iconName: "Palette"
-    },
-    {
       name: "John Wesley",
-      role: language === 'en-US' ? "Developer" : "Desenvolvedor",
+      role: language === 'en-US' ? "Visual / Developer" : "Visual / Desenvolvedor",
+      linkedin: "https://www.linkedin.com/in/john-moreira-pinto/",
+      avatar: "/images/john-wesley.jpg",
       iconName: "Code"
     },
     {
-      name: "Lucas Ramalho",
-      role: language === 'en-US' ? "Developer" : "Desenvolvedor",
+      name: "Lucas Adryell Ramalho",
+      role: language === 'en-US' ? "Visual / Developer" : "Visual / Desenvolvedor",
+      linkedin: "https://www.linkedin.com/in/lucasadramalho/",
       iconName: "Code"
+    },
+    {
+      name: "Camila Lima Sousa",
+      role: language === 'en-US' ? "Marketing & Support" : "Marketing e Apoio",
+      linkedin: "https://www.linkedin.com/in/camila-lima-sousa-cls",
+      avatar: "/images/camila-lima.jpg",
+      iconName: "Palette"
     }
   ];
 
@@ -88,7 +81,9 @@ export default function Organizacao() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
         {members.map((member, index) => {
-          if (isCargo) {
+          const hasAvatar = !!member.avatar;
+
+          if (isCargo && !hasAvatar) {
             let CargoIcon = ShieldAlert;
             if (member.iconName === 'Settings') CargoIcon = Settings;
             else if (member.iconName === 'Megaphone') CargoIcon = Megaphone;
@@ -115,6 +110,17 @@ export default function Organizacao() {
                   <p className="text-gray-500 dark:text-slate-400 text-xs mt-1 font-medium">
                     {member.role || (language === 'en-US' ? "Debian Day JP 2026 Committee" : "Comissão Debian Day JP 2026")}
                   </p>
+                  {member.linkedin && (
+                    <a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold transition-colors mt-2"
+                    >
+                      <Linkedin className="w-3.5 h-3.5" />
+                      <span>LinkedIn</span>
+                    </a>
+                  )}
                 </div>
               </div>
             );
@@ -127,17 +133,23 @@ export default function Organizacao() {
             >
               <div className="absolute inset-0 bg-gradient-to-r from-red-50/0 via-red-50/0 to-red-50/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-              <img
-                src={member.avatar}
-                alt={member.name}
-                className="w-16 h-16 rounded-full object-cover border border-gray-200 dark:border-slate-850 group-hover:border-red-500 transition-colors duration-300 flex-shrink-0"
-              />
+              {member.avatar ? (
+                <img
+                  src={member.avatar}
+                  alt={member.name}
+                  className="w-16 h-16 rounded-2xl object-cover border border-gray-200 dark:border-slate-800 group-hover:border-red-500 transition-colors duration-300 flex-shrink-0 shadow-sm"
+                />
+              ) : (
+                <div className="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-955/20 border border-red-100 dark:border-red-900/35 flex items-center justify-center text-red-655 dark:text-red-400 group-hover:bg-red-600 group-hover:text-white transition-all duration-300 flex-shrink-0 shadow-sm">
+                  <Code className="w-6 h-6" />
+                </div>
+              )}
 
               <div className="flex-1 min-w-0 z-10">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors duration-300">
+                <h3 className="text-base font-bold text-gray-900 dark:text-white truncate group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors duration-300">
                   {member.name}
                 </h3>
-                <p className="text-gray-500 dark:text-slate-400 text-sm truncate mb-2">{member.role}</p>
+                <p className="text-gray-500 dark:text-slate-400 text-xs truncate mb-1.5 font-medium">{member.role}</p>
 
                 {member.linkedin && (
                   <a
@@ -147,7 +159,7 @@ export default function Organizacao() {
                     className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold transition-colors"
                   >
                     <Linkedin className="w-3.5 h-3.5" />
-                    <span>{language === 'en-US' ? 'LinkedIn Profile' : 'Perfil LinkedIn'}</span>
+                    <span>LinkedIn</span>
                   </a>
                 )}
               </div>
