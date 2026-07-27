@@ -609,22 +609,25 @@ function TicketsPage() {
             </button>
 
             <div className="space-y-6">
-              <div className="text-center">
+              <div className="text-center space-y-1">
                 <h3 className="font-bold text-lg text-foreground">Camisa Oficial Debian Day PB 2026</h3>
-                <p className="text-xs text-muted-foreground mt-1">Informe seu tamanho apenas para demonstrar interesse. Nenhum pagamento será solicitado agora.</p>
+                <p className="text-xs text-muted-foreground">Informe seu tamanho e cor apenas para demonstrar interesse. Nenhum pagamento será solicitado agora.</p>
+                <div className="inline-block bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold px-3 py-1 rounded-full mt-1">
+                  ✨ A camisa será um modelo único contendo as duas logos oficiais.
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-                {/* Visual da Camisa */}
+                {/* 1. Logo do Evento */}
                 <div className="flex flex-col items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-secondary/10">
-                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Visual da Camisa</span>
+                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Logo do Evento</span>
                   <div
                     className="w-full h-36 flex items-center justify-center bg-white rounded-xl border border-border overflow-hidden cursor-pointer hover:scale-[1.02] transition-all p-1 shadow-sm"
-                    onClick={() => setPreviewImage({ src: '/shirt-mockup.webp', alt: 'Visual da Camisa' })}
+                    onClick={() => setPreviewImage({ src: '/medidas-camisas.png', alt: 'Logo do Evento Debian Day PB 2026' })}
                   >
                     <img
-                      src="/shirt-mockup.webp"
-                      alt="Visual da Camisa"
+                      src="/medidas-camisas.png"
+                      alt="Logo do Evento"
                       className="max-h-full max-w-full object-contain"
                     />
                   </div>
@@ -633,7 +636,7 @@ function TicketsPage() {
                   </span>
                 </div>
 
-                {/* Amostras de Cores */}
+                {/* 2. Amostras de Cores */}
                 <div className="flex flex-col items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-secondary/10">
                   <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Amostras de Cores</span>
                   <div
@@ -651,21 +654,21 @@ function TicketsPage() {
                   </span>
                 </div>
 
-                {/* Tabela de Medidas */}
+                {/* 3. Logo da Comunidade */}
                 <div className="flex flex-col items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-secondary/10">
-                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Tabela de Medidas</span>
+                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Logo da Comunidade</span>
                   <div
                     className="w-full h-36 flex items-center justify-center bg-white rounded-xl border border-border overflow-hidden cursor-pointer hover:scale-[1.02] transition-all p-1 shadow-sm"
-                    onClick={() => setPreviewImage({ src: '/medidas-camisas.png', alt: 'Tabela de Medidas' })}
+                    onClick={() => setPreviewImage({ src: '/shirt-mockup.webp', alt: 'Logo oficial debian PB' })}
                   >
                     <img
-                      src="/medidas-camisas.png"
-                      alt="Tabela de Medidas"
+                      src="/shirt-mockup.webp"
+                      alt="Logo oficial debian PB"
                       className="max-h-full max-w-full object-contain"
                     />
                   </div>
                   <span className="text-[9px] text-muted-foreground text-center italic w-full">
-                    Guia oficial de tamanhos
+                    Logo oficial debian PB
                   </span>
                 </div>
               </div>
@@ -894,37 +897,8 @@ function TicketsPage() {
                   placeholder={language === 'en-US' ? 'Company name' : 'Nome da empresa'}
                   value={company}
                   onChange={(e) => setCompany(e.target.value.slice(0, 100))}
-                  maxLength={100}
                   className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:border-primary text-foreground text-sm"
                 />
-              </div>
-
-              {/* Academic/sigEventos Checkbox */}
-              <div className="flex items-start gap-2.5 pt-1">
-                <input
-                  type="checkbox"
-                  id="sigeventos-checkbox"
-                  checked={sigEventosChecked}
-                  onChange={(e) => setSigEventosChecked(e.target.checked)}
-                  className="mt-1 w-4.5 h-4.5 rounded border-gray-300 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
-                />
-                <label htmlFor="sigeventos-checkbox" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
-                  {language === 'en-US' ? (
-                    <>
-                      For academic complementary hours, you must register at{' '}
-                      <a href="https://sigeventos.ufpb.br/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition font-bold">
-                        sigeventos.ufpb.br
-                      </a>
-                    </>
-                  ) : (
-                    <>
-                      Para poder receber horas complementares acadêmicas, deve se cadastrar no{' '}
-                      <a href="https://sigeventos.ufpb.br/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition font-bold">
-                        sigeventos.ufpb.br
-                      </a>
-                    </>
-                  )}
-                </label>
               </div>
 
               {/* Terms of Use and Donation Confirmation Checkbox */}

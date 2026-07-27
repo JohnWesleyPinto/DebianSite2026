@@ -486,33 +486,7 @@ function EventsPage() {
                 />
               </div>
 
-              {/* Academic/sigEventos Checkbox */}
-              <div className="flex items-start gap-2.5 pt-1">
-                <input
-                  type="checkbox"
-                  id="sigeventos-checkbox"
-                  checked={sigEventosChecked}
-                  onChange={(e) => setSigEventosChecked(e.target.checked)}
-                  className="mt-1 w-4.5 h-4.5 rounded border-gray-300 text-primary focus:ring-primary focus:ring-offset-background cursor-pointer"
-                />
-                <label htmlFor="sigeventos-checkbox" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
-                  {language === 'en-US' ? (
-                    <>
-                      For academic complementary hours, you must register at{' '}
-                      <a href="https://sigeventos.ufpb.br/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition font-bold">
-                        sigeventos.ufpb.br
-                      </a>
-                    </>
-                  ) : (
-                    <>
-                      Para poder receber horas complementares acadêmicas, deve se cadastrar no{' '}
-                      <a href="https://sigeventos.ufpb.br/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition font-bold">
-                        sigeventos.ufpb.br
-                      </a>
-                    </>
-                  )}
-                </label>
-              </div>
+
 
               {/* Terms of Use and Donation Confirmation Checkbox */}
               <div className="flex items-start gap-2.5 pt-1">
