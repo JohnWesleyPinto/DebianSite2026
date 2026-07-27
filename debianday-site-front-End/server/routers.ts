@@ -446,7 +446,7 @@ export const appRouter = router({
           company: z.string().max(100).optional().or(z.literal('')).transform(val => val ? sanitizeInput(val) : ''),
           linuxLevel: z.enum(["beginner", "intermediate", "advanced"]),
           wantsShirt: z.boolean().default(false),
-          shirtSize: z.enum(["P", "M", "G", "GG", "XGG", "XXGG"]).optional(),
+          shirtSize: z.string().optional(),
           cpf: z.string().min(11, "CPF inválido").max(15, "CPF inválido").refine(isValidCpf, "CPF inválido").transform(sanitizeInput),
           phone: z.string().min(10, "Celular inválido").max(20, "Celular inválido").transform(sanitizeInput),
           optInNetworking: z.boolean().default(false),

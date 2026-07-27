@@ -139,6 +139,8 @@ function TicketsPage() {
   const [shirtModalOpen, setShirtModalOpen] = useState(false)
   const [shirtModalTicketId, setShirtModalTicketId] = useState<number | null>(null)
   const [selectedSize, setSelectedSize] = useState<string>('')
+  const [selectedColor, setSelectedColor] = useState<string>('')
+  const [previewImage, setPreviewImage] = useState<{ src: string; alt: string } | null>(null)
 
   const handleDownloadPdf = (ticketId: number) => {
     setPdfPendingId(ticketId)
@@ -437,19 +439,24 @@ function TicketsPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 bg-secondary/35 border border-border rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-sm text-left">
+                  <div
+                    onClick={() => {
+                      setShirtModalTicketId(ticket.id)
+                      setShirtModalOpen(true)
+                      setSelectedSize('')
+                      setSelectedColor('')
+                    }}
+                    className="p-4 bg-secondary/35 hover:bg-secondary/60 border border-border hover:border-primary/40 rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-sm text-left cursor-pointer transition-all duration-200 group"
+                  >
                     <img
                       src="/shirt-mockup.webp"
                       alt="Camisa Oficial Debian Day PB 2026"
-                      className="size-16 rounded-xl object-cover cursor-pointer hover:scale-105 transition-all border border-border shrink-0 bg-white"
-                      onClick={() => {
-                        setShirtModalTicketId(ticket.id)
-                        setShirtModalOpen(true)
-                        setSelectedSize('')
-                      }}
+                      className="size-16 rounded-xl object-cover group-hover:scale-105 transition-all border border-border shrink-0 bg-white"
                     />
                     <div className="flex-1 text-center sm:text-left space-y-1">
-                      <span className="font-bold text-xs text-foreground block">{t('tickets.shirtAdquirirTitle')}</span>
+                      <span className="font-bold text-xs text-foreground group-hover:text-primary transition-colors block">
+                        {t('tickets.shirtAdquirirTitle')}
+                      </span>
                       <p className="text-muted-foreground text-[11px] leading-normal">
                         {t('tickets.shirtAdquirirDesc')}
                       </p>
@@ -607,49 +614,141 @@ function TicketsPage() {
                 <p className="text-xs text-muted-foreground mt-1">Informe seu tamanho apenas para demonstrar interesse. Nenhum pagamento será solicitado agora.</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                <div className="flex flex-col items-center gap-2">
-                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Visual da Camisa</span>
-                  <img
-                    src="/shirt-mockup.webp"
-                    alt="Mockup Camisa"
-                    className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white p-2"
-                  />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                {/* Visual da Camisa */}
+                <div className="flex flex-col items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-secondary/10">
+                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Visual da Camisa</span>
+                  <div
+                    className="w-full h-36 flex items-center justify-center bg-white rounded-xl border border-border overflow-hidden cursor-pointer hover:scale-[1.02] transition-all p-1 shadow-sm"
+                    onClick={() => setPreviewImage({ src: '/shirt-mockup.webp', alt: 'Visual da Camisa' })}
+                  >
+                    <img
+                      src="/shirt-mockup.webp"
+                      alt="Visual da Camisa"
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <span className="text-[9px] text-amber-600 font-semibold text-center italic bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-lg w-full">
+                    ⚠️ Em breve design oficial
+                  </span>
                 </div>
-                <div className="flex flex-col items-center gap-2">
-                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase">Tabela de Medidas</span>
-                  <img
-                    src="/medidas-camisas.png"
-                    alt="Tabela de Medidas"
-                    className="max-h-[35vh] w-auto object-contain rounded-2xl border border-border bg-white"
-                  />
+
+                {/* Amostras de Cores */}
+                <div className="flex flex-col items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-secondary/10">
+                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Amostras de Cores</span>
+                  <div
+                    className="w-full h-36 flex items-center justify-center bg-white rounded-xl border border-border overflow-hidden cursor-pointer hover:scale-[1.02] transition-all p-1 shadow-sm"
+                    onClick={() => setPreviewImage({ src: '/amostras-cores-camisas.jpg', alt: 'Amostras de Cores Reais' })}
+                  >
+                    <img
+                      src="/amostras-cores-camisas.jpg"
+                      alt="Amostras de Cores Reais"
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <span className="text-[9px] text-muted-foreground text-center italic w-full">
+                    Amostras dos tecidos reais
+                  </span>
+                </div>
+
+                {/* Tabela de Medidas */}
+                <div className="flex flex-col items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-secondary/10">
+                  <span className="text-[10px] font-black text-muted-foreground tracking-wider uppercase text-center">Tabela de Medidas</span>
+                  <div
+                    className="w-full h-36 flex items-center justify-center bg-white rounded-xl border border-border overflow-hidden cursor-pointer hover:scale-[1.02] transition-all p-1 shadow-sm"
+                    onClick={() => setPreviewImage({ src: '/medidas-camisas.png', alt: 'Tabela de Medidas' })}
+                  >
+                    <img
+                      src="/medidas-camisas.png"
+                      alt="Tabela de Medidas"
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <span className="text-[9px] text-muted-foreground text-center italic w-full">
+                    Guia oficial de tamanhos
+                  </span>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <label className="text-sm font-semibold text-foreground block text-center">Escolha seu tamanho:</label>
-                <div className="flex justify-center gap-2.5 flex-wrap">
-                  {['P', 'M', 'G', 'GG', 'XGG', 'XXGG'].map((size) => (
-                    <button
-                      key={size}
-                      onClick={() => setSelectedSize(size)}
-                      className={`px-4 py-2 text-sm font-bold rounded-xl border transition-all cursor-pointer ${
-                        selectedSize === size
-                          ? 'bg-primary border-primary text-primary-foreground shadow-md'
-                          : 'bg-background border-border text-foreground hover:border-primary/50'
-                      }`}
-                    >
-                      {size}
-                    </button>
+              <div className="space-y-4">
+                <label className="text-sm font-semibold text-foreground block text-center">1. Escolha a cor da camisa:</label>
+                <div className="space-y-3 max-h-52 overflow-y-auto pr-1 border border-border/50 rounded-2xl p-3 bg-secondary/10">
+                  {[
+                    { category: 'Brancos', colors: [{ name: 'Branco Puro', hex: '#FFFFFF', border: true }] },
+                    { category: 'Amarelos', colors: [{ name: 'Amarelo Ouro / Mostarda', hex: '#F5C01E' }, { name: 'Amarelo Claro', hex: '#F3E06E' }] },
+                    { category: 'Laranjas', colors: [{ name: 'Laranja Vibrante', hex: '#FF5C28' }, { name: 'Coral / Coral Vivo', hex: '#F87153' }] },
+                    { category: 'Vermelhos', colors: [{ name: 'Vermelho Vivo', hex: '#D71921' }, { name: 'Vinho / Bordô', hex: '#60142A' }] },
+                    { category: 'Roxos', colors: [{ name: 'Roxo / Violeta', hex: '#4C1B5A' }, { name: 'Magenta / Cereja', hex: '#8E1B4F' }] },
+                    { category: 'Azuis', colors: [{ name: 'Azul Turquesa / Piscina', hex: '#009CB4' }, { name: 'Azul Royal / Bic', hex: '#0A43A8' }, { name: 'Azul Marinho', hex: '#18243B' }] },
+                    { category: 'Verdes', colors: [{ name: 'Verde Bandeira', hex: '#00823B' }, { name: 'Verde Militar / Oliva', hex: '#3E4D34' }] },
+                    { category: 'Neutros', colors: [{ name: 'Bege / Caqui', hex: '#BA9F81' }, { name: 'Cinza Chumbo', hex: '#40464D' }] },
+                  ].map((group) => (
+                    <div key={group.category} className="space-y-1.5">
+                      <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">{group.category}</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {group.colors.map((c) => (
+                          <button
+                            key={c.name}
+                            type="button"
+                            onClick={() => setSelectedColor(c.name)}
+                            className={`flex items-center gap-2.5 p-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                              selectedColor === c.name
+                                ? 'bg-primary/10 border-primary text-foreground shadow-sm'
+                                : 'bg-background border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                            }`}
+                          >
+                            <span
+                              className={`size-5 rounded-full shrink-0 shadow-inner ${c.border ? 'border border-gray-300' : ''}`}
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            <span className="truncate">{c.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
 
+              <div className="space-y-3">
+                <label className="text-sm font-semibold text-foreground block text-center">2. Escolha o tamanho (Básica Adulto):</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {[
+                    { size: 'PP', dims: '44 x 58 cm' },
+                    { size: 'P', dims: '47 x 65 cm' },
+                    { size: 'M', dims: '50 x 65 cm' },
+                    { size: 'G', dims: '56 x 70 cm' },
+                    { size: 'GG', dims: '58 x 76 cm' },
+                    { size: 'XG', dims: '61 x 79 cm' },
+                  ].map((item) => (
+                    <button
+                      key={item.size}
+                      type="button"
+                      onClick={() => setSelectedSize(item.size)}
+                      className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all cursor-pointer ${
+                        selectedSize === item.size
+                          ? 'bg-primary border-primary text-primary-foreground shadow-md'
+                          : 'bg-background border-border text-foreground hover:border-primary/50'
+                      }`}
+                    >
+                      <span className="font-extrabold text-sm">{item.size}</span>
+                      <span className={`text-[10px] ${selectedSize === item.size ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
+                        {item.dims}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-muted-foreground text-center italic mt-1">
+                  OBS: Por ser malha, considerar margem de variação de até 5 cm.
+                </p>
+              </div>
+
               <button
                 onClick={() => {
-                  if (shirtModalTicketId && selectedSize) {
+                  if (shirtModalTicketId && selectedSize && selectedColor) {
+                    const shirtSelection = `${selectedSize} (${selectedColor})`
                     orderShirt(
-                      { id: shirtModalTicketId, shirtSize: selectedSize },
+                      { id: shirtModalTicketId, shirtSize: shirtSelection },
                       {
                         onSuccess: () => {
                           setShirtModalOpen(false)
@@ -662,11 +761,14 @@ function TicketsPage() {
                     )
                   }
                 }}
-                disabled={!selectedSize || orderingShirt}
-                className="w-full py-3 bg-primary hover:bg-primary/95 text-primary-foreground font-bold rounded-xl transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 text-center mt-2 shadow-md"
+                disabled={!selectedSize || !selectedColor || orderingShirt}
+                className="w-full py-3 bg-primary hover:bg-primary/95 text-primary-foreground font-bold rounded-xl transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 text-center mt-2 shadow-md text-sm"
               >
                 {orderingShirt && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>Registrar interesse (Tamanho: {selectedSize || 'Nenhum'})</span>
+                <span>
+                  Registrar interesse
+                  {selectedSize && selectedColor ? ` (${selectedSize} - ${selectedColor})` : ''}
+                </span>
               </button>
             </div>
           </div>
@@ -866,6 +968,31 @@ function TicketsPage() {
                 {language === 'en-US' ? 'Confirm & Register' : 'Confirmar e Inscrever'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Zoom/Expansão de Imagem (Lightbox) */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div className="relative max-w-5xl max-h-[90vh] flex flex-col items-center justify-center" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setPreviewImage(null)}
+              className="absolute -top-12 right-0 p-2 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-sm transition cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={previewImage.src}
+              alt={previewImage.alt}
+              className="max-h-[85vh] max-w-full object-contain rounded-2xl border border-white/20 shadow-2xl bg-white p-2"
+            />
+            <p className="text-white/80 text-xs font-semibold mt-3 text-center bg-black/40 px-4 py-1.5 rounded-full border border-white/10">
+              {previewImage.alt}
+            </p>
           </div>
         </div>
       )}
