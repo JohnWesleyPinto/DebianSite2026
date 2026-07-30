@@ -114,6 +114,11 @@ function LoginComponent() {
                 {errors.password.message}
               </span>
             )}
+            <div className="flex justify-end pt-1">
+              <Link to="/forgot-password" className="text-xs text-primary hover:underline font-medium">
+                Esqueceu a senha?
+              </Link>
+            </div>
           </div>
 
           <button

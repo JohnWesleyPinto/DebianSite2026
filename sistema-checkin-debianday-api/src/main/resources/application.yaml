@@ -28,6 +28,20 @@ spring:
       port: ${SPRING_DATA_REDIS_PORT:6379}
       password: ${SPRING_DATA_REDIS_PASSWORD:}
 
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:465}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASS:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          ssl:
+            enable: true
+
 jwt:
   secret: ${JWT_SECRET:ZW5jb2RlZFNlY3JldEtleUZvckRldmVsb3BtZW50T25seURlYmlhbkRheTIwMjY=}
   refresh-secret: ${JWT_REFRESH_SECRET:ZW5jb2RlZFJlZnJlc2hTZWNyZXRLZXlGb3JEZXZlbG9wbWVudE9ubHlEZWJpYW5EYXkyMDI2}
@@ -42,3 +56,14 @@ app:
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
   allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080,http://localhost:5000,https://*.debiandayjp.org,https://*.debianday.com.br,https://debiandayjp.org,https://debianday.com.br}
   cookie-secure: ${COOKIE_SECURE:false}
+  mail:
+    from-name: ${SMTP_FROM_NAME:Debian Day JP}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized

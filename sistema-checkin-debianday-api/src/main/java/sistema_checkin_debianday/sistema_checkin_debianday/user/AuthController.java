@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.*;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.JwtUtil;
 import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.UserContext;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.AuthResponseDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.ForgotPasswordRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.LoginRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.LoginResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.RegisterRequestDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.ResetPasswordRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.dto.UserResponseDTO;
 
 import java.time.Duration;
@@ -47,6 +49,24 @@ public class AuthController {
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Map<String, String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDTO dto) {
+        authService.requestPasswordReset(dto.email());
+        return ResponseEntity.ok(Map.of(
+            "message", "Se o e-mail estiver cadastrado em nossa base, você receberá um link de recuperação válido por 15 minutos."
+        ));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequestDTO dto) {
+        try {
+            authService.resetPassword(dto.token(), dto.newPassword());
+            return ResponseEntity.ok(Map.of("message", "Sua senha foi redefinida com sucesso!"));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
         }
     }
 
