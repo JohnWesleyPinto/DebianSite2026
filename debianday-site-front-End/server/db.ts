@@ -13,6 +13,7 @@ import {
   InsertCarouselSlide,
   logs,
   InsertLog,
+  passwordResets,
 } from "../drizzle/schema";
 import crypto from "crypto";
 
@@ -636,4 +637,76 @@ export async function reorderCarouselSlides(slidesList: { id: number; sortOrder:
       .where(eq(carouselSlides.id, s.id));
   }
 }
+
+// ─── Password Reset DB Helpers ────────────────────────────────────────────────
+
+export async function createPasswordReset(email: string, token: string, expiresAt: Date) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Ensure table exists in production without touching any existing table
+  if (_client) {
+    try {
+      await _client`
+        CREATE TABLE IF NOT EXISTS "passwordResets" (
+          "id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+          "email" varchar(320) NOT NULL,
+          "token" varchar(128) NOT NULL UNIQUE,
+          "expiresAt" timestamp NOT NULL,
+          "used" boolean DEFAULT false NOT NULL,
+          "createdAt" timestamp DEFAULT now() NOT NULL
+        );
+      `;
+    } catch (e) {
+      // Ignore if table exists or permission check
+    }
+  }
+
+  const result = await db
+    .insert(passwordResets)
+    .values({
+      email,
+      token,
+      expiresAt,
+      used: false,
+      createdAt: new Date(),
+    })
+    .returning();
+
+  return result[0];
+}
+
+export async function getPasswordResetByToken(token: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(passwordResets)
+    .where(eq(passwordResets.token, token))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function markPasswordResetUsed(token: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(passwordResets)
+    .set({ used: true })
+    .where(eq(passwordResets.token, token));
+}
+
+export async function updateUserPassword(email: string, passwordHash: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(users)
+    .set({ passwordHash, updatedAt: new Date() })
+    .where(eq(users.email, email));
+}
+
 

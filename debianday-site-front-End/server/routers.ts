@@ -37,6 +37,10 @@ import {
   confirmAttendance,
   confirmAttendanceById,
   confirmAttendanceByCpf,
+  createPasswordReset,
+  getPasswordResetByToken,
+  markPasswordResetUsed,
+  updateUserPassword,
 } from "./db";
 
 // ─── Local tRPC Initialization ───────────────────────────────────────────────
@@ -199,6 +203,82 @@ Equipe Debian Day JP
     return resp.ok;
   } catch (err) {
     console.error("[Email] Falha ao enviar email:", err);
+    return false;
+  }
+}
+
+async function sendPasswordResetEmail(
+  email: string,
+  resetUrl: string
+): Promise<boolean> {
+  try {
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpPort = process.env.SMTP_PORT;
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS;
+
+    const emailContent = `
+Olá!
+
+Recebemos uma solicitação para redefinir a sua senha no Debian Day João Pessoa 2026.
+
+Clique no link abaixo para criar uma nova senha:
+${resetUrl}
+
+⏰ ATENÇÃO: Este link é de USO ÚNICO e EXPIRA EM 15 MINUTOS.
+
+Se você não solicitou a redefinição de senha, desconsidere este e-mail.
+
+Atenciosamente,
+Equipe Debian Day JP
+    `.trim();
+
+    if (smtpUser && smtpPass) {
+      console.log("[Email Reset] Enviando email de redefinição de senha via SMTP...");
+      const transporter = nodemailer.createTransport({
+        host: smtpHost || 'smtp.gmail.com',
+        port: parseInt(smtpPort || '465'),
+        secure: parseInt(smtpPort || '465') === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"${process.env.SMTP_FROM_NAME || 'Debian Day JP'}" <${smtpUser}>`,
+        to: email,
+        subject: "🔒 Redefinição de Senha — Debian Day JP 2026",
+        text: emailContent,
+      });
+      console.log("[Email Reset] E-mail de redefinição enviado com sucesso via SMTP!");
+      return true;
+    }
+
+    const forgeUrl = process.env.BUILT_IN_FORGE_API_URL;
+    const forgeKey = process.env.BUILT_IN_FORGE_API_KEY;
+
+    if (!forgeUrl || !forgeKey) {
+      console.warn("[Email Reset] Nem SMTP nem Forge API configurados, pulando envio de email");
+      return false;
+    }
+
+    const resp = await fetch(`${forgeUrl.replace(/\/+$/, "")}/v1/notification/notify`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${forgeKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title: "🔒 Redefinição de Senha — Debian Day JP 2026",
+        content: emailContent,
+        email: email,
+      }),
+    });
+
+    return resp.ok;
+  } catch (err) {
+    console.error("[Email Reset] Falha ao enviar email:", err);
     return false;
   }
 }
@@ -433,6 +513,69 @@ export const appRouter = router({
       }
       return { success: true } as const;
     }),
+
+    requestPasswordReset: publicProcedure
+      .input(z.object({ email: z.string().email("E-mail inválido") }))
+      .mutation(async ({ input }) => {
+        const user = await getUserByEmail(input.email);
+        if (user) {
+          const token = nanoid(32);
+          const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutos
+
+          await createPasswordReset(input.email, token, expiresAt);
+
+          const checkinUrl = process.env.CHECKIN_URL || "http://localhost:3000";
+          const resetUrl = `${checkinUrl}/reset-password?token=${token}`;
+
+          sendPasswordResetEmail(input.email, resetUrl).catch(console.error);
+        }
+
+        return {
+          success: true,
+          message: "Se o e-mail estiver cadastrado em nossa base, você receberá um link de recuperação válido por 15 minutos.",
+        };
+      }),
+
+    resetPassword: publicProcedure
+      .input(
+        z.object({
+          token: z.string().min(1, "Token é obrigatório"),
+          newPassword: z.string().min(6, "Senha precisa ter pelo menos 6 caracteres"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const resetRecord = await getPasswordResetByToken(input.token);
+
+        if (!resetRecord) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Link de redefinição inválido ou token inexistente.",
+          });
+        }
+
+        if (resetRecord.used) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Este link de redefinição já foi utilizado.",
+          });
+        }
+
+        if (new Date(resetRecord.expiresAt) < new Date()) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Este link de redefinição expirou (validade de 15 minutos). Solicite um novo link.",
+          });
+        }
+
+        const passwordHash = hashPassword(input.newPassword);
+        await updateUserPassword(resetRecord.email, passwordHash);
+        await markPasswordResetUsed(input.token);
+
+        return {
+          success: true,
+          message: "Sua senha foi redefinida com sucesso! Você já pode fazer login com a nova senha.",
+        };
+      }),
   }),
 
   // ─── Registration ───────────────────────────────────────────────────────────
