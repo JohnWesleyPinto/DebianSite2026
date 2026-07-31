@@ -74,6 +74,14 @@ const sponsorsList: Sponsor[] = [
     logo: '/images/sponsors/geladeira-solidaria.png',
     website: 'https://www.instagram.com/jpgeladeirasolidaria/',
   },
+  {
+    id: 8,
+    name: 'PLAN',
+    category: 'apoio',
+    description: 'Desenvolvimento e Consultoria em Tecnologia da Informação.',
+    logo: '/images/sponsors/plan.jpg',
+    website: 'https://www.plandc.com.br/',
+  },
 ];
 
 export default function Sponsors() {
