@@ -100,6 +100,19 @@ const formatPhoneNumber = (value: string): string => {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7, 11)}`
 }
 
+type ShirtColor = { name: string; hex: string; border?: boolean }
+
+const shirtColorGroups: { category: string; colors: ShirtColor[] }[] = [
+  { category: 'Brancos', colors: [{ name: 'Branco Puro', hex: '#FFFFFF', border: true }] },
+  { category: 'Amarelos', colors: [{ name: 'Amarelo Ouro / Mostarda', hex: '#F5C01E' }, { name: 'Amarelo Claro', hex: '#F3E06E' }] },
+  { category: 'Laranjas', colors: [{ name: 'Laranja Vibrante', hex: '#FF5C28' }, { name: 'Coral / Coral Vivo', hex: '#F87153' }] },
+  { category: 'Vermelhos', colors: [{ name: 'Vermelho Vivo', hex: '#D71921' }, { name: 'Vinho / Bordô', hex: '#60142A' }] },
+  { category: 'Roxos', colors: [{ name: 'Roxo / Violeta', hex: '#4C1B5A' }, { name: 'Magenta / Cereja', hex: '#8E1B4F' }] },
+  { category: 'Azuis', colors: [{ name: 'Azul Turquesa / Piscina', hex: '#009CB4' }, { name: 'Azul Royal / Bic', hex: '#0A43A8' }, { name: 'Azul Marinho', hex: '#18243B' }] },
+  { category: 'Verdes', colors: [{ name: 'Verde Bandeira', hex: '#00823B' }, { name: 'Verde Militar / Oliva', hex: '#3E4D34' }] },
+  { category: 'Neutros', colors: [{ name: 'Bege / Caqui', hex: '#BA9F81' }, { name: 'Cinza Chumbo', hex: '#40464D' }] },
+]
+
 export const Route = createFileRoute('/_authenticated/tickets')({
   component: TicketsPage,
 })
@@ -139,7 +152,7 @@ function TicketsPage() {
   const [shirtModalOpen, setShirtModalOpen] = useState(false)
   const [shirtModalTicketId, setShirtModalTicketId] = useState<number | null>(null)
   const [selectedSize, setSelectedSize] = useState<string>('')
-  const [selectedColor, setSelectedColor] = useState<string>('')
+  const [selectedColor, setSelectedColor] = useState<ShirtColor | null>(null)
   const [previewImage, setPreviewImage] = useState<{ src: string; alt: string } | null>(null)
 
   const handleDownloadPdf = (ticketId: number) => {
@@ -344,7 +357,7 @@ function TicketsPage() {
                     )}
                     {ticket.wantsShirt && (
                       <span className="bg-blue-100 text-blue-800 border border-blue-200 px-3 py-1 rounded-full text-xs font-bold tracking-wider">
-                        CAMISA: {ticket.shirtSize}
+                        CAMISA: {ticket.shirtSize} - {ticket.shirtColor}
                       </span>
                     )}
                   </div>
@@ -434,7 +447,7 @@ function TicketsPage() {
                     <div className="flex-1 space-y-1">
                       <span className="font-bold text-xs text-emerald-800 block">{t('tickets.shirtAcquired')}</span>
                       <p className="text-emerald-700 text-[11px] leading-normal">
-                        {t('tickets.shirtTamanho')} <strong>{ticket.shirtSize}</strong>. {t('tickets.shirtRetire')}
+                        {t('tickets.shirtTamanho')} <strong>{ticket.shirtSize}</strong> - <strong>{ticket.shirtColor}</strong>. {t('tickets.shirtRetire')}
                       </p>
                     </div>
                   </div>
@@ -676,16 +689,7 @@ function TicketsPage() {
               <div className="space-y-4">
                 <label className="text-sm font-semibold text-foreground block text-center">1. Escolha a cor da camisa:</label>
                 <div className="space-y-3 max-h-52 overflow-y-auto pr-1 border border-border/50 rounded-2xl p-3 bg-secondary/10">
-                  {[
-                    { category: 'Brancos', colors: [{ name: 'Branco Puro', hex: '#FFFFFF', border: true }] },
-                    { category: 'Amarelos', colors: [{ name: 'Amarelo Ouro / Mostarda', hex: '#F5C01E' }, { name: 'Amarelo Claro', hex: '#F3E06E' }] },
-                    { category: 'Laranjas', colors: [{ name: 'Laranja Vibrante', hex: '#FF5C28' }, { name: 'Coral / Coral Vivo', hex: '#F87153' }] },
-                    { category: 'Vermelhos', colors: [{ name: 'Vermelho Vivo', hex: '#D71921' }, { name: 'Vinho / Bordô', hex: '#60142A' }] },
-                    { category: 'Roxos', colors: [{ name: 'Roxo / Violeta', hex: '#4C1B5A' }, { name: 'Magenta / Cereja', hex: '#8E1B4F' }] },
-                    { category: 'Azuis', colors: [{ name: 'Azul Turquesa / Piscina', hex: '#009CB4' }, { name: 'Azul Royal / Bic', hex: '#0A43A8' }, { name: 'Azul Marinho', hex: '#18243B' }] },
-                    { category: 'Verdes', colors: [{ name: 'Verde Bandeira', hex: '#00823B' }, { name: 'Verde Militar / Oliva', hex: '#3E4D34' }] },
-                    { category: 'Neutros', colors: [{ name: 'Bege / Caqui', hex: '#BA9F81' }, { name: 'Cinza Chumbo', hex: '#40464D' }] },
-                  ].map((group) => (
+                  {shirtColorGroups.map((group) => (
                     <div key={group.category} className="space-y-1.5">
                       <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">{group.category}</span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -693,9 +697,9 @@ function TicketsPage() {
                           <button
                             key={c.name}
                             type="button"
-                            onClick={() => setSelectedColor(c.name)}
+                            onClick={() => setSelectedColor(c)}
                             className={`flex items-center gap-2.5 p-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-                              selectedColor === c.name
+                              selectedColor?.name === c.name
                                 ? 'bg-primary/10 border-primary text-foreground shadow-sm'
                                 : 'bg-background border-border text-muted-foreground hover:border-primary/40 hover:text-foreground'
                             }`}
@@ -749,9 +753,8 @@ function TicketsPage() {
               <button
                 onClick={() => {
                   if (shirtModalTicketId && selectedSize && selectedColor) {
-                    const shirtSelection = `${selectedSize} (${selectedColor})`
                     orderShirt(
-                      { id: shirtModalTicketId, shirtSize: shirtSelection },
+                      { id: shirtModalTicketId, shirtSize: selectedSize, shirtColor: selectedColor.name },
                       {
                         onSuccess: () => {
                           setShirtModalOpen(false)
@@ -770,7 +773,7 @@ function TicketsPage() {
                 {orderingShirt && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>
                   Registrar interesse
-                  {selectedSize && selectedColor ? ` (${selectedSize} - ${selectedColor})` : ''}
+                  {selectedSize && selectedColor ? ` (${selectedSize} - ${selectedColor.name})` : ''}
                 </span>
               </button>
             </div>

@@ -1,0 +1,2 @@
+ALTER TABLE tickets ALTER COLUMN shirt_size TYPE VARCHAR(30);
+ALTER TABLE tickets ADD COLUMN shirt_color VARCHAR(100);

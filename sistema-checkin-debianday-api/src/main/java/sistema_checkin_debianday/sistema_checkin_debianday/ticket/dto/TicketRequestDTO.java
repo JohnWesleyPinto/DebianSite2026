@@ -11,5 +11,6 @@ public record TicketRequestDTO(
         LocalDateTime purchasedAt,
         Boolean wantsShirt,
         String shirtSize,
+        String shirtColor,
         String shirtReceiptUrl
 ) {}

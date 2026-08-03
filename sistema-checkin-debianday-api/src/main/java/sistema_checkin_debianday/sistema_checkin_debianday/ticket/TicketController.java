@@ -140,8 +140,9 @@ public class TicketController {
     @PreAuthorize("@sec.canAccessTicket(#id)")
     public ResponseEntity<TicketResponseDTO> orderShirt(
             @PathVariable Long id,
-            @RequestParam("shirtSize") String shirtSize) {
-        TicketResponseDTO updated = ticketService.orderShirt(id, shirtSize);
+            @RequestParam("shirtSize") String shirtSize,
+            @RequestParam("shirtColor") String shirtColor) {
+        TicketResponseDTO updated = ticketService.orderShirt(id, shirtSize, shirtColor);
         return ResponseEntity.ok(updated);
     }
 

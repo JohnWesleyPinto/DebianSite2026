@@ -56,8 +56,11 @@ public class Ticket {
     @Builder.Default
     private boolean wantsShirt = false;
 
-    @Column(name = "shirt_size", length = 10)
+    @Column(name = "shirt_size", length = 30)
     private String shirtSize;
+
+    @Column(name = "shirt_color", length = 100)
+    private String shirtColor;
 
     @Column(name = "shirt_receipt_url", length = 255)
     private String shirtReceiptUrl;
