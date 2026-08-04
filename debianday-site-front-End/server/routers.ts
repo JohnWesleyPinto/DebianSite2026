@@ -696,7 +696,7 @@ export const appRouter = router({
             company: input.company ?? '',
             linuxLevel: input.linuxLevel,
             wantsShirt: input.wantsShirt,
-            shirtSize: input.wantsShirt ? (input.shirtSize ?? null) : null,
+            shirtSize: input.wantsShirt ? ((input.shirtSize as any) ?? null) : null,
             cpf: input.cpf,
             phone: input.phone,
             ticketHash,
