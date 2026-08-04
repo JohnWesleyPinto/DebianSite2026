@@ -46,6 +46,7 @@ public class TicketMapper {
                 .purchasedAt(dto.purchasedAt())
                 .wantsShirt(dto.wantsShirt() != null ? dto.wantsShirt() : false)
                 .shirtSize(dto.shirtSize())
+                .shirtColor(dto.shirtColor())
                 .shirtReceiptUrl(dto.shirtReceiptUrl())
                 .build();
     }
@@ -67,6 +68,7 @@ public class TicketMapper {
                 entity.getCheckedOutAt(),
                 entity.isWantsShirt(),
                 entity.getShirtSize(),
+                entity.getShirtColor(),
                 entity.getShirtReceiptUrl(),
                 entity.getDonationType()
         );
@@ -101,6 +103,9 @@ public class TicketMapper {
         }
         if (dto.shirtSize() != null) {
             entity.setShirtSize(dto.shirtSize());
+        }
+        if (dto.shirtColor() != null) {
+            entity.setShirtColor(dto.shirtColor());
         }
         if (dto.shirtReceiptUrl() != null) {
             entity.setShirtReceiptUrl(dto.shirtReceiptUrl());

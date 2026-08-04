@@ -357,12 +357,18 @@ public class TicketService {
     }
 
     @Transactional
-    public TicketResponseDTO orderShirt(Long id, String shirtSize) {
+    public TicketResponseDTO orderShirt(Long id, String shirtSize, String shirtColor) {
+        if (shirtSize == null || shirtSize.isBlank() || shirtSize.length() > 30
+                || shirtColor == null || shirtColor.isBlank() || shirtColor.length() > 100) {
+            throw new RuntimeException("Dados da camisa inválidos");
+        }
+
         Ticket ticket = ticketRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Ticket não encontrado"));
 
         ticket.setWantsShirt(true);
         ticket.setShirtSize(shirtSize);
+        ticket.setShirtColor(shirtColor);
         ticket.setShirtReceiptUrl(null);
         Ticket saved = ticketRepository.save(ticket);
         return ticketMapper.toDto(saved);

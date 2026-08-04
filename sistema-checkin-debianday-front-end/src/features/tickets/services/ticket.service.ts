@@ -25,6 +25,7 @@ export interface TicketResponse {
   checkedOutAt?: string
   wantsShirt?: boolean
   shirtSize?: string
+  shirtColor?: string
   shirtReceiptUrl?: string
   donationType?: string | null
 }
@@ -109,9 +110,11 @@ export const ticketService = {
   orderShirt: async (
     id: number,
     shirtSize: string,
+    shirtColor: string,
   ): Promise<TicketResponse> => {
     const formData = new FormData()
     formData.append('shirtSize', shirtSize)
+    formData.append('shirtColor', shirtColor)
     const response = await api.post<TicketResponse>(`/tickets/${id}/shirt`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',

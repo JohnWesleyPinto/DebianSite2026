@@ -490,7 +490,7 @@ function AdminTicketsPage() {
                             )}
                             {ticket.wantsShirt && (
                               <span className="text-[9px] font-extrabold text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">
-                                CAMISA: {ticket.shirtSize}
+                                CAMISA: {ticket.shirtSize} - {ticket.shirtColor}
                               </span>
                             )}
                           </div>

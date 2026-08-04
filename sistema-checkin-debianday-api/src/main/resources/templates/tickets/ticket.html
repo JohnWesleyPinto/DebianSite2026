@@ -234,7 +234,7 @@
         <div class="badge-row">
             <span class="badge badge-primary" th:text="${statusLabel}">Ativo</span>
             <span class="badge badge-success" th:if="${participant != null and participant.sigaa}">CREDENCIADO SIGAA</span>
-            <span class="badge" th:if="${ticket.wantsShirt}" th:text="'CAMISA ' + ${ticket.shirtSize}">CAMISA GG</span>
+            <span class="badge" th:if="${ticket.wantsShirt}" th:text="'CAMISA ' + ${ticket.shirtSize} + (${ticket.shirtColor} != null ? ' - ' + ${ticket.shirtColor} : '')">CAMISA GG - Azul Marinho</span>
         </div>
     </header>
 

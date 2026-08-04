@@ -44,6 +44,7 @@ public class GlobalExceptionHandler {
                 message.contains("Inscrições esgotadas") ||
                 message.contains("Usuário já está inscrito") ||
                 message.contains("Inscrições bloqueadas para esta atividade") ||
+                message.contains("Dados da camisa inválidos") ||
                 message.contains("Não é possível excluir usuário organizador") ||
                 message.contains("Evento não encontrado") ||
                 message.contains("Ticket não encontrado") ||

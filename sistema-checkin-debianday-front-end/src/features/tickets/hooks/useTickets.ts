@@ -149,8 +149,8 @@ export const useOrderShirtMutation = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, shirtSize }: { id: number; shirtSize: string }) =>
-      ticketService.orderShirt(id, shirtSize),
+    mutationFn: ({ id, shirtSize, shirtColor }: { id: number; shirtSize: string; shirtColor: string }) =>
+      ticketService.orderShirt(id, shirtSize, shirtColor),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['tickets'] })
       queryClient.invalidateQueries({ queryKey: ['tickets', data.id] })
