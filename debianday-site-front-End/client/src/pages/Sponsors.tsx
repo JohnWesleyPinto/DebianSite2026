@@ -45,7 +45,7 @@ const sponsorsList: Sponsor[] = [
   {
     id: 4,
     name: '4 - Linux',
-    category: 'bronze',
+    category: 'silver',
     description: 'Líder em cursos e consultoria de Linux e tecnologias Open Source.',
     logo: '/images/sponsors/4-linux.png',
     website: 'https://4linux.com.br/',

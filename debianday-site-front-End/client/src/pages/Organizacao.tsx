@@ -2,7 +2,7 @@ import React from 'react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import {
-  Linkedin, Users, ShieldAlert, Award, ArrowLeft, AlertCircle,
+  Linkedin, Github, Users, ShieldAlert, Award, ArrowLeft, AlertCircle,
   Settings, Megaphone, UserCheck, Mic, Palette, Code, Send
 } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
@@ -12,6 +12,7 @@ interface Member {
   name: string;
   role?: string;
   linkedin?: string;
+  github?: string;
   avatar?: string;
   iconName?: string;
 }
@@ -59,11 +60,25 @@ export default function Organizacao() {
       iconName: "Code"
     },
     {
+      name: "Lucas Aprígio",
+      role: language === 'en-US' ? "Marketing & Projects" : "Marketing & Projetos",
+      github: "https://github.com/LucasAprOli",
+      avatar: "/images/lucas-aprigio.jpg",
+      iconName: "Megaphone"
+    },
+    {
       name: "Camila Lima Sousa",
       role: language === 'en-US' ? "Marketing & Support" : "Marketing e Apoio",
       linkedin: "https://www.linkedin.com/in/camila-lima-sousa-cls",
       avatar: "/images/camila-lima.jpg",
       iconName: "Palette"
+    },
+    {
+      name: "Isadora Garcez Alves",
+      role: language === 'en-US' ? "Marketing" : "Marketing",
+      linkedin: "https://www.linkedin.com/in/isadoragarcez",
+      avatar: "/images/isadora-garcez.jpg",
+      iconName: "Megaphone"
     }
   ];
 
@@ -110,17 +125,30 @@ export default function Organizacao() {
                   <p className="text-gray-500 dark:text-slate-400 text-xs mt-1 font-medium">
                     {member.role || (language === 'en-US' ? "Debian Day JP 2026 Committee" : "Comissão Debian Day JP 2026")}
                   </p>
-                  {member.linkedin && (
-                    <a
-                      href={member.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold transition-colors mt-2"
-                    >
-                      <Linkedin className="w-3.5 h-3.5" />
-                      <span>LinkedIn</span>
-                    </a>
-                  )}
+                  <div className="flex items-center gap-3 mt-2">
+                    {member.linkedin && (
+                      <a
+                        href={member.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold transition-colors"
+                      >
+                        <Linkedin className="w-3.5 h-3.5" />
+                        <span>LinkedIn</span>
+                      </a>
+                    )}
+                    {member.github && (
+                      <a
+                        href={member.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white font-semibold transition-colors"
+                      >
+                        <Github className="w-3.5 h-3.5" />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -151,17 +179,30 @@ export default function Organizacao() {
                 </h3>
                 <p className="text-gray-500 dark:text-slate-400 text-xs truncate mb-1.5 font-medium">{member.role}</p>
 
-                {member.linkedin && (
-                  <a
-                    href={member.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold transition-colors"
-                  >
-                    <Linkedin className="w-3.5 h-3.5" />
-                    <span>LinkedIn</span>
-                  </a>
-                )}
+                <div className="flex items-center gap-3">
+                  {member.linkedin && (
+                    <a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold transition-colors"
+                    >
+                      <Linkedin className="w-3.5 h-3.5" />
+                      <span>LinkedIn</span>
+                    </a>
+                  )}
+                  {member.github && (
+                    <a
+                      href={member.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white font-semibold transition-colors"
+                    >
+                      <Github className="w-3.5 h-3.5" />
+                      <span>GitHub</span>
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           );
