@@ -47,28 +47,8 @@ export default function Organizacao() {
 
   const volunteers: Member[] = [
     {
-      name: "John Wesley",
-      role: language === 'en-US' ? "Visual / Developer" : "Visual / Desenvolvedor",
-      linkedin: "https://www.linkedin.com/in/john-moreira-pinto/",
-      avatar: "/images/john-wesley.jpg",
-      iconName: "Code"
-    },
-    {
-      name: "Lucas Adryell Ramalho",
-      role: language === 'en-US' ? "Visual / Developer" : "Visual / Desenvolvedor",
-      linkedin: "https://www.linkedin.com/in/lucasadramalho/",
-      iconName: "Code"
-    },
-    {
-      name: "Lucas Aprígio",
-      role: language === 'en-US' ? "Marketing & Projects" : "Marketing & Projetos",
-      github: "https://github.com/LucasAprOli",
-      avatar: "/images/lucas-aprigio.jpg",
-      iconName: "Megaphone"
-    },
-    {
       name: "Camila Lima Sousa",
-      role: language === 'en-US' ? "Marketing & Support" : "Marketing e Apoio",
+      role: language === 'en-US' ? "Marketing & Support" : "Marketing & Apoio",
       linkedin: "https://www.linkedin.com/in/camila-lima-sousa-cls",
       avatar: "/images/camila-lima.jpg",
       iconName: "Palette"
@@ -78,6 +58,26 @@ export default function Organizacao() {
       role: language === 'en-US' ? "Marketing" : "Marketing",
       linkedin: "https://www.linkedin.com/in/isadoragarcez",
       avatar: "/images/isadora-garcez.jpg",
+      iconName: "Megaphone"
+    },
+    {
+      name: "John Wesley",
+      role: language === 'en-US' ? "Visual & Developer" : "Visual & Desenvolvedor",
+      linkedin: "https://www.linkedin.com/in/john-moreira-pinto/",
+      avatar: "/images/john-wesley.jpg",
+      iconName: "Code"
+    },
+    {
+      name: "Lucas Adryell Ramalho",
+      role: language === 'en-US' ? "Visual & Developer" : "Visual & Desenvolvedor",
+      linkedin: "https://www.linkedin.com/in/lucasadramalho/",
+      iconName: "Code"
+    },
+    {
+      name: "Lucas Aprígio",
+      role: language === 'en-US' ? "Marketing & Projects" : "Marketing & Projetos",
+      github: "https://github.com/LucasAprOli",
+      avatar: "/images/lucas-aprigio.jpg",
       iconName: "Megaphone"
     }
   ];
