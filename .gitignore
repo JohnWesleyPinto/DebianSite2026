@@ -69,9 +69,12 @@ credentials.json
 todos.json
 
 # -------------------------------------------------------------------------
-# Local Tools & Project Documentation
+# Graphify Knowledge Graph & Generated Data
 # -------------------------------------------------------------------------
 .graphify/
+graphify-out/
+.graphify*
+
 /package.json
 /package-lock.json
 arquitetura.md
