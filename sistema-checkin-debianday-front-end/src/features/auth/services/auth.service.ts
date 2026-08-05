@@ -31,4 +31,22 @@ export const authService = {
   logout: async (): Promise<void> => {
     await api.post('/auth/logout', {}, { skipAuth: true })
   },
+
+  requestPasswordReset: async (email: string): Promise<{ message: string }> => {
+    const response = await api.post<{ message: string }>(
+      '/auth/forgot-password',
+      { email },
+      { skipAuth: true }
+    )
+    return response.data
+  },
+
+  resetPassword: async (token: string, newPassword: string): Promise<{ message: string }> => {
+    const response = await api.post<{ message: string }>(
+      '/auth/reset-password',
+      { token, newPassword },
+      { skipAuth: true }
+    )
+    return response.data
+  },
 }

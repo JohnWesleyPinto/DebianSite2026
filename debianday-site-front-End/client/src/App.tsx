@@ -10,6 +10,7 @@ import Agenda from "./pages/Agenda";
 import Sponsors from "./pages/Sponsors";
 import Organizacao from "./pages/Organizacao";
 import Privacidade from "./pages/Privacidade";
+import ResetPassword from "./pages/ResetPassword";
 import CookieConsent from "./components/CookieConsent";
 import { trpc } from "@/lib/trpc";
 
@@ -47,6 +48,12 @@ function Router() {
       <Route path={"/patrocinadores"} component={Sponsors} />
       <Route path={"/organizacao"} component={Organizacao} />
       <Route path={"/privacidade"} component={Privacidade} />
+      <Route path="/esqueci-senha">
+        <RedirectToPort3000 path="/forgot-password" />
+      </Route>
+      <Route path="/reset-password">
+        <RedirectToPort3000 path="/reset-password" />
+      </Route>
       
       {/* Unified Admin Panel and Login Redirections */}
       <Route path="/inscritos">

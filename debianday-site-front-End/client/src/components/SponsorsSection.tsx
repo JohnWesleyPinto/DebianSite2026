@@ -36,7 +36,7 @@ const sponsors: Sponsor[] = [
   {
     id: 4,
     name: '4 - Linux',
-    category: 'bronze',
+    category: 'silver',
     description: 'Líder em cursos e consultoria de Linux e tecnologias Open Source.',
     logo: '/images/sponsors/4-linux.png',
     website: 'https://4linux.com.br/',
@@ -64,6 +64,14 @@ const sponsors: Sponsor[] = [
     description: 'Projeto social de combate à fome e doação de alimentos.',
     logo: '/images/sponsors/geladeira-solidaria.png',
     website: 'https://www.instagram.com/jpgeladeirasolidaria/',
+  },
+  {
+    id: 8,
+    name: 'PLAN',
+    category: 'apoio',
+    description: 'Desenvolvimento e Consultoria em Tecnologia da Informação.',
+    logo: '/images/sponsors/plan.jpg',
+    website: 'https://www.plandc.com.br/',
   },
 ];
 
@@ -111,17 +119,15 @@ export default function SponsorsSection() {
               : 'O Debian Day João Pessoa é viabilizado pelo apoio de instituições parceiras. Seja um patrocinador oficial e conecte-se com nosso público!'}
           </p>
         </div>
-
-        {/* Patrocinadores Oportunidades */}
         <div className="mb-20">
           <h3 className="text-2xl font-bold mb-8 text-center text-gray-900 dark:text-white">
             {language === 'en-US' ? 'Sponsors' : 'Patrocinadores'}
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto justify-items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto justify-items-center">
             {goldSponsors.length > 0 ? (
               goldSponsors.map((sponsor) => (
-                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-amber-500/30 dark:border-amber-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
-                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-amber-500/30 dark:border-amber-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[300px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-955 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
                     {sponsor.website ? (
                       <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
                         <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain hover:opacity-80 transition-opacity" />
@@ -153,8 +159,8 @@ export default function SponsorsSection() {
 
             {silverSponsors.length > 0 ? (
               silverSponsors.map((sponsor) => (
-                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-gray-400/30 dark:border-gray-400/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
-                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-gray-400/30 dark:border-gray-400/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[300px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-955 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
                     {sponsor.website ? (
                       <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
                         <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain hover:opacity-80 transition-opacity" />
@@ -186,8 +192,8 @@ export default function SponsorsSection() {
 
             {bronzeSponsors.length > 0 ? (
               bronzeSponsors.map((sponsor) => (
-                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-orange-500/30 dark:border-orange-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[320px] flex flex-col justify-between">
-                  <div className="h-32 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                <div key={sponsor.id} className="bg-white dark:bg-slate-900 border-2 border-orange-500/30 dark:border-orange-500/20 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[300px] flex flex-col justify-between">
+                  <div className="h-32 bg-white dark:bg-slate-955 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
                     {sponsor.website ? (
                       <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
                         <img src={sponsor.logo} alt={sponsor.name} className="max-w-full max-h-full object-contain hover:opacity-80 transition-opacity" />
@@ -225,13 +231,13 @@ export default function SponsorsSection() {
             <h3 className="text-2xl font-bold mb-8 text-center text-blue-600 dark:text-blue-400">
               {t('sponsors.apoioTitle')}
             </h3>
-            <div className="flex flex-wrap justify-center gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl mx-auto justify-items-center">
               {apoioSponsors.map((sponsor) => (
                 <div
                   key={sponsor.id}
-                  className="bg-white dark:bg-slate-900 border border-gray-200/60 dark:border-slate-800 rounded-3xl shadow-sm hover:shadow-md dark:shadow-black/20 hover:scale-[1.01] transition-all duration-300 overflow-hidden w-full sm:w-[280px] md:w-[260px] shrink-0 flex flex-col justify-between"
+                  className="bg-white dark:bg-slate-900 border border-gray-200/60 dark:border-slate-800 rounded-2xl shadow-md hover:shadow-lg dark:hover:shadow-black/20 hover:scale-[1.02] transition-all duration-300 overflow-hidden w-full max-w-[300px] flex flex-col justify-between"
                 >
-                  <div className="h-24 bg-white dark:bg-slate-950 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
+                  <div className="h-32 bg-white dark:bg-slate-955 flex items-center justify-center border-b border-gray-100 dark:border-slate-800/80 p-4">
                     {sponsor.website ? (
                       <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="h-full w-full flex items-center justify-center">
                         <img
@@ -255,6 +261,9 @@ export default function SponsorsSection() {
                     )}
                   </div>
                   <div className="p-5 text-center flex-1 flex flex-col justify-center">
+                    <span className="text-[10px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-blue-50/10 text-blue-600 dark:text-blue-400 border border-blue-600/20 mb-2 inline-block mx-auto">
+                      {language === 'en-US' ? 'Support' : 'Apoio'}
+                    </span>
                     <h4 className="text-base font-bold mb-1 text-gray-900 dark:text-white">
                       {sponsor.website ? (
                         <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="hover:text-red-600 transition-colors">

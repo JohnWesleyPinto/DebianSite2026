@@ -40,11 +40,11 @@ export default function Agenda() {
       id: 2,
       day: 'day1',
       time: '14:30 - 17:00',
-      title: language === 'en-US' ? 'Debian Packaging with Debian Developer (Parte 1)' : 'Empacotamento Debian com Debian Developer (Parte 1)',
+      title: language === 'en-US' ? 'Packaging with Debian Developer (Parte 1)' : 'Empacotamento com Debian Developer (Parte 1)',
       description: language === 'en-US'
-        ? 'Practical workshop on Debian packaging conducted directly by an official Debian Developer (DD). (Support team; Location: Lab 02)'
-        : 'Oficina prática sobre empacotamento Debian conduzida diretamente por um Debian Developer (DD) oficial. (Equipe de apoio; Local: Lab 02)',
-      type: 'talk',
+        ? 'Practical workshop on packaging with Debian Developer conducted directly by an official Debian Developer (DD). (Support team; Location: Lab 02)'
+        : 'Oficina prática sobre empacotamento com Debian Developer conduzida diretamente por um Debian Developer (DD) oficial. (Equipe de apoio; Local: Lab 02)',
+      type: 'workshop',
     },
     {
       id: 3,
@@ -70,11 +70,11 @@ export default function Agenda() {
       id: 5,
       day: 'day1',
       time: '18:00 - 21:00',
-      title: language === 'en-US' ? 'Debian Packaging with Debian Developer (Parte 2)' : 'Empacotamento Debian com Debian Developer (Parte 2)',
+      title: language === 'en-US' ? 'Packaging with Debian Developer (Parte 2)' : 'Empacotamento com Debian Developer (Parte 2)',
       description: language === 'en-US'
-        ? 'Continuation of the Debian packaging workshop conducted by an official Debian Developer (DD). (Support team; Location: Lab 02)'
-        : 'Continuação da oficina prática de empacotamento Debian conduzida por um Debian Developer (DD) oficial. (Equipe de apoio; Local: Lab 02)',
-      type: 'talk',
+        ? 'Continuation of the workshop on packaging with Debian Developer conducted by an official Debian Developer (DD). (Support team; Location: Lab 02)'
+        : 'Continuação da oficina prática de empacotamento com Debian Developer conduzida por um Debian Developer (DD) oficial. (Equipe de apoio; Local: Lab 02)',
+      type: 'workshop',
     },
     // Day 2: 8h às 18h05
     {
