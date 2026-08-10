@@ -54,11 +54,24 @@ export default function Organizacao() {
       iconName: "Palette"
     },
     {
+      name: "Eduardo Araujo",
+      role: language === 'en-US' ? "Projects" : "Projeto",
+      linkedin: "https://www.linkedin.com/in/edgerunnerml",
+      avatar: "/images/eduardo-araujo.jpg",
+      iconName: "Settings"
+    },
+    {
       name: "Isadora Garcez Alves",
       role: language === 'en-US' ? "Marketing" : "Marketing",
       linkedin: "https://www.linkedin.com/in/isadoragarcez",
       avatar: "/images/isadora-garcez.jpg",
       iconName: "Megaphone"
+    },
+    {
+      name: "Joás Gomes",
+      role: language === 'en-US' ? "Support" : "Apoio",
+      avatar: "/images/joas-gomes.jpg",
+      iconName: "UserCheck"
     },
     {
       name: "John Wesley",
