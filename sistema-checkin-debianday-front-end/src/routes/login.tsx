@@ -115,9 +115,14 @@ function LoginComponent() {
               </span>
             )}
             <div className="flex justify-end pt-1">
-              <Link to="/forgot-password" className="text-xs text-primary hover:underline font-medium">
+              <a
+                href="https://t.me/JOHNMOREIRAPINTO"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-primary hover:underline font-medium"
+              >
                 Esqueceu a senha?
-              </Link>
+              </a>
             </div>
           </div>
 

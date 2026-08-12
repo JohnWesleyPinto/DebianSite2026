@@ -177,7 +177,7 @@ export default function Agenda() {
       id: 22,
       day: 'day2',
       time: '14:10 - 14:40',
-      title: 'Compilando o Futuro: Mantendo o Kernel Linux e Customizando Sistemas Debian com o Projeto Liz - Daniel Pereira',
+      title: 'A evolução e resiliência do kernel Linux - Daniel Pereira',
       description: language === 'en-US' ? 'Talk by Daniel Pereira' : 'Palestra ministrada por Daniel Pereira',
       type: 'talk',
     },
@@ -242,7 +242,7 @@ export default function Agenda() {
             </div>
 
             <h1 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mb-4 tracking-tight">
-              {language === 'en-US' ? 'Schedule Coming Soon!' : 'Programação em breve!'}
+              {language === 'en-US' ? 'Schedule' : 'Programação'}
             </h1>
             <p className="text-base md:text-lg text-gray-600 dark:text-slate-400 max-w-xl mx-auto mb-8 leading-relaxed">
               {language === 'en-US'
@@ -339,7 +339,7 @@ export default function Agenda() {
           {/* Header */}
           <div className="mb-12">
             <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white">
-              {language === 'en-US' ? 'Schedule' : 'Programação em breve'}
+              {language === 'en-US' ? 'Schedule' : 'Programação'}
             </h1>
             <p className="text-lg text-gray-600 dark:text-slate-400 max-w-2xl">
               {language === 'en-US'
