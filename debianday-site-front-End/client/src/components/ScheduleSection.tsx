@@ -154,7 +154,7 @@ export default function ScheduleSection() {
     {
       day: 'day2',
       time: '14:10 - 14:40',
-      title: 'Compilando o Futuro: Mantendo o Kernel Linux e Customizando Sistemas Debian com o Projeto Liz - Daniel Pereira',
+      title: 'A evolução e resiliência do kernel Linux - Daniel Pereira',
       description: language === 'en-US' ? 'Talk by Daniel Pereira' : 'Palestra ministrada por Daniel Pereira',
       type: 'talk',
     },
@@ -213,7 +213,7 @@ export default function ScheduleSection() {
             <Clock className="w-8 h-8" />
           </div>
           <h2 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mt-4 mb-4 tracking-tight">
-            {language === 'en-US' ? 'Schedule Coming Soon!' : 'Programação em breve!'}
+            {language === 'en-US' ? 'Schedule' : 'Programação'}
           </h2>
           <p className="text-base md:text-lg text-gray-600 dark:text-slate-400 max-w-xl mx-auto leading-relaxed">
             {language === 'en-US'
