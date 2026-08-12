@@ -11,6 +11,7 @@ import Sponsors from "./pages/Sponsors";
 import Organizacao from "./pages/Organizacao";
 import Privacidade from "./pages/Privacidade";
 import ResetPassword from "./pages/ResetPassword";
+import DebPirace from "./pages/DebPirace";
 import CookieConsent from "./components/CookieConsent";
 import { trpc } from "@/lib/trpc";
 
@@ -38,6 +39,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/debpirace"} component={DebPirace} />
       <Route path={"/registration"}>
         <RedirectToPort3000 path="/register" />
       </Route>
