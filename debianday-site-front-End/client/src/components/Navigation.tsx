@@ -26,6 +26,7 @@ export default function Navigation() {
     { label: t('nav.home'), href: '/' },
     { label: language === 'en-US' ? 'About' : 'Sobre o Evento', href: '/#about' },
     { label: t('nav.agenda'), href: '/agenda' },
+    { label: 'DebPirace', href: '/debpirace' },
     { label: t('nav.sponsors'), href: '/patrocinadores' },
     { label: t('nav.org'), href: '/organizacao' },
   ];
