@@ -73,7 +73,7 @@ export default function DebPirace() {
       <svg
         className="debpirace-swirl"
         viewBox="0 0 100 100"
-        fill="currentColor"
+        fill="#b394ff"
         aria-hidden="true"
       >
         <path d="M50 0C22.4 0 0 22.4 0 50s22.4 50 50 50 50-22.4 50-50S77.6 0 50 0zm0 90C27.9 90 10 72.1 10 50S27.9 10 50 10s40 17.9 40 40-17.9 40-40 40z" />

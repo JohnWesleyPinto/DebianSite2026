@@ -116,7 +116,7 @@ function LoginComponent() {
             )}
             <div className="flex justify-end pt-1">
               <a
-                href="https://t.me/JOHNMOREIRAPINTO"
+                href="https://t.me/+SJe0ZM5Odd9hZDBh"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-primary hover:underline font-medium"
