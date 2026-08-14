@@ -180,6 +180,32 @@ public class CheckInRecordService {
                 ticket.getId(), null, user.getId(), CheckInType.CHECK_IN, null, null), user);
     }
 
+    @Transactional
+    public CheckInRecordResponseDTO processSelfActivityCheckIn(Long activityId, User user) {
+        if (user == null) {
+            throw new RuntimeException("Faça login para realizar o auto check-in.");
+        }
+
+        Activity activity = getActivity(activityId);
+        Ticket ticket = ticketRepository.findForSelfCheckIn(user.getId(), activity.getEvent().getId())
+                .orElseThrow(() -> new RuntimeException("Você não possui inscrição no evento desta atividade."));
+        LocalDateTime now = LocalDateTime.now();
+
+        activity.ensureRegistrationOpen();
+        if (now.isBefore(activity.getStartDateTime().minusMinutes(30))) {
+            throw new RuntimeException("O auto check-in abre 30 minutos antes da atividade.");
+        }
+        if (now.isAfter(activity.getEndDateTime())) {
+            throw new RuntimeException("O período de auto check-in desta atividade terminou.");
+        }
+        if (determineActivityCheckInType(ticket, activity) == CheckInType.CHECK_OUT) {
+            throw new RuntimeException("Seu check-in nesta atividade já foi realizado.");
+        }
+
+        return processScan(new CheckInScanRequestDTO(
+                ticket.getId(), activityId, user.getId(), CheckInType.CHECK_IN, null, null), user);
+    }
+
     private CheckInType determineActivityCheckInType(Ticket ticket, Activity activity) {
         return checkInRecordRepository
                 .findFirstByTicketIdAndActivityIdAndSuccessTrueOrderByTimestampDesc(ticket.getId(), activity.getId())

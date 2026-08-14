@@ -13,6 +13,9 @@ import sistema_checkin_debianday.sistema_checkin_debianday.core.utils.JwtUtil;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.EventStatus;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.Activity;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityStatus;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.*;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
@@ -48,6 +51,9 @@ public class CheckInIntegrationTest {
 
         @Autowired
         private TicketRepository ticketRepository;
+
+        @Autowired
+        private ActivityRepository activityRepository;
 
         @Autowired
         private JwtUtil jwtUtil;
@@ -166,6 +172,33 @@ public class CheckInIntegrationTest {
                                 .header("Authorization", "Bearer " + participantToken))
                                 .andExpect(status().isBadRequest())
                                 .andExpect(jsonPath("$.error").value("Seu check-in já foi realizado."));
+        }
+
+        @Test
+        void selfActivityCheckIn_ConfirmsPresenceAndRejectsDuplicate() throws Exception {
+                Activity activity = activityRepository.save(Activity.builder()
+                                .event(testEvent)
+                                .title("Atividade de teste")
+                                .description("Descrição")
+                                .speaker("Palestrante")
+                                .startDateTime(LocalDateTime.now().minusMinutes(10))
+                                .endDateTime(LocalDateTime.now().plusHours(1))
+                                .location("Sala 1")
+                                .maxCapacity(20)
+                                .status(ActivityStatus.OPEN)
+                                .build());
+                String participantToken = jwtUtil.generateToken(testUser.getEmail());
+
+                mockMvc.perform(post("/api/activities/" + activity.getId() + "/self-checkin")
+                                .header("Authorization", "Bearer " + participantToken))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.success").value(true))
+                                .andExpect(jsonPath("$.activity.id").value(activity.getId()));
+
+                mockMvc.perform(post("/api/activities/" + activity.getId() + "/self-checkin")
+                                .header("Authorization", "Bearer " + participantToken))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.error").value("Seu check-in nesta atividade já foi realizado."));
         }
 
         @Test

@@ -29,6 +29,7 @@ import { Route as AdminAdminMetricsRouteImport } from './routes/_admin/admin/met
 import { Route as AdminAdminEventsRouteImport } from './routes/_admin/admin/events'
 import { Route as AdminAdminCheckinsRouteImport } from './routes/_admin/admin/checkins'
 import { Route as AdminAdminActivitiesRouteImport } from './routes/_admin/admin/activities'
+import { Route as AuthenticatedAtividadesActivityIdRegistrarPresencaRouteImport } from './routes/_authenticated/atividades.$activityId.registrar-presenca'
 import { Route as AdminConfirmarPresencaEntradaTicketIdRouteImport } from './routes/_admin/confirmar.presenca.entrada.$ticketId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -131,6 +132,12 @@ const AdminAdminActivitiesRoute = AdminAdminActivitiesRouteImport.update({
   path: '/admin/activities',
   getParentRoute: () => AdminRoute,
 } as any)
+const AuthenticatedAtividadesActivityIdRegistrarPresencaRoute =
+  AuthenticatedAtividadesActivityIdRegistrarPresencaRouteImport.update({
+    id: '/atividades/$activityId/registrar-presenca',
+    path: '/atividades/$activityId/registrar-presenca',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AdminConfirmarPresencaEntradaTicketIdRoute =
   AdminConfirmarPresencaEntradaTicketIdRouteImport.update({
     id: '/confirmar/presenca/entrada/$ticketId',
@@ -157,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminAdminUsersRoute
   '/activities/$activityId': typeof AuthenticatedActivitiesActivityIdRoute
   '/auto-checkin/$eventId': typeof AuthenticatedAutoCheckinEventIdRoute
+  '/atividades/$activityId/registrar-presenca': typeof AuthenticatedAtividadesActivityIdRegistrarPresencaRoute
   '/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
 }
 export interface FileRoutesByTo {
@@ -178,6 +186,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminAdminUsersRoute
   '/activities/$activityId': typeof AuthenticatedActivitiesActivityIdRoute
   '/auto-checkin/$eventId': typeof AuthenticatedAutoCheckinEventIdRoute
+  '/atividades/$activityId/registrar-presenca': typeof AuthenticatedAtividadesActivityIdRegistrarPresencaRoute
   '/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
 }
 export interface FileRoutesById {
@@ -202,6 +211,7 @@ export interface FileRoutesById {
   '/_admin/admin/users': typeof AdminAdminUsersRoute
   '/_authenticated/activities/$activityId': typeof AuthenticatedActivitiesActivityIdRoute
   '/_authenticated/auto-checkin/$eventId': typeof AuthenticatedAutoCheckinEventIdRoute
+  '/_authenticated/atividades/$activityId/registrar-presenca': typeof AuthenticatedAtividadesActivityIdRegistrarPresencaRoute
   '/_admin/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
 }
 export interface FileRouteTypes {
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/activities/$activityId'
     | '/auto-checkin/$eventId'
+    | '/atividades/$activityId/registrar-presenca'
     | '/confirmar/presenca/entrada/$ticketId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/activities/$activityId'
     | '/auto-checkin/$eventId'
+    | '/atividades/$activityId/registrar-presenca'
     | '/confirmar/presenca/entrada/$ticketId'
   id:
     | '__root__'
@@ -269,6 +281,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/users'
     | '/_authenticated/activities/$activityId'
     | '/_authenticated/auto-checkin/$eventId'
+    | '/_authenticated/atividades/$activityId/registrar-presenca'
     | '/_admin/confirmar/presenca/entrada/$ticketId'
   fileRoutesById: FileRoutesById
 }
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminActivitiesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_authenticated/atividades/$activityId/registrar-presenca': {
+      id: '/_authenticated/atividades/$activityId/registrar-presenca'
+      path: '/atividades/$activityId/registrar-presenca'
+      fullPath: '/atividades/$activityId/registrar-presenca'
+      preLoaderRoute: typeof AuthenticatedAtividadesActivityIdRegistrarPresencaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_admin/confirmar/presenca/entrada/$ticketId': {
       id: '/_admin/confirmar/presenca/entrada/$ticketId'
       path: '/confirmar/presenca/entrada/$ticketId'
@@ -480,6 +500,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedTicketsRoute: typeof AuthenticatedTicketsRoute
   AuthenticatedAutoCheckinEventIdRoute: typeof AuthenticatedAutoCheckinEventIdRoute
+  AuthenticatedAtividadesActivityIdRegistrarPresencaRoute: typeof AuthenticatedAtividadesActivityIdRegistrarPresencaRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -488,6 +509,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedTicketsRoute: AuthenticatedTicketsRoute,
   AuthenticatedAutoCheckinEventIdRoute: AuthenticatedAutoCheckinEventIdRoute,
+  AuthenticatedAtividadesActivityIdRegistrarPresencaRoute:
+    AuthenticatedAtividadesActivityIdRegistrarPresencaRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

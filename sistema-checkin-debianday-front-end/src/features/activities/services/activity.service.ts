@@ -5,6 +5,7 @@ import type {
 } from '../schemas/activity.schema'
 import type { EventResponse } from '../../events/services/event.service'
 import type { TicketResponse } from '../../tickets/services/ticket.service'
+import type { CheckInRecordResponse } from '../../checkins/services/checkin.service'
 
 export interface ActivityResponse {
   id: number
@@ -62,6 +63,13 @@ export const activityService = {
 
   getActivityQrCode: async (id: number): Promise<Blob> => {
     return fetchBlob(`/activities/${id}/qrcode`)
+  },
+
+  selfCheckIn: async (id: number): Promise<CheckInRecordResponse> => {
+    const response = await api.post<CheckInRecordResponse>(
+      `/activities/${id}/self-checkin`,
+    )
+    return response.data
   },
 
   getParticipantsPdf: async (id: number): Promise<Blob> => {

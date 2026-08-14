@@ -38,7 +38,8 @@ public class ActivityService {
         Activity activity = activityRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
 
-        String qrContent = frontendUrl + "/atividades/" + activity.getId() + "/registrar-presenca";
+        String qrContent = frontendUrl.replaceAll("/+$", "") + "/atividades/" + activity.getId()
+                + "/registrar-presenca";
 
         try {
             return qrCodeService.generateQRCode(qrContent, 300, 300);
@@ -51,7 +52,8 @@ public class ActivityService {
         Activity activity = activityRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new RuntimeException("Atividade não encontrada"));
 
-        String qrContent = frontendUrl + "/atividades/" + activity.getId() + "/registrar-presenca";
+        String qrContent = frontendUrl.replaceAll("/+$", "") + "/atividades/" + activity.getId()
+                + "/registrar-presenca";
 
         try {
             qrCodeService.generateQRCodeStream(qrContent, 300, 300, outputStream);

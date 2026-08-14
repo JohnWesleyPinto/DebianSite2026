@@ -10,6 +10,8 @@ import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.Activity
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRegistrationResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.dto.ActivityResponseDTO;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.CheckInRecordService;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordResponseDTO;
 
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRole;
@@ -22,6 +24,7 @@ import java.util.List;
 public class ActivityController {
 
     private final ActivityService activityService;
+    private final CheckInRecordService checkInRecordService;
 
     @GetMapping
     @PreAuthorize("isAuthenticated()")
@@ -47,6 +50,17 @@ public class ActivityController {
         return ResponseEntity.ok()
                 .contentType(org.springframework.http.MediaType.IMAGE_PNG)
                 .body(qrBytes);
+    }
+
+    @PostMapping("/{id}/self-checkin")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> selfCheckIn(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        try {
+            CheckInRecordResponseDTO result = checkInRecordService.processSelfActivityCheckIn(id, user);
+            return ResponseEntity.status(HttpStatus.CREATED).body(result);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+        }
     }
 
     @GetMapping("/{id}/participants.pdf")

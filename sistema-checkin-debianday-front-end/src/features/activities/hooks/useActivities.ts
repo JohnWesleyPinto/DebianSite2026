@@ -75,6 +75,17 @@ export const useDownloadActivityQrCode = () => {
   })
 }
 
+export const useSelfActivityCheckInMutation = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (activityId: number) => activityService.selfCheckIn(activityId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['activity-registrations'] })
+      queryClient.invalidateQueries({ queryKey: ['checkins'] })
+    },
+  })
+}
+
 export const useRegistrationsQuery = () => {
   return useQuery<ActivityRegistrationResponse[]>({
     queryKey: ['activity-registrations'],
