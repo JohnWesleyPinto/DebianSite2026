@@ -1,7 +1,5 @@
-import { createFileRoute, Link, useSearch } from '@tanstack/react-router'
-import { useState } from 'react'
-import { authService } from '../features/auth/services/auth.service'
-import { Lock, Loader2, AlertCircle, CheckCircle2, Clock } from 'lucide-react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { AlertCircle, ArrowLeft } from 'lucide-react'
 
 export const Route = createFileRoute('/reset-password')({
   component: ResetPasswordComponent,
@@ -27,18 +25,19 @@ function ResetPasswordComponent() {
         </p>
 
         <a
-          href="https://t.me/JOHNMOREIRAPINTO"
+          href="https://t.me/+SJe0ZM5Odd9hZDBh"
           target="_blank"
           rel="noopener noreferrer"
           className="w-full py-3.5 px-6 bg-primary hover:bg-primary/95 text-primary-foreground font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 mb-4"
         >
-          Falar com @JOHNMOREIRAPINTO no Telegram
+          Falar com a organização no Telegram
         </a>
 
         <Link
           to="/login"
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium transition"
         >
+          <ArrowLeft className="w-3.5 h-3.5" />
           Voltar para o Login
         </Link>
       </div>

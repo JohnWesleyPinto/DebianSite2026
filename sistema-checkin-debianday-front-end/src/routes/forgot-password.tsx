@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState } from 'react'
-import { authService } from '../features/auth/services/auth.service'
-import { Mail, Loader2, AlertCircle, CheckCircle2, ArrowLeft, Clock } from 'lucide-react'
+import { AlertCircle, ArrowLeft } from 'lucide-react'
 
 export const Route = createFileRoute('/forgot-password')({
   component: ForgotPasswordComponent,
@@ -27,12 +25,12 @@ function ForgotPasswordComponent() {
         </p>
 
         <a
-          href="https://t.me/JOHNMOREIRAPINTO"
+          href="https://t.me/+SJe0ZM5Odd9hZDBh"
           target="_blank"
           rel="noopener noreferrer"
           className="w-full py-3.5 px-6 bg-primary hover:bg-primary/95 text-primary-foreground font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 mb-4"
         >
-          Falar com @JOHNMOREIRAPINTO no Telegram
+          Falar com a organização no Telegram
         </a>
 
         <Link
