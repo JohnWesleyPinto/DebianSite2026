@@ -18,6 +18,8 @@ import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketReposito
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketStatus;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.UserRepository;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.Event;
+import sistema_checkin_debianday.sistema_checkin_debianday.event.EventStatus;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.Activity;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRepository;
 import sistema_checkin_debianday.sistema_checkin_debianday.activity.ActivityRegistration;
@@ -148,6 +150,34 @@ public class CheckInRecordService {
         }
 
         return createAndSaveSuccessRecord(ticket, operator, activity, determinedType);
+    }
+
+    @Transactional
+    public CheckInRecordResponseDTO processSelfCheckIn(Long eventId, User user) {
+        if (user == null) {
+            throw new RuntimeException("Faça login para realizar o auto check-in.");
+        }
+
+        Ticket ticket = ticketRepository.findForSelfCheckIn(user.getId(), eventId)
+                .orElseThrow(() -> new RuntimeException("Você não possui inscrição neste evento."));
+        Event event = ticket.getTicketCategory().getEvent();
+        LocalDateTime now = LocalDateTime.now();
+
+        if (event.getStatus() != EventStatus.PUBLISHED) {
+            throw new RuntimeException("O auto check-in não está disponível para este evento.");
+        }
+        if (now.isBefore(event.getStartDateTime().minusHours(2))) {
+            throw new RuntimeException("O auto check-in abre 2 horas antes do evento.");
+        }
+        if (now.isAfter(event.getEndDateTime())) {
+            throw new RuntimeException("O período de auto check-in deste evento terminou.");
+        }
+        if (ticket.getStatus() == TicketStatus.USED) {
+            throw new RuntimeException("Seu check-in já foi realizado.");
+        }
+
+        return processScan(new CheckInScanRequestDTO(
+                ticket.getId(), null, user.getId(), CheckInType.CHECK_IN, null, null), user);
     }
 
     private CheckInType determineActivityCheckInType(Ticket ticket, Activity activity) {

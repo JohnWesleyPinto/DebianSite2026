@@ -11,6 +11,8 @@ import sistema_checkin_debianday.sistema_checkin_debianday.event.dto.EventRespon
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.TicketService;
 import sistema_checkin_debianday.sistema_checkin_debianday.ticket.dto.TicketResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.user.User;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.CheckInRecordService;
+import sistema_checkin_debianday.sistema_checkin_debianday.checkin.dto.CheckInRecordResponseDTO;
 
 import java.util.List;
 
@@ -21,6 +23,7 @@ public class EventController {
 
     private final EventService eventService;
     private final TicketService ticketService;
+    private final CheckInRecordService checkInRecordService;
 
     @GetMapping
     @PreAuthorize("isAuthenticated()")
@@ -34,6 +37,27 @@ public class EventController {
         return eventService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/qrcode")
+    @PreAuthorize("@sec.isStaff()")
+    public ResponseEntity<byte[]> getSelfCheckInQrCode(@PathVariable Long id) {
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"event-" + id + "-auto-checkin.png\"")
+                .contentType(org.springframework.http.MediaType.IMAGE_PNG)
+                .body(eventService.generateSelfCheckInQrCode(id));
+    }
+
+    @PostMapping("/{id}/self-checkin")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> selfCheckIn(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        try {
+            CheckInRecordResponseDTO result = checkInRecordService.processSelfCheckIn(id, user);
+            return ResponseEntity.status(HttpStatus.CREATED).body(result);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+        }
     }
 
     @GetMapping("/{id}/participants.pdf")

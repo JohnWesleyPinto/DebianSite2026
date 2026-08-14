@@ -150,6 +150,25 @@ public class CheckInIntegrationTest {
         }
 
         @Test
+        void selfCheckIn_UsesAuthenticatedParticipantsTicketAndRejectsDuplicate() throws Exception {
+                testEvent.setStartDateTime(LocalDateTime.now().minusMinutes(10));
+                testEvent.setEndDateTime(LocalDateTime.now().plusHours(2));
+                eventRepository.save(testEvent);
+                String participantToken = jwtUtil.generateToken(testUser.getEmail());
+
+                mockMvc.perform(post("/api/events/" + testEvent.getId() + "/self-checkin")
+                                .header("Authorization", "Bearer " + participantToken))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.success").value(true))
+                                .andExpect(jsonPath("$.ticket.id").value(testTicket.getId()));
+
+                mockMvc.perform(post("/api/events/" + testEvent.getId() + "/self-checkin")
+                                .header("Authorization", "Bearer " + participantToken))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.error").value("Seu check-in já foi realizado."));
+        }
+
+        @Test
         void checkInViaCpf_Success_Formatted() throws Exception {
                 String operatorToken = jwtUtil.generateToken(operatorUser.getEmail());
                 String formattedCpf = testUser.getCpf().replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");

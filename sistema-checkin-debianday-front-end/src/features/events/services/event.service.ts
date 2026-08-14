@@ -1,4 +1,5 @@
 import { api, fetchBlob } from '../../../lib/api'
+import type { CheckInRecordResponse } from '../../checkins/services/checkin.service'
 import type { EventInput } from '../schemas/event.schema'
 import type { User } from '../../auth/store/authStore'
 
@@ -45,13 +46,24 @@ export const eventService = {
     return fetchBlob(`/events/${id}/participants.pdf`)
   },
 
+  downloadSelfCheckInQrCode: async (id: number): Promise<Blob> => {
+    return fetchBlob(`/events/${id}/qrcode`)
+  },
+
+  selfCheckIn: async (id: number): Promise<CheckInRecordResponse> => {
+    const response = await api.post<CheckInRecordResponse>(
+      `/events/${id}/self-checkin`,
+    )
+    return response.data
+  },
+
   registerUserToEvent: async (
     id: number,
     donationType?: string | null,
     emergencyPhone?: string | null,
     professionalStatus?: string | null,
     company?: string | null,
-    sigaa?: boolean | null
+    sigaa?: boolean | null,
   ): Promise<any> => {
     const params: any = {}
     if (donationType) params.donationType = donationType

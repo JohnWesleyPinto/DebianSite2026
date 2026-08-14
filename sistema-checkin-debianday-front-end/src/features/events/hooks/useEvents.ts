@@ -53,6 +53,31 @@ export const useDeleteEventMutation = () => {
   })
 }
 
+export const useDownloadEventQrCode = () => {
+  return useMutation({
+    mutationFn: (id: number) => eventService.downloadSelfCheckInQrCode(id),
+    onSuccess: (blob, id) => {
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `evento-${id}-auto-checkin.png`
+      link.click()
+      URL.revokeObjectURL(url)
+    },
+  })
+}
+
+export const useSelfCheckInMutation = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (eventId: number) => eventService.selfCheckIn(eventId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      queryClient.invalidateQueries({ queryKey: ['checkins'] })
+    },
+  })
+}
+
 export const useRegisterToEventMutation = () => {
   const queryClient = useQueryClient()
 
@@ -63,7 +88,7 @@ export const useRegisterToEventMutation = () => {
       emergencyPhone,
       professionalStatus,
       company,
-      sigaa
+      sigaa,
     }: {
       eventId: number
       donationType: string
@@ -78,7 +103,7 @@ export const useRegisterToEventMutation = () => {
         emergencyPhone,
         professionalStatus,
         company,
-        sigaa
+        sigaa,
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tickets'] })

@@ -21,6 +21,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
 import { Route as AuthenticatedActivitiesRouteImport } from './routes/_authenticated/activities'
 import { Route as AdminCheckinRouteImport } from './routes/_admin/checkin'
+import { Route as AuthenticatedAutoCheckinEventIdRouteImport } from './routes/_authenticated/auto-checkin.$eventId'
 import { Route as AuthenticatedActivitiesActivityIdRouteImport } from './routes/_authenticated/activities.$activityId'
 import { Route as AdminAdminUsersRouteImport } from './routes/_admin/admin/users'
 import { Route as AdminAdminTicketsRouteImport } from './routes/_admin/admin/tickets'
@@ -88,6 +89,12 @@ const AdminCheckinRoute = AdminCheckinRouteImport.update({
   path: '/checkin',
   getParentRoute: () => AdminRoute,
 } as any)
+const AuthenticatedAutoCheckinEventIdRoute =
+  AuthenticatedAutoCheckinEventIdRouteImport.update({
+    id: '/auto-checkin/$eventId',
+    path: '/auto-checkin/$eventId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedActivitiesActivityIdRoute =
   AuthenticatedActivitiesActivityIdRouteImport.update({
     id: '/$activityId',
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/admin/tickets': typeof AdminAdminTicketsRoute
   '/admin/users': typeof AdminAdminUsersRoute
   '/activities/$activityId': typeof AuthenticatedActivitiesActivityIdRoute
+  '/auto-checkin/$eventId': typeof AuthenticatedAutoCheckinEventIdRoute
   '/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
 }
 export interface FileRoutesByTo {
@@ -169,6 +177,7 @@ export interface FileRoutesByTo {
   '/admin/tickets': typeof AdminAdminTicketsRoute
   '/admin/users': typeof AdminAdminUsersRoute
   '/activities/$activityId': typeof AuthenticatedActivitiesActivityIdRoute
+  '/auto-checkin/$eventId': typeof AuthenticatedAutoCheckinEventIdRoute
   '/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
 }
 export interface FileRoutesById {
@@ -192,6 +201,7 @@ export interface FileRoutesById {
   '/_admin/admin/tickets': typeof AdminAdminTicketsRoute
   '/_admin/admin/users': typeof AdminAdminUsersRoute
   '/_authenticated/activities/$activityId': typeof AuthenticatedActivitiesActivityIdRoute
+  '/_authenticated/auto-checkin/$eventId': typeof AuthenticatedAutoCheckinEventIdRoute
   '/_admin/confirmar/presenca/entrada/$ticketId': typeof AdminConfirmarPresencaEntradaTicketIdRoute
 }
 export interface FileRouteTypes {
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/admin/tickets'
     | '/admin/users'
     | '/activities/$activityId'
+    | '/auto-checkin/$eventId'
     | '/confirmar/presenca/entrada/$ticketId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/admin/tickets'
     | '/admin/users'
     | '/activities/$activityId'
+    | '/auto-checkin/$eventId'
     | '/confirmar/presenca/entrada/$ticketId'
   id:
     | '__root__'
@@ -256,6 +268,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/tickets'
     | '/_admin/admin/users'
     | '/_authenticated/activities/$activityId'
+    | '/_authenticated/auto-checkin/$eventId'
     | '/_admin/confirmar/presenca/entrada/$ticketId'
   fileRoutesById: FileRoutesById
 }
@@ -354,6 +367,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/checkin'
       preLoaderRoute: typeof AdminCheckinRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/_authenticated/auto-checkin/$eventId': {
+      id: '/_authenticated/auto-checkin/$eventId'
+      path: '/auto-checkin/$eventId'
+      fullPath: '/auto-checkin/$eventId'
+      preLoaderRoute: typeof AuthenticatedAutoCheckinEventIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/activities/$activityId': {
       id: '/_authenticated/activities/$activityId'
@@ -459,6 +479,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEventsRoute: typeof AuthenticatedEventsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedTicketsRoute: typeof AuthenticatedTicketsRoute
+  AuthenticatedAutoCheckinEventIdRoute: typeof AuthenticatedAutoCheckinEventIdRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -466,6 +487,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEventsRoute: AuthenticatedEventsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedTicketsRoute: AuthenticatedTicketsRoute,
+  AuthenticatedAutoCheckinEventIdRoute: AuthenticatedAutoCheckinEventIdRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

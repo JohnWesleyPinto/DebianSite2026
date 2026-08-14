@@ -11,6 +11,7 @@ import {
   useCreateEventMutation,
   useUpdateEventMutation,
   useDeleteEventMutation,
+  useDownloadEventQrCode,
 } from '@/features/events/hooks/useEvents'
 import { userService } from '@/features/auth/services/user.service'
 import { eventService } from '@/features/events/services/event.service'
@@ -28,6 +29,7 @@ import {
   AlertTriangle,
   FileEdit,
   FileText,
+  QrCode,
 } from 'lucide-react'
 
 // Schema local para validação dos campos divididos de data e hora do evento
@@ -77,6 +79,7 @@ function AdminEventsPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [participantsPdfPendingId, setParticipantsPdfPendingId] = useState<number | null>(null)
+  const [qrPendingId, setQrPendingId] = useState<number | null>(null)
 
   // Combobox state for organizer search
   const [organizerSearch, setOrganizerSearch] = useState('')
@@ -98,6 +101,16 @@ function AdminEventsPage() {
   const createMutation = useCreateEventMutation()
   const updateMutation = useUpdateEventMutation()
   const deleteMutation = useDeleteEventMutation()
+  const { mutate: downloadQrCode } = useDownloadEventQrCode()
+
+  const handleDownloadQrCode = (eventId: number) => {
+    setQrPendingId(eventId)
+    setErrorMsg(null)
+    downloadQrCode(eventId, {
+      onError: () => setErrorMsg('Não foi possível baixar o QR Code de auto check-in.'),
+      onSettled: () => setQrPendingId(null),
+    })
+  }
 
   const {
     register,
@@ -428,6 +441,19 @@ function AdminEventsPage() {
 	                            <Loader2 className="w-4 h-4 animate-spin" />
 	                          ) : (
 	                            <FileText className="w-4 h-4" />
+	                          )}
+	                        </button>
+	                        <button
+	                          onClick={() => handleDownloadQrCode(event.id)}
+	                          disabled={qrPendingId !== null}
+	                          className="p-2 text-muted-foreground hover:text-foreground bg-secondary hover:bg-muted rounded-lg transition disabled:opacity-50"
+	                          title="Baixar QR Code de auto check-in"
+	                          aria-label={`Baixar QR Code de auto check-in de ${event.title}`}
+	                        >
+	                          {qrPendingId === event.id ? (
+	                            <Loader2 className="w-4 h-4 animate-spin" />
+	                          ) : (
+	                            <QrCode className="w-4 h-4" />
 	                          )}
 	                        </button>
 	                        <button

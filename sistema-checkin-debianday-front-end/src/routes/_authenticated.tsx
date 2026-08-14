@@ -1,4 +1,4 @@
-import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Outlet, createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { Header } from '@/components/Header'
@@ -9,13 +9,14 @@ export const Route = createFileRoute('/_authenticated')({
 
 function AuthenticatedLayout() {
   const { isAuthenticated, isLoading } = useAuth()
-  const navigate = useNavigate()
-
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      navigate({ to: '/login' })
+      const redirect = encodeURIComponent(
+        window.location.pathname + window.location.search,
+      )
+      window.location.replace(`/login?redirect=${redirect}`)
     }
-  }, [isLoading, isAuthenticated, navigate])
+  }, [isLoading, isAuthenticated])
 
   if (isLoading) {
     return (

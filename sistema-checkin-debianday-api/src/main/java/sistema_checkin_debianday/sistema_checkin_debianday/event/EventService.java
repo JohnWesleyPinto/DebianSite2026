@@ -6,6 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.dto.EventRequestDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.dto.EventResponseDTO;
 import sistema_checkin_debianday.sistema_checkin_debianday.event.mapper.EventMapper;
+import sistema_checkin_debianday.sistema_checkin_debianday.core.qrcode.QRCodeService;
+
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +21,10 @@ public class EventService {
 
     private final EventRepository eventRepository;
     private final EventMapper eventMapper;
+    private final QRCodeService qrCodeService;
+
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
 
     public List<EventResponseDTO> findAll() {
         return findAll(null);
@@ -40,6 +47,18 @@ public class EventService {
 
     public Optional<EventResponseDTO> findById(Long id) {
         return eventRepository.findByIdAndDeletedAtIsNull(id).map(eventMapper::toDto);
+    }
+
+    public byte[] generateSelfCheckInQrCode(Long id) {
+        if (!eventRepository.existsById(id)) {
+            throw new RuntimeException("Evento não encontrado");
+        }
+        try {
+            String url = frontendUrl.replaceAll("/+$", "") + "/auto-checkin/" + id;
+            return qrCodeService.generateQRCode(url, 300, 300);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao gerar QR Code do evento", e);
+        }
     }
 
     @Transactional
