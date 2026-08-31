@@ -159,14 +159,14 @@ export default function Privacidade() {
                   <li>All data travels over secure and encrypted connections (HTTPS).</li>
                   <li>The public attendee list for networking <strong>hides emails, phone numbers, CPFs, and security Ticket Hashes</strong>.</li>
                   <li>Only high-level administrators (<code>sysadmin</code>) have access to Ticket Hash data for ticket fraud control.</li>
-                  <li>We do not sell data. Sharing occurs exclusively with the host institution (UNIESP) for physical gate control.</li>
+                  <li>We do not sell data. Data sharing may occur with institutional partners exclusively for operational, access control, and certification purposes, in compliance with LGPD.</li>
                 </>
               ) : (
                 <>
                   <li>Todos os dados trafegam por conexões seguras e encriptadas (HTTPS).</li>
                   <li>A lista pública de inscritos destinada a networking <strong>oculta e-mails, telefones, CPFs e os Ticket Hashes de segurança</strong>.</li>
                   <li>Apenas administradores de papel elevado (<code>sysadmin</code>) possuem acesso aos dados dos Ticket Hashes para controle contra fraude de ingressos.</li>
-                  <li>Não comercializamos dados. O compartilhamento ocorre exclusivamente com a instituição sede (UNIESP) para controle físico na portaria.</li>
+                  <li>Não comercializamos dados. O compartilhamento de informações pode ocorrer com parceiros institucionais exclusivamente para fins operacionais, controle de acesso e emissão de certificados, em conformidade com a LGPD.</li>
                 </>
               )}
             </ul>
