@@ -1,0 +1,22 @@
+# =========================================================================
+# GITHUB LINGUIST LANGUAGE DETECTION CONFIGURATION
+# =========================================================================
+
+# Ignore lockfiles and vendor assets from language breakdown statistics
+package-lock.json linguist-vendored
+pnpm-lock.yaml linguist-vendored
+yarn.lock linguist-vendored
+*.log linguist-vendored
+
+# Treat markdown files and media assets as documentation/vendored
+*.md linguist-documentation
+*.svg linguist-vendored
+*.png linguist-vendored
+*.jpg linguist-vendored
+
+# Ensure TypeScript, React TSX, Java, HTML, CSS are accurately detected
+*.ts linguist-detectable=true
+*.tsx linguist-detectable=true
+*.java linguist-detectable=true
+*.html linguist-detectable=true
+*.css linguist-detectable=true
